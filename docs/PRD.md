@@ -85,6 +85,37 @@ One cozy, low-poly room with about 8 objects, entered from the check-in.
 **After v1:** calm background sound with a clear mute, a small furniture gallery, mood-tinted
 lighting. **Assets:** CC0 low-poly models (Kenney, Poly Pizza), credited in the repo.
 
+## The house: choosing a room
+
+After the check-in, the student arrives at their house: a small house on a soft pink, cloudy sky,
+like walking up to a front door before picking which room to go into.
+
+- **The house screen.** Soft pink gradient with the same blurred, drifting clouds, tinted pink. In
+  the middle, a tiny house with a triangle roof, a door and one window per room.
+- **Opening it.** Clicking the house (or its door) opens the door and shows the rooms as cards.
+  v1 has one room, plus a greyed-out "Add a room" card for later.
+- **A house that grows.** Each room stands for a part of the student (study, calm-down, creative…).
+  New rooms unlock over time (e.g. after a number of check-ins) and the house widens with one more
+  window per room.
+- **Room styles.** The first room can be shown in one of two styles; the student picks one and can
+  switch any time. The choice is saved in the browser.
+
+## Room styles v1
+
+Both rooms are real 3D scenes the student can turn and zoom gently. Neither looks like a box: walls
+curve around the room like an alcove, the floor is a round platform, and corners are rounded.
+
+| Style | Look and feel | Key objects | Fun detail |
+| --- | --- | --- | --- |
+| Ink and Watercolor | Soft paper tones, teal curtains, fine ink outlines, paper grain | Writing desk under a tall window to green hills and a lake, chair, stacked books, ink bottle, papers, bookshelf, lamp, plant | Dust drifting in sunlight; click the lamp |
+| Cozy Cocoa | Warm cartoon illustration, bold outlines, sage walls, red/cream checked curtains | Desk with mugs of cocoa, cookie plate, jar, bookshelf, armchair, rug, plant | Mug steam, snow at a pink winter sunset, fairy lights |
+
+The reference images set the art style and mood only. No characters from them, or from any film,
+comic or game, appear in Elysium. All objects are drawn in code from simple rounded shapes
+([0004](decisions/0004-procedural-rooms.md)).
+
+**Later styles:** minimalist and modern, plus more objects and personal touches.
+
 ## Design direction
 
 The feeling is stepping into a quiet sky: sky-blue light, soft white clouds drifting slowly, nothing
