@@ -1,4 +1,4 @@
-# AGENTS.md: how to continue SkyRoom
+# AGENTS.md: how to continue Elysium
 
 Read this first, whether you are a person or an AI model picking the project up.
 
@@ -12,7 +12,7 @@ Read this first, whether you are a person or an AI model picking the project up.
 - **Wording** of feelings, prompts, resets: `src/checkin/feelings.ts` (content only, safe to edit).
 - **Colours, spacing, easing:** CSS variables at the top of `src/index.css`. Don't hard-code colours.
 - **Clouds:** count/depth in `src/sky/SkyScene.tsx`, shape/drift in `src/sky/SoftCloud.tsx`.
-- **Saved data:** `src/checkin/storage.ts` (`localStorage` key `skyroom.checkins.v1`).
+- **Saved data:** `src/checkin/storage.ts` (`localStorage` key `elysium.checkins.v1`).
 
 ## 3. Design rules (keep it calm)
 - Slow, eased motion only. No bouncing, flashing, shaking or sudden sounds.

@@ -12,7 +12,7 @@ export type CheckInRecord = {
   reflection: string
 }
 
-const STORAGE_KEY = 'skyroom.checkins.v1'
+const STORAGE_KEY = 'elysium.checkins.v1'
 
 export function loadCheckIns(): CheckInRecord[] {
   try {

@@ -67,7 +67,7 @@ export function CheckIn({ onEnterRoom }: Props) {
       <AnimatePresence mode="wait">
         {step === 'welcome' && (
           <motion.div key="welcome" {...fade} className="step">
-            <p className="eyebrow">SkyRoom</p>
+            <p className="eyebrow">Elysium</p>
             <h1>Take a breath before you study.</h1>
             <p className="muted">
               A three-minute check-in to notice how you’re arriving, so you can start from a calmer

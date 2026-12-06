@@ -1,4 +1,4 @@
-# SkyRoom ☁️
+# Elysium ☁️
 
 A calm, sky-blue space for the moment before you study. Take a three-minute check-in (name the
 feeling, answer one gentle prompt, notice the shift), then step into a personal 3D room that feels

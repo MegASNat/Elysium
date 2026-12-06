@@ -1,11 +1,11 @@
-# SkyRoom PRD v0.1
+# Elysium PRD v0.1
 
 _As of 2026-12-06 · Owner: Meg · Live, editable copy: https://claude.ai/artifact/L8pv3MWs6FDYZfdiQT6rfL_
 
 > This file is the repo's copy of the PRD. If the live doc and this file disagree, update this file
 > and note the change in `docs/CHANGELOG.md`.
 
-SkyRoom is a calm web space where a student spends three minutes checking in with how they feel
+Elysium is a calm web space where a student spends three minutes checking in with how they feel
 before studying, then steps into a personal 3D room they make their own. Version 1 builds the
 check-in first and the room second. Built for the Girls Who Code Hackathon, women's health and
 wellness track, tied to academics.
@@ -39,7 +39,7 @@ readiness score go up.
 
 **Non-goals for v1**
 - Accounts, sync between devices, or social features.
-- Clinical diagnosis or therapy. SkyRoom is a wellness tool, not medical care.
+- Clinical diagnosis or therapy. Elysium is a wellness tool, not medical care.
 - A big furniture catalogue, sound design system, or AI chat.
 
 | Measure | Target |
@@ -121,7 +121,6 @@ Full reasoning: `docs/decisions/0001-tech-stack.md`.
 show crisis resources (e.g. 988 in the US). No diagnosis, no shaming.
 
 **Open questions**
-- Final product name (SkyRoom is a working name).
 - Hackathon deadline and judging criteria.
 - One room style first, or two looks (day, evening)?
 

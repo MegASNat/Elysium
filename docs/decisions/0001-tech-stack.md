@@ -4,7 +4,7 @@
 - **Status:** Accepted
 
 ## Context
-SkyRoom needs a calm, smoothly animated 2D check-in now and a real-time 3D room later. It's a
+Elysium needs a calm, smoothly animated 2D check-in now and a real-time 3D room later. It's a
 solo hackathon project, so setup time and future maintainability (including handing off to other
 AI models) matter.
 
