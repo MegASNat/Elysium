@@ -19,7 +19,7 @@ Built for the **Girls Who Code Hackathon**, women's health and wellness track, t
 | Sky with soft, drifting blurred clouds | Done |
 | Pre-study check-in (placeholder flow) | Working, saves locally |
 | House screen (pink sky, tap to open, room cards) | Done |
-| 3D study room in 2 styles (Ink & Watercolor, Cozy Cocoa) | Done, first version |
+| 3D study room in 2 styles (Ink & Watercolor, Cozy Cocoa) | Done, built and light-baked in Blender |
 | Session timer + check-in history | Next |
 
 ## Run it
@@ -49,10 +49,14 @@ src/
   checkin/                the ritual: CheckIn (steps), feelings.ts (all wording),
                           ReadinessScale, BreathingOrb, storage.ts (localStorage)
   house/                  the pink house screen: HouseScreen, HouseDrawing (SVG), rooms.ts
-  room/                   the 3D room: Room (scene), Shell (walls, window, curtains),
-                          Furniture, themes.ts (one entry per style), textures.ts,
-                          inkMaterial.ts (outlines), RoomScreen (overlay UI)
+  room/                   the 3D room: Room (loads the Blender model, lamp tap, glow),
+                          Steam, themes.ts (per-style app settings), RoomScreen (overlay UI)
   hooks/                  usePrefersReducedMotion
+blender/                  3D source: scripts/ (build_rooms.py, palettes.py), rooms/*.blend,
+                          renders/ (previews). See blender/README.md
+public/
+  models/rooms/           exported room models (.glb) and lamp-off bakes, generated
+  draco/                  decoder for the compressed models
 docs/
   PRD.md                  product requirements (live copy linked inside)
   decisions/              why we chose things (ADR files)
@@ -71,4 +75,6 @@ CONTRIBUTING.md           commit and docs conventions
 
 ## Credits
 
-All cloud art is generated in code. No third-party images. Font: Nunito (Google Fonts, OFL).
+All cloud art is generated in code. The rooms are modelled, textured and lit in Blender by our own
+script (`blender/scripts/build_rooms.py`). No third-party images or models. Draco decoder from
+three.js (Apache-2.0). Font: Nunito (Google Fonts, OFL).

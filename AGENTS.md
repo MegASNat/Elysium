@@ -12,9 +12,10 @@ Read this first, whether you are a person or an AI model picking the project up.
 - **Wording** of feelings, prompts, resets: `src/checkin/feelings.ts` (content only, safe to edit).
 - **Colours, spacing, easing:** CSS variables at the top of `src/index.css`. Don't hard-code colours.
 - **Clouds:** count/depth in `src/sky/SkyScene.tsx`, shape/drift in `src/sky/SoftCloud.tsx`.
-- **Room styles:** add or tweak a style in `src/room/themes.ts`; furniture lives in
-  `src/room/Furniture.tsx`, walls/window/curtains in `src/room/Shell.tsx`. Every visible object should
-  be a `<Part>` so it gets toon shading + ink outline.
+- **Room shapes, materials, light:** built in Blender from code. Colours/lights in
+  `blender/scripts/palettes.py`, models in `blender/scripts/build_rooms.py`; rebuild per
+  `blender/README.md`. Output goes to `public/models/rooms/` (never edit those by hand).
+- **Room app-side settings** (outline, glow, steam, dust): `src/room/themes.ts`; loader in `src/room/Room.tsx`.
 - **Rooms in the house:** `src/house/rooms.ts` (`HOUSE_ROOMS`). Adding an entry adds a window to the house.
 - **Saved data:** `src/checkin/storage.ts` (`localStorage` key `elysium.checkins.v1`).
 
