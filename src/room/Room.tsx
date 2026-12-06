@@ -1,81 +1,106 @@
-import { OrbitControls, Sparkles } from '@react-three/drei'
+import { OrbitControls, Outlines, Sparkles, useGLTF, useTexture } from '@react-three/drei'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { Bloom, EffectComposer, N8AO, ToneMapping, Vignette } from '@react-three/postprocessing'
-import { ToneMappingMode } from 'postprocessing'
+import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing'
 import * as THREE from 'three'
-import { useMemo, useRef, type ReactNode } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import type { RoomStyleId } from '../house/rooms'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
-import { Armchair, BookStack, Bookshelf, Chair, CocoaTreats, Desk, FairyLights, FloorLamp, InkAndPapers, Mug, Plant, Rug } from './Furniture'
-import { ROOM_RADIUS, RoomShell, WALL_HEIGHT } from './Shell'
-import { ThemeContext, useRoomTheme, type ThemeCtx } from './ThemeContext'
-import { THEMES } from './themes'
-import { floorPlanks, toonGradient, wallFinish, woodGrain } from './textures'
-import { inkMaterial } from './inkMaterial'
+import { Steam } from './Steam'
+import { THEMES, type RoomTheme } from './themes'
 
 type V3 = [number, number, number]
 
-/** Rotation (around Y) that makes an object at (x, z) face the room's centre. */
-const faceCenter = (x: number, z: number): V3 => [0, Math.atan2(-x, -z), 0]
+/**
+ * The room is a Blender scene (blender/scripts/build_rooms.py) exported as a Draco-compressed
+ * GLB with all lighting baked in: Shell (floor, walls, window), Props (furniture) and Lamp.
+ * Every surface shows its baked texture unlit, so it costs almost nothing to draw. Tapping the
+ * lamp cross-fades to a second bake made with the lamp switched off.
+ */
+const DRACO = '/draco/'
+const modelUrl = (style: RoomStyleId) => `/models/rooms/${style}.glb`
+const offUrl = (style: RoomStyleId, part: 'shell' | 'props') => `/models/rooms/${style}-${part}-lamp-off.jpg`
 
-function Scene() {
-  return (
-    <>
-      <RoomShell />
-      <Rug position={[0, 0, -1.4]} />
-      <Desk position={[0, 0, -3.35]} />
-      <Chair position={[0.15, 0, -2.55]} rotation={[0, Math.PI + 0.15, 0]} />
-      <Bookshelf position={[3.0, 0, -2.55]} rotation={faceCenter(3.0, -2.55)} />
-      <FloorLamp position={[-2.75, 0, -2.55]} />
-      <Plant position={[-1.55, 0, -3.45]} scale={1.3} />
-      <DeskTop />
-      <SideCorner />
-    </>
-  )
+/** Unlit material that shows the lamp-on bake, the lamp-off bake, or a blend of both. */
+function bakedMaterial(source: THREE.Material, off: THREE.Texture) {
+  const on = (source as THREE.MeshStandardMaterial).map
+  const uniforms = { offMap: { value: off }, lampOff: { value: 0 } }
+  const mat = new THREE.MeshBasicMaterial({ map: on })
+  mat.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, uniforms)
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D offMap;\nuniform float lampOff;')
+      .replace(
+        '#include <map_fragment>',
+        'diffuseColor *= mix(texture2D(map, vMapUv), texture2D(offMap, vMapUv), lampOff);',
+      )
+  }
+  mat.customProgramCacheKey = () => 'baked-room'
+  return { mat, uniforms }
 }
 
-/** What sits on the desk depends on the style. */
-function DeskTop() {
+function BakedRoom({ style, theme }: { style: RoomStyleId; theme: RoomTheme }) {
   const reduced = usePrefersReducedMotion()
-  return (
-    <ThemeConsumer>
-      {(t) => (
-        <group position={[0, 0.82, -3.35]}>
-          <BookStack position={[0.7, 0, -0.1]} rotation={[0, 0.2, 0]} count={4} />
-          <Mug position={[0.3, 0, 0.18]} colorIndex={0} steam={!reduced} />
-          {t.extras.inkAndPapers && <InkAndPapers position={[-0.35, 0, 0.05]} />}
-          {t.extras.cocoaTreats && (
-            <>
-              <CocoaTreats position={[-0.45, 0, 0.05]} />
-              <Mug position={[-0.05, 0, 0.2]} colorIndex={1} steam={!reduced} />
-            </>
-          )}
-        </group>
-      )}
-    </ThemeConsumer>
-  )
-}
+  const { nodes } = useGLTF(modelUrl(style), DRACO)
+  const [shellOff, propsOff] = useTexture([offUrl(style, 'shell'), offUrl(style, 'props')])
+  const [lampOn, setLampOn] = useState(true)
+  const [hover, setHover] = useState(false)
 
-/** Left-front corner: an armchair for the cozy style, a reading pile for the sketch style. */
-function SideCorner() {
-  return (
-    <ThemeConsumer>
-      {(t) =>
-        t.extras.armchair ? (
-          <Armchair position={[-2.4, 0, -0.9]} rotation={faceCenter(-2.4, -0.9)} />
-        ) : (
-          <group position={[-2.3, 0, -1.0]} rotation={faceCenter(-2.3, -1.0)}>
-            <BookStack position={[0, 0, 0]} count={6} />
-            <Mug position={[0.35, 0, 0.2]} colorIndex={1} steam={false} />
-          </group>
-        )
-      }
-    </ThemeConsumer>
-  )
-}
+  const shell = nodes.Shell as THREE.Mesh
+  const props = nodes.Props as THREE.Mesh
+  const lamp = nodes.Lamp as THREE.Mesh
 
-function ThemeConsumer({ children }: { children: (t: ThemeCtx) => ReactNode }) {
-  return <>{children(useRoomTheme())}</>
+  const mats = useMemo(() => {
+    for (const t of [shellOff, propsOff]) {
+      t.flipY = false // glTF texture convention
+      t.colorSpace = THREE.SRGBColorSpace
+    }
+    return { shell: bakedMaterial(shell.material as THREE.Material, shellOff), props: bakedMaterial(props.material as THREE.Material, propsOff) }
+  }, [shell, props, shellOff, propsOff])
+
+  useEffect(() => () => void [mats.shell.mat, mats.props.mat].forEach((m) => m.dispose()), [mats])
+  useEffect(() => {
+    document.body.style.cursor = hover ? 'pointer' : ''
+    return () => void (document.body.style.cursor = '')
+  }, [hover])
+
+  // Gentle cross-fade between the two bakes (instant with reduced motion).
+  useFrame((_, dt) => {
+    const target = lampOn ? 0 : 1
+    for (const { uniforms } of [mats.shell, mats.props]) {
+      const u = uniforms.lampOff
+      u.value = reduced ? target : THREE.MathUtils.damp(u.value, target, 3, dt)
+    }
+  })
+
+  /** Keep each part's own placement from the GLB. */
+  const at = (n: THREE.Object3D) => ({ position: n.position, quaternion: n.quaternion, scale: n.scale })
+  const steam = Object.values(nodes).filter((n) => n.name.startsWith('steam'))
+  const ink = theme.outline
+
+  return (
+    <group>
+      <mesh {...at(shell)} geometry={shell.geometry} material={mats.shell.mat} />
+      <mesh {...at(props)} geometry={props.geometry} material={mats.props.mat}>
+        {ink && <Outlines thickness={ink.thickness} color={ink.color} angle={Math.PI} />}
+      </mesh>
+      <mesh
+        {...at(lamp)}
+        geometry={lamp.geometry}
+        material={mats.props.mat}
+        onClick={(e) => {
+          e.stopPropagation()
+          setLampOn((v) => !v)
+        }}
+        onPointerOver={() => setHover(true)}
+        onPointerOut={() => setHover(false)}
+      >
+        {ink && <Outlines thickness={ink.thickness} color={ink.color} angle={Math.PI} />}
+      </mesh>
+      {theme.extras.steam &&
+        !reduced &&
+        steam.map((n) => <Steam key={n.name} position={n.position.toArray() as V3} />)}
+    </group>
+  )
 }
 
 const TARGET: V3 = [0, 1.25, -1.8]
@@ -99,73 +124,9 @@ function CameraIntro() {
   return null
 }
 
-/**
- * Three-light setup used by cozy interior games:
- *  - hemisphere fill (warm from above, wood bounce from below) instead of flat ambient
- *  - daylight pouring in through the window, casting the window-frame and desk shadows
- *  - a soft key from the front so faces of furniture are readable
- * The floor lamp adds a warm point light on top of this (see Furniture.tsx).
- */
-function Lighting() {
-  const t = useRoomTheme()
-  const spot = useRef<THREE.SpotLight>(null)
-  const target = useMemo(() => {
-    const o = new THREE.Object3D()
-    o.position.set(0, 0, -1.6)
-    return o
-  }, [])
-  return (
-    <>
-      <hemisphereLight args={[t.sunColor, t.floor, t.ambient]} />
-      <primitive object={target} />
-      <spotLight
-        ref={spot}
-        position={[0.3, 3.6, -6.5]}
-        target={target}
-        angle={0.55}
-        penumbra={0.7}
-        intensity={t.shading === 'toon' ? 60 : 90}
-        distance={14}
-        decay={1.6}
-        color={t.sunColor}
-        castShadow
-        shadow-mapSize={[1024, 1024]}
-        shadow-bias={-0.0004}
-        shadow-radius={6}
-      />
-      <directionalLight
-        position={[2.5, 5, 4]}
-        intensity={t.shading === 'toon' ? 0.9 : 0.7}
-        castShadow
-        shadow-mapSize={[1024, 1024]}
-        shadow-bias={-0.0005}
-        shadow-radius={8}
-        shadow-camera-left={-5}
-        shadow-camera-right={5}
-        shadow-camera-top={5}
-        shadow-camera-bottom={-5}
-      />
-    </>
-  )
-}
-
 export function Room({ style }: { style: RoomStyleId }) {
   const theme = THEMES[style]
   const reduced = usePrefersReducedMotion()
-  const ctx = useMemo(
-    () => ({
-      ...theme,
-      gradient: toonGradient(theme.toneSteps),
-      ink: inkMaterial(theme.outline.color, theme.outline.thickness),
-      tex: {
-        wood: woodGrain(theme.wood),
-        woodDark: woodGrain(theme.woodDark),
-        floor: floorPlanks(theme.floor),
-        wall: wallFinish(theme.wall, theme.wallFinish),
-      },
-    }),
-    [theme],
-  )
 
   return (
     <div className={`room room--${style}`} style={{ background: theme.backdrop }}>
@@ -173,44 +134,43 @@ export function Room({ style }: { style: RoomStyleId }) {
         className="room__canvas"
         camera={{ position: reduced ? CAMERA_END : CAMERA_START, fov: 45 }}
         dpr={[1, 1.5]}
-        shadows="soft"
-        flat /* tone mapping happens in the effect stack below */
-        gl={{ antialias: false, powerPreference: 'high-performance' }}
+        flat /* the bake is already tone-mapped in Blender (AgX) */
+        gl={{ antialias: false, powerPreference: 'high-performance', alpha: true }}
       >
-        <ThemeContext.Provider value={ctx}>
-          <Lighting />
-          <Scene />
-          {theme.extras.fairyLights && <FairyLights radius={ROOM_RADIUS} height={WALL_HEIGHT - 0.15} />}
-          {theme.extras.dust && !reduced && (
-            <Sparkles count={70} scale={[2.2, 2.2, 2.6]} position={[0, 1.6, -2.6]} size={2.4} speed={0.12} color="#fff2c9" opacity={0.8} />
-          )}
-          {!reduced && <CameraIntro />}
-          <OrbitControls
-            target={TARGET}
-            enablePan={false}
-            enableDamping
-            dampingFactor={0.05}
-            rotateSpeed={0.5}
-            zoomSpeed={0.6}
-            minDistance={3}
-            maxDistance={7}
-            minPolarAngle={Math.PI / 4}
-            maxPolarAngle={Math.PI / 2.05}
-            minAzimuthAngle={-Math.PI / 3.2}
-            maxAzimuthAngle={Math.PI / 3.2}
-          />
-          {/* Cozy-game finishing: contact shadows (AO), glow on lights, soft vignette, filmic tone mapping. */}
-          <EffectComposer multisampling={4}>
-            <N8AO halfRes aoRadius={0.5} distanceFalloff={0.6} intensity={theme.shading === 'toon' ? 1.6 : 2.4} color="#3a2a22" />
-            <Bloom mipmapBlur luminanceThreshold={0.95} luminanceSmoothing={0.2} intensity={0.55} radius={0.65} />
-            <Vignette offset={0.3} darkness={0.45} />
-            <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
-          </EffectComposer>
-        </ThemeContext.Provider>
+        <Suspense fallback={null}>
+          <BakedRoom style={style} theme={theme} />
+        </Suspense>
+        {theme.extras.dust && !reduced && (
+          <Sparkles count={70} scale={[2.2, 2.2, 2.6]} position={[0, 1.6, -2.6]} size={2.4} speed={0.12} color="#fff2c9" opacity={0.8} />
+        )}
+        {!reduced && <CameraIntro />}
+        <OrbitControls
+          target={TARGET}
+          enablePan={false}
+          enableDamping
+          dampingFactor={0.05}
+          rotateSpeed={0.5}
+          zoomSpeed={0.6}
+          minDistance={3}
+          maxDistance={7}
+          minPolarAngle={Math.PI / 4}
+          maxPolarAngle={Math.PI / 2.05}
+          minAzimuthAngle={-Math.PI / 3.2}
+          maxAzimuthAngle={Math.PI / 3.2}
+        />
+        {/* Light, shadows and AO are baked; only a soft glow and vignette are added live. */}
+        <EffectComposer multisampling={4}>
+          <Bloom mipmapBlur luminanceThreshold={0.85} luminanceSmoothing={0.2} intensity={theme.glow} radius={0.6} />
+          <Vignette offset={0.3} darkness={0.4} />
+        </EffectComposer>
       </Canvas>
       {theme.extras.paperGrain && <div className="room__grain" aria-hidden="true" />}
     </div>
   )
 }
+
+// Fetch both styles in the background so switching is instant.
+useGLTF.preload(modelUrl('sketch'), DRACO)
+useGLTF.preload(modelUrl('cocoa'), DRACO)
 
 export default Room
