@@ -8,14 +8,19 @@ Built for the **Girls Who Code Hackathon**, women's health and wellness track, t
 
 ![Welcome screen](docs/screenshots/01-welcome.png)
 
+| House | Ink & Watercolor | Cozy Cocoa |
+| --- | --- | --- |
+| ![House](docs/screenshots/04-house.png) | ![Ink & Watercolor room](docs/screenshots/05-room-ink-watercolor.png) | ![Cozy Cocoa room](docs/screenshots/06-room-cozy-cocoa.png) |
+
 ## Status
 
 | Part | State |
 | --- | --- |
 | Sky with soft, drifting blurred clouds | Done |
 | Pre-study check-in (placeholder flow) | Working, saves locally |
+| House screen (pink sky, tap to open, room cards) | Done |
+| 3D study room in 2 styles (Ink & Watercolor, Cozy Cocoa) | Done, first version |
 | Session timer + check-in history | Next |
-| Personal 3D room | Planned (Milestone 2) |
 
 ## Run it
 
@@ -43,6 +48,10 @@ src/
   sky/                    the 3D sky: SkyScene (canvas), SoftCloud, cloudTexture
   checkin/                the ritual: CheckIn (steps), feelings.ts (all wording),
                           ReadinessScale, BreathingOrb, storage.ts (localStorage)
+  house/                  the pink house screen: HouseScreen, HouseDrawing (SVG), rooms.ts
+  room/                   the 3D room: Room (scene), Shell (walls, window, curtains),
+                          Furniture, themes.ts (one entry per style), textures.ts,
+                          inkMaterial.ts (outlines), RoomScreen (overlay UI)
   hooks/                  usePrefersReducedMotion
 docs/
   PRD.md                  product requirements (live copy linked inside)

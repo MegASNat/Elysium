@@ -142,10 +142,10 @@ export function CheckIn({ onEnterRoom }: Props) {
         {step === 'done' && (
           <motion.div key="done" {...fade} className="step">
             <h2>{doneHeadline(before, after)}</h2>
-            <p className="muted">Your room is waiting. (The 3D room is the next milestone.)</p>
+            <p className="muted">Your house is waiting.</p>
             <div className="row">
               <button className="btn" onClick={onEnterRoom} disabled={!onEnterRoom}>
-                Enter my room
+                Go to my house
               </button>
               <button className="btn btn--ghost" onClick={restart}>
                 Check in again

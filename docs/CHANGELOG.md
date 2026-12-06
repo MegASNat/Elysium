@@ -3,6 +3,14 @@
 All notable changes, newest first. Every session (human or AI) adds an entry here.
 Format: date, a short title, then bullets. Link decision records when relevant.
 
+## 2026-12-06: The house and two cozy rooms
+- After the check-in, "Go to my house" leads to a soft pink cloudy screen with a small house.
+  Tapping it opens the door and shows the rooms (one for now, plus a locked "more rooms" card).
+- Two 3D room styles for the study room: **Ink & Watercolor** and **Cozy Cocoa**
+  ([0004](decisions/0004-procedural-rooms.md)). Switch styles inside the room; the choice is saved.
+- The room code is lazy-loaded (separate chunk) so the check-in stays fast.
+- PRD: new sections "The house: choosing a room" and "Room styles v1".
+
 ## 2026-12-06: Named Elysium
 - Project renamed from the working name SkyRoom to **Elysium** across UI, docs and package name.
 - localStorage key is now `elysium.checkins.v1` (no real user data existed yet).

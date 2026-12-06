@@ -60,6 +60,15 @@ body {
   );
 }
 
+/* Pink variant: the house screen. Same clouds, blush sky. */
+.sky--pink {
+  background: linear-gradient(180deg, #f9c6d6 0%, #fcd9e4 45%, #ffe9f0 80%, #fff6f9 100%);
+  transition: background 1.2s var(--ease-calm);
+}
+.sky--pink .sky__glow {
+  background: radial-gradient(circle, rgba(255, 240, 246, 0.8) 0%, rgba(255, 240, 246, 0) 65%);
+}
+
 /* A slight blur on the whole cloud layer keeps edges dreamy and undefined. */
 .sky__canvas {
   position: absolute !important;
@@ -247,3 +256,136 @@ p { margin: 0; }
   transition: background 0.5s var(--ease-calm);
 }
 .progress__dot.is-on { background: var(--accent); }
+
+/* ───────── House screen ───────── */
+.house {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: min(760px, 100%);
+}
+.house__button {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  width: min(340px, 80vw);
+  border-radius: 24px;
+}
+.house-svg { width: 100%; height: auto; display: block; overflow: visible; }
+.house__hint { color: #8a4a62; font-weight: 600; }
+
+.rooms {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  width: 100%;
+}
+@media (min-width: 720px) {
+  .rooms { grid-template-columns: 2fr 1fr; }
+}
+.room-card { display: flex; flex-direction: column; gap: 14px; width: 100%; }
+.room-card--locked {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+  border-radius: var(--radius-lg);
+  border: 2px dashed rgba(201, 102, 127, 0.35);
+  color: #a06078;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.3);
+}
+.room-card--locked span { font-size: 2rem; line-height: 1; }
+
+.styles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.style-pick {
+  font: inherit;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(201, 102, 127, 0.25);
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 0.3s, background 0.3s, transform 0.3s var(--ease-calm);
+}
+.style-pick:hover { transform: translateY(-1px); }
+.style-pick.is-selected { border-color: #d86f8f; background: #fff0f5; }
+.style-pick__swatch { display: flex; gap: 4px; margin-bottom: 4px; }
+.style-pick__swatch span { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.1); }
+.style-pick__blurb { font-size: 0.82rem; color: var(--ink-soft); }
+
+.btn--rose {
+  background: linear-gradient(180deg, #ee93ad, #d86f8f);
+  box-shadow: 0 8px 22px rgba(216, 111, 143, 0.35);
+}
+.btn--rose:hover:not(:disabled) { box-shadow: 0 12px 28px rgba(216, 111, 143, 0.42); }
+
+.link-back {
+  font: inherit;
+  background: none;
+  border: none;
+  color: #8a4a62;
+  cursor: pointer;
+  margin-top: 6px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ───────── 3D room ───────── */
+.room-screen { position: fixed; inset: 0; z-index: 2; }
+.room { position: absolute; inset: 0; }
+.room__canvas { position: absolute !important; inset: 0; }
+.room--sketch .room__canvas { filter: saturate(0.88) sepia(0.08); }
+.room__grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.35;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.55 0 0 0 0 0.47 0 0 0 0 0.36 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.room-ui {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  pointer-events: none;
+}
+.room-ui > * { pointer-events: auto; }
+.room-ui__styles { display: flex; gap: 8px; }
+.room-ui__btn {
+  font: inherit;
+  font-weight: 700;
+  padding: 10px 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ink);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  cursor: pointer;
+}
+.room-ui__btn.is-selected { background: var(--ink); color: #fff; }
+.room-hint {
+  position: absolute;
+  bottom: 16px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--ink);
+  opacity: 0.75;
+  pointer-events: none;
+}
