@@ -64,6 +64,7 @@ export function SkyScene() {
       <Canvas
         className="sky__canvas"
         camera={{ position: [0, 0, 8], fov: 55 }}
+        flat // no tone mapping, so white clouds stay pure white
         dpr={[1, 1.75]}
         gl={{ alpha: true, antialias: false, powerPreference: 'low-power' }}
       >

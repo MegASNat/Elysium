@@ -96,3 +96,154 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ───────── Check-in card (frosted glass) ───────── */
+.card {
+  width: min(560px, 100%);
+  padding: clamp(24px, 5vw, 44px);
+  border-radius: var(--radius-lg);
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+h1,
+h2 {
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); }
+h2 { font-size: clamp(1.25rem, 3vw, 1.55rem); }
+
+p { margin: 0; }
+.muted { color: var(--ink-soft); }
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.row { display: flex; gap: 12px; flex-wrap: wrap; }
+
+/* Buttons */
+.btn {
+  align-self: flex-start;
+  font: inherit;
+  font-weight: 700;
+  padding: 14px 26px;
+  border-radius: var(--radius-pill);
+  border: none;
+  color: #fff;
+  background: linear-gradient(180deg, #5aa7e6, var(--accent));
+  box-shadow: 0 8px 22px rgba(63, 143, 214, 0.35);
+  cursor: pointer;
+  transition: transform 0.4s var(--ease-calm), box-shadow 0.4s var(--ease-calm), opacity 0.3s;
+}
+.btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(63, 143, 214, 0.4); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+.btn--ghost {
+  color: var(--accent);
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Feeling chips */
+.chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.chip {
+  font: inherit;
+  padding: 10px 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(63, 143, 214, 0.25);
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.3s, border-color 0.3s, transform 0.3s var(--ease-calm);
+}
+.chip:hover { transform: translateY(-1px); }
+.chip.is-selected { background: var(--accent-soft); border-color: var(--accent); }
+
+/* Readiness scale */
+.scale { border: none; margin: 0; padding: 0; }
+.scale__legend { font-weight: 600; margin-bottom: 10px; }
+.scale__row { display: flex; gap: 10px; }
+.scale__dot {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  border: 1px solid rgba(63, 143, 214, 0.25);
+  background: rgba(255, 255, 255, 0.65);
+  cursor: pointer;
+  transition: background 0.3s, transform 0.3s var(--ease-calm);
+}
+.scale__dot.is-selected { background: var(--accent); color: #fff; transform: scale(1.08); }
+.scale__ends {
+  display: flex;
+  justify-content: space-between;
+  width: calc(48px * 5 + 10px * 4);
+  max-width: 100%;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  margin-top: 6px;
+}
+
+/* Reflection input */
+.input {
+  font: inherit;
+  width: 100%;
+  resize: vertical;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(63, 143, 214, 0.25);
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--ink);
+}
+
+/* Reset + breathing orb */
+.reset {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.4);
+  color: var(--ink-soft);
+}
+.orb-wrap { flex: none; width: 56px; height: 56px; display: grid; place-items: center; }
+.orb {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffffff, #bfe2fb 60%, #8cc8f2);
+  box-shadow: 0 0 24px rgba(140, 200, 242, 0.8);
+}
+
+/* Progress dots */
+.progress { display: flex; gap: 8px; margin-bottom: 18px; }
+.progress__dot {
+  width: 28px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: rgba(63, 143, 214, 0.2);
+  transition: background 0.5s var(--ease-calm);
+}
+.progress__dot.is-on { background: var(--accent); }
