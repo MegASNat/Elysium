@@ -27,6 +27,9 @@ export type RoomTheme = {
   outline: { color: string; thickness: number }
   /** Number of light bands in toon shading. More = softer. */
   toneSteps: number
+  /** 'toon' = banded, illustrated light. 'soft' = smooth, more realistic light. */
+  shading: 'toon' | 'soft'
+  wallFinish: 'plaster' | 'stripes'
   windowView: 'meadow' | 'snowyDusk'
   sunColor: string
   ambient: number
@@ -64,9 +67,11 @@ export const THEMES: Record<RoomStyleId, RoomTheme> = {
     lampShade: '#efe0b8',
     outline: { color: '#3b2f2a', thickness: 0.018 },
     toneSteps: 4,
+    shading: 'toon',
+    wallFinish: 'plaster',
     windowView: 'meadow',
     sunColor: '#fff2d6',
-    ambient: 1.25,
+    ambient: 1.0,
     extras: {
       paperGrain: true,
       dust: true,
@@ -96,11 +101,13 @@ export const THEMES: Record<RoomStyleId, RoomTheme> = {
     plantPot: '#f1e4cf',
     leaf: '#5d8a4a',
     lampShade: '#f6d88f',
-    outline: { color: '#2b1d17', thickness: 0.03 },
+    outline: { color: '#3a2519', thickness: 0.016 },
     toneSteps: 3,
+    shading: 'soft',
+    wallFinish: 'stripes',
     windowView: 'snowyDusk',
     sunColor: '#ffd9b3',
-    ambient: 1.1,
+    ambient: 0.8,
     extras: {
       paperGrain: false,
       dust: false,

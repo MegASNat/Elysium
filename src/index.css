@@ -391,11 +391,16 @@ p { margin: 0; }
 .room-hint {
   position: absolute;
   bottom: 16px;
-  left: 0;
-  right: 0;
-  text-align: center;
-  font-size: 0.85rem;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  white-space: nowrap;
+  font-size: 0.82rem;
   color: var(--ink);
-  opacity: 0.75;
   pointer-events: none;
 }

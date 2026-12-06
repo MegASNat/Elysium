@@ -41,15 +41,15 @@ export function Desk({ position, rotation }: { position: V3; rotation?: V3 }) {
   const t = useRoomTheme()
   return (
     <group position={position} rotation={rotation}>
-      <Part color={t.wood} position={[0, 0.78, 0]}>
+      <Part color={t.wood} map={t.tex.wood} position={[0, 0.78, 0]}>
         <RBox size={[2.0, 0.08, 0.8]} radius={0.03} />
       </Part>
       {/* drawers */}
-      <Part color={t.wood} position={[0, 0.64, 0.02]}>
+      <Part color={t.wood} map={t.tex.wood} position={[0, 0.64, 0.02]}>
         <RBox size={[1.8, 0.2, 0.7]} radius={0.02} />
       </Part>
       {[-0.45, 0.45].map((x) => (
-        <Part key={x} color={t.woodDark} position={[x, 0.64, 0.38]}>
+        <Part key={x} color={t.woodDark} map={t.tex.woodDark} position={[x, 0.64, 0.38]}>
           <sphereGeometry args={[0.03, 12, 12]} />
         </Part>
       ))}
@@ -60,7 +60,7 @@ export function Desk({ position, rotation }: { position: V3; rotation?: V3 }) {
         [-0.9, 0.32],
         [0.9, 0.32],
       ].map(([x, z]) => (
-        <Part key={`${x}${z}`} color={t.woodDark} position={[x, 0.27, z]}>
+        <Part key={`${x}${z}`} color={t.woodDark} map={t.tex.woodDark} position={[x, 0.27, z]}>
           <cylinderGeometry args={[0.035, 0.025, 0.54, 10]} />
         </Part>
       ))}
@@ -72,7 +72,7 @@ export function Chair({ position, rotation }: { position: V3; rotation?: V3 }) {
   const t = useRoomTheme()
   return (
     <group position={position} rotation={rotation}>
-      <Part color={t.wood} position={[0, 0.48, 0]}>
+      <Part color={t.wood} map={t.tex.wood} position={[0, 0.48, 0]}>
         <RBox size={[0.5, 0.06, 0.48]} radius={0.025} />
       </Part>
       {[
@@ -81,16 +81,16 @@ export function Chair({ position, rotation }: { position: V3; rotation?: V3 }) {
         [-0.21, 0.2],
         [0.21, 0.2],
       ].map(([x, z]) => (
-        <Part key={`${x}${z}`} color={t.woodDark} position={[x, 0.23, z]}>
+        <Part key={`${x}${z}`} color={t.woodDark} map={t.tex.woodDark} position={[x, 0.23, z]}>
           <cylinderGeometry args={[0.025, 0.02, 0.46, 8]} />
         </Part>
       ))}
       {/* curved back with spindles */}
-      <Part color={t.wood} position={[0, 1.02, 0.22]} rotation={[0, 0, Math.PI]}>
+      <Part color={t.wood} map={t.tex.wood} position={[0, 1.02, 0.22]} rotation={[0, 0, Math.PI]}>
         <torusGeometry args={[0.22, 0.03, 8, 20, Math.PI]} />
       </Part>
       {[-0.22, -0.07, 0.07, 0.22].map((x) => (
-        <Part key={x} color={t.woodDark} position={[x, 0.76, 0.22]}>
+        <Part key={x} color={t.woodDark} map={t.tex.woodDark} position={[x, 0.76, 0.22]}>
           <cylinderGeometry args={[0.018, 0.018, 0.52, 8]} />
         </Part>
       ))}
@@ -123,7 +123,7 @@ export function Armchair({ position, rotation }: { position: V3; rotation?: V3 }
       </Part>
       {[-0.4, 0.4].map((x) =>
         [-0.32, 0.32].map((z) => (
-          <Part key={`${x}${z}`} color={t.woodDark} position={[x, 0.07, z]}>
+          <Part key={`${x}${z}`} color={t.woodDark} map={t.tex.woodDark} position={[x, 0.07, z]}>
             <cylinderGeometry args={[0.04, 0.03, 0.14, 8]} />
           </Part>
         )),
@@ -157,12 +157,12 @@ export function Bookshelf({ position, rotation }: { position: V3; rotation?: V3 
   return (
     <group position={position} rotation={rotation}>
       {[-0.56, 0.56].map((x) => (
-        <Part key={x} color={t.wood} position={[x, 1.15, 0]}>
+        <Part key={x} color={t.wood} map={t.tex.wood} position={[x, 1.15, 0]}>
           <RBox size={[0.06, 2.3, 0.42]} radius={0.02} />
         </Part>
       ))}
       {SHELVES.map((y) => (
-        <Part key={y} color={t.wood} position={[0, y, 0]}>
+        <Part key={y} color={t.wood} map={t.tex.wood} position={[0, y, 0]}>
           <RBox size={[1.18, 0.05, 0.42]} radius={0.015} />
         </Part>
       ))}
@@ -196,7 +196,7 @@ export function Mug({ position, colorIndex = 0, steam = true }: { position: V3; 
   const accent = t.mug[(colorIndex + 1) % t.mug.length]
   return (
     <group position={position}>
-      <Part color={c} position={[0, 0.075, 0]}>
+      <Part color={c} position={[0, 0.075, 0]} roughness={0.35}>
         <cylinderGeometry args={[0.065, 0.06, 0.15, 20]} />
       </Part>
       {/* a stripe around the mug */}
@@ -283,16 +283,16 @@ export function FloorLamp({ position }: { position: V3 }) {
       onPointerOver={() => (document.body.style.cursor = 'pointer')}
       onPointerOut={() => (document.body.style.cursor = '')}
     >
-      <Part color={t.woodDark} position={[0, 0.03, 0]}>
+      <Part color={t.woodDark} map={t.tex.woodDark} position={[0, 0.03, 0]}>
         <cylinderGeometry args={[0.22, 0.26, 0.06, 24]} />
       </Part>
-      <Part color={t.woodDark} position={[0, 0.85, 0]}>
+      <Part color={t.woodDark} map={t.tex.woodDark} position={[0, 0.85, 0]}>
         <cylinderGeometry args={[0.025, 0.025, 1.6, 10]} />
       </Part>
-      <Part color={t.lampShade} position={[0, 1.72, 0]} emissive={t.lampShade} emissiveIntensity={on ? 0.6 : 0}>
+      <Part color={t.lampShade} position={[0, 1.72, 0]} emissive={t.lampShade} emissiveIntensity={on ? 2.2 : 0} roughness={0.9}>
         <cylinderGeometry args={[0.18, 0.32, 0.36, 24, 1, true]} />
       </Part>
-      {on && <pointLight position={[0, 1.55, 0]} color="#ffcf8a" intensity={4} distance={5} decay={1.6} />}
+      {on && <pointLight position={[0, 1.5, 0]} color="#ffc777" intensity={6} distance={6} decay={1.5} />}
     </group>
   )
 }
@@ -394,7 +394,7 @@ export function FairyLights({ radius, height }: { radius: number; height: number
       {bulbs.map((b, i) => (
         <mesh key={i} position={b.p}>
           <sphereGeometry args={[0.035, 10, 10]} />
-          <meshBasicMaterial color={b.c} transparent toneMapped={false} />
+          <meshBasicMaterial color={new THREE.Color(b.c).multiplyScalar(3)} transparent toneMapped={false} />
         </mesh>
       ))}
     </group>

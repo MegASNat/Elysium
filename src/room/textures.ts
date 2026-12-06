@@ -196,3 +196,89 @@ function paintSnowyDusk(ctx: CanvasRenderingContext2D, W: number, H: number) {
 export function windowView(kind: 'meadow' | 'snowyDusk'): THREE.CanvasTexture {
   return canvasTexture(512, 512, (ctx) => (kind === 'meadow' ? paintMeadow(ctx, 512, 512) : paintSnowyDusk(ctx, 512, 512)))
 }
+
+// ───────────── Surface textures (subtle, so objects read as real materials) ─────────────
+
+function shade(hex: string, amt: number): string {
+  const c = new THREE.Color(hex)
+  c.offsetHSL(0, 0, amt)
+  return `#${c.getHexString()}`
+}
+
+/** Wood grain: soft wavy streaks in light and dark tones of the base colour. */
+export function woodGrain(base: string): THREE.CanvasTexture {
+  const t = canvasTexture(256, 256, (ctx) => {
+    ctx.fillStyle = base
+    ctx.fillRect(0, 0, 256, 256)
+    const r = rng(9)
+    for (let i = 0; i < 60; i++) {
+      ctx.strokeStyle = r() > 0.5 ? shade(base, -0.06) : shade(base, 0.05)
+      ctx.globalAlpha = 0.35 + r() * 0.35
+      ctx.lineWidth = 1 + r() * 2.5
+      const y0 = r() * 256
+      ctx.beginPath()
+      for (let x = 0; x <= 256; x += 16) ctx.lineTo(x, y0 + Math.sin(x * 0.03 + i) * 4)
+      ctx.stroke()
+    }
+    ctx.globalAlpha = 1
+  })
+  t.wrapS = t.wrapT = THREE.RepeatWrapping
+  return t
+}
+
+/** Floorboards for the round floor: planks with seams and tone variation. */
+export function floorPlanks(base: string): THREE.CanvasTexture {
+  const t = canvasTexture(512, 512, (ctx) => {
+    const r = rng(17)
+    const plank = 512 / 10
+    for (let i = 0; i < 10; i++) {
+      ctx.fillStyle = shade(base, (r() - 0.5) * 0.07)
+      ctx.fillRect(0, i * plank, 512, plank)
+      // grain
+      for (let k = 0; k < 6; k++) {
+        ctx.strokeStyle = shade(base, -0.05)
+        ctx.globalAlpha = 0.3
+        ctx.lineWidth = 1
+        const y = i * plank + r() * plank
+        ctx.beginPath()
+        ctx.moveTo(0, y)
+        for (let x = 0; x <= 512; x += 32) ctx.lineTo(x, y + Math.sin(x * 0.02 + k) * 2)
+        ctx.stroke()
+      }
+      ctx.globalAlpha = 1
+      // seams: long edge + staggered butt joints
+      ctx.fillStyle = shade(base, -0.16)
+      ctx.fillRect(0, i * plank, 512, 2)
+      const off = r() * 512
+      ctx.fillRect(off, i * plank, 2, plank)
+      ctx.fillRect((off + 256) % 512, i * plank, 2, plank)
+    }
+  })
+  t.wrapS = t.wrapT = THREE.RepeatWrapping
+  t.repeat.set(4, 4)
+  return t
+}
+
+/** Wall finish: chalky plaster for the sketch room, soft striped wallpaper for cocoa. */
+export function wallFinish(base: string, kind: 'plaster' | 'stripes'): THREE.CanvasTexture {
+  const t = canvasTexture(256, 256, (ctx) => {
+    ctx.fillStyle = base
+    ctx.fillRect(0, 0, 256, 256)
+    const r = rng(5)
+    if (kind === 'stripes') {
+      ctx.fillStyle = shade(base, 0.035)
+      for (let x = 0; x < 256; x += 32) ctx.fillRect(x, 0, 14, 256)
+      ctx.fillStyle = shade(base, -0.05)
+      for (let y = 16; y < 256; y += 32) for (let x = 23; x < 256; x += 32) ctx.fillRect(x - 1.5, y - 1.5, 3, 3)
+    }
+    for (let i = 0; i < 900; i++) {
+      ctx.fillStyle = r() > 0.5 ? shade(base, 0.04) : shade(base, -0.04)
+      ctx.globalAlpha = 0.25
+      ctx.fillRect(r() * 256, r() * 256, 2 + r() * 3, 2 + r() * 3)
+    }
+    ctx.globalAlpha = 1
+  })
+  t.wrapS = t.wrapT = THREE.RepeatWrapping
+  t.repeat.set(kind === 'stripes' ? 14 : 8, 2)
+  return t
+}

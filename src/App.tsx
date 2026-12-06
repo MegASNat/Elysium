@@ -27,7 +27,8 @@ export default function App() {
 
   return (
     <>
-      <SkyScene variant={view === 'checkin' ? 'blue' : 'pink'} />
+      {/* The sky is hidden inside the room so only one 3D scene renders at a time. */}
+      {view !== 'room' && <SkyScene variant={view === 'checkin' ? 'blue' : 'pink'} />}
       <AnimatePresence mode="wait">
         {view === 'checkin' && (
           <motion.main key="checkin" className="stage" {...fade}>

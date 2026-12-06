@@ -24,35 +24,38 @@ export function RoomShell() {
       <Part color={t.floor} position={[0, -0.1, 0]}>
         <cylinderGeometry args={[ROOM_RADIUS + 0.2, ROOM_RADIUS + 0.1, 0.2, 64]} />
       </Part>
-      {/* floorboards: faint rings to give the wood some texture */}
-      {[1.2, 2.2, 3.2].map((r) => (
-        <mesh key={r} position={[0, 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[r, r + 0.012, 64]} />
-          <meshBasicMaterial color={t.woodDark} transparent opacity={0.18} />
-        </mesh>
-      ))}
+      {/* floorboards on top of the platform */}
+      <mesh position={[0, 0.001, 0]} rotation={[-Math.PI / 2, 0, 0.3]} receiveShadow>
+        <circleGeometry args={[ROOM_RADIUS + 0.15, 64]} />
+        {t.shading === 'toon' ? (
+          <meshToonMaterial map={t.tex.floor} gradientMap={t.gradient} />
+        ) : (
+          <meshStandardMaterial map={t.tex.floor} roughness={0.7} />
+        )}
+      </mesh>
 
       {/* curved back wall */}
-      <mesh position={[0, WALL_HEIGHT / 2, 0]}>
+      <mesh position={[0, WALL_HEIGHT / 2, 0]} receiveShadow>
         <cylinderGeometry args={[ROOM_RADIUS, ROOM_RADIUS, WALL_HEIGHT, 64, 1, true, Math.PI / 2, Math.PI]} />
-        <meshToonMaterial color={t.wall} gradientMap={t.gradient} side={THREE.BackSide} />
+        <SurfaceMaterial map={t.tex.wall} side={THREE.BackSide} />
       </mesh>
       {/* wainscot band and top rim, following the curve */}
-      <mesh position={[0, 0.5, 0]}>
+      <mesh position={[0, 0.5, 0]} receiveShadow>
         <cylinderGeometry args={[ROOM_RADIUS - 0.02, ROOM_RADIUS - 0.02, 1.0, 64, 1, true, Math.PI / 2, Math.PI]} />
-        <meshToonMaterial color={t.wallTrim} gradientMap={t.gradient} side={THREE.BackSide} />
+        <SurfaceMaterial color={t.wallTrim} side={THREE.BackSide} />
       </mesh>
-      <Part color={t.wood} position={[0, 1.0, 0]} rotation={[Math.PI / 2, 0, 0]}>
+      <Part color={t.wood} map={t.tex.wood} position={[0, 1.0, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[ROOM_RADIUS - 0.05, 0.035, 8, 64, Math.PI]} />
       </Part>
-      <Part color={t.wood} position={[0, WALL_HEIGHT, 0]} rotation={[Math.PI / 2, 0, 0]}>
+      <Part color={t.wood} map={t.tex.wood} position={[0, WALL_HEIGHT, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[ROOM_RADIUS - 0.02, 0.06, 8, 64, Math.PI]} />
       </Part>
 
       {/* window: painted view + frame + sill */}
       <mesh position={[0, WIN.y, WIN_Z - 0.03]}>
         <planeGeometry args={[WIN.w, WIN.h]} />
-        <meshBasicMaterial map={view} toneMapped={false} />
+        {/* slightly below white so the bright sky in the view doesn't bloom into a blur */}
+        <meshBasicMaterial map={view} color="#dcdcdc" />
       </mesh>
       <group position={[0, WIN.y, WIN_Z]}>
         {/* outer frame */}
@@ -75,7 +78,7 @@ export function RoomShell() {
           <boxGeometry args={[WIN.w, 0.04, 0.05]} />
         </Part>
         {/* sill */}
-        <Part color={t.wood} position={[0, -WIN.h / 2 - 0.06, 0.12]}>
+        <Part color={t.wood} map={t.tex.wood} position={[0, -WIN.h / 2 - 0.06, 0.12]}>
           <boxGeometry args={[WIN.w + 0.4, 0.06, 0.3]} />
         </Part>
       </group>
@@ -83,11 +86,11 @@ export function RoomShell() {
       <Curtain side={-1} />
       <Curtain side={1} />
       {/* curtain rod */}
-      <Part color={t.woodDark} position={[0, WIN.y + WIN.h / 2 + 0.28, WIN_Z + 0.18]} rotation={[0, 0, Math.PI / 2]}>
+      <Part color={t.woodDark} map={t.tex.woodDark} position={[0, WIN.y + WIN.h / 2 + 0.28, WIN_Z + 0.18]} rotation={[0, 0, Math.PI / 2]}>
         <cylinderGeometry args={[0.025, 0.025, WIN.w + 1.9, 10]} />
       </Part>
       {[-1, 1].map((s) => (
-        <Part key={s} color={t.woodDark} position={[s * (WIN.w / 2 + 0.95), WIN.y + WIN.h / 2 + 0.28, WIN_Z + 0.18]}>
+        <Part key={s} color={t.woodDark} map={t.tex.woodDark} position={[s * (WIN.w / 2 + 0.95), WIN.y + WIN.h / 2 + 0.28, WIN_Z + 0.18]}>
           <sphereGeometry args={[0.05, 12, 12]} />
         </Part>
       ))}
@@ -125,13 +128,12 @@ function Curtain({ side }: { side: -1 | 1 }) {
   })
   const x = side * (WIN.w / 2 + 0.42)
   return (
-    <mesh ref={ref} geometry={geo} position={[x, WIN.y + WIN.h / 2 + 0.25 - height / 2, WIN_Z + 0.2]}>
-      <meshToonMaterial
-        color={tex ? '#ffffff' : t.curtain.a}
-        map={tex}
-        gradientMap={t.gradient}
-        side={THREE.DoubleSide}
-      />
+    <mesh ref={ref} geometry={geo} position={[x, WIN.y + WIN.h / 2 + 0.25 - height / 2, WIN_Z + 0.2]} castShadow receiveShadow>
+      {t.shading === 'toon' ? (
+        <meshToonMaterial color={tex ? '#ffffff' : t.curtain.a} map={tex} gradientMap={t.gradient} side={THREE.DoubleSide} />
+      ) : (
+        <meshStandardMaterial color={tex ? '#ffffff' : t.curtain.a} map={tex} roughness={1} side={THREE.DoubleSide} />
+      )}
     </mesh>
   )
 }
@@ -172,5 +174,15 @@ function Snow() {
       </bufferGeometry>
       <pointsMaterial color="#ffffff" size={0.03} transparent opacity={0.9} depthWrite={false} />
     </points>
+  )
+}
+
+/** Toon or soft material for big surfaces, following the theme. */
+function SurfaceMaterial({ color = '#ffffff', map = null, side }: { color?: string; map?: THREE.Texture | null; side: THREE.Side }) {
+  const t = useRoomTheme()
+  return t.shading === 'toon' ? (
+    <meshToonMaterial color={color} map={map} gradientMap={t.gradient} side={side} />
+  ) : (
+    <meshStandardMaterial color={color} map={map} roughness={0.95} side={side} />
   )
 }
