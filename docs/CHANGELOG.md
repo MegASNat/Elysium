@@ -3,6 +3,15 @@
 All notable changes, newest first. Every session (human or AI) adds an entry here.
 Format: date, a short title, then bullets. Link decision records when relevant.
 
+## 2026-12-06: Cottage, scroll fix and richer rooms
+- Fix: the house screen now scrolls, so the study-room card is always reachable (desktop and phone).
+- The clickable house is redrawn as a watercolor cottage (tiled roof, dormer, chimney, blue door and
+  shutters, ivy, flower pots), after Meg's reference image.
+- Rooms polished with cozy-game techniques: window daylight with soft shadows, ambient occlusion,
+  bloom on lights, vignette, ACES tone mapping, wood/plank/wallpaper textures, camera glide-in.
+  See [0005](decisions/0005-room-lighting-and-post-effects.md).
+- Fixed floor z-fighting, washed-out window view, and the sky rendering behind the room.
+
 ## 2026-12-06: The house and two cozy rooms
 - After the check-in, "Go to my house" leads to a soft pink cloudy screen with a small house.
   Tapping it opens the door and shows the rooms (one for now, plus a locked "more rooms" card).

@@ -114,6 +114,12 @@ The reference images set the art style and mood only. No characters from them, o
 comic or game, appear in Elysium. All objects are drawn in code from simple rounded shapes
 ([0004](decisions/0004-procedural-rooms.md)).
 
+**Look and feel (v1.1).** The house on the pink screen is a watercolor cottage: tiled terracotta
+roof with a dormer and chimney, cream walls, blue door and shutters, ivy and flower pots. The rooms use
+what cozy interior games do well: daylight pouring through the window with soft shadows, ambient
+occlusion where objects meet, a gentle glow on lamps and fairy lights, real-looking wood, floorboards
+and wallpaper, and a camera that glides in when you enter.
+
 **Later styles:** minimalist and modern, plus more objects and personal touches.
 
 ## Design direction
