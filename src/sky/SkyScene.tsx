@@ -55,12 +55,16 @@ function GentleParallax({ still }: { still: boolean }) {
   return null
 }
 
-export function SkyScene() {
+export type SkyVariant = 'blue' | 'pink'
+
+const CLOUD_TINT: Record<SkyVariant, string> = { blue: '#ffffff', pink: '#fff4f7' }
+
+export function SkyScene({ variant = 'blue' }: { variant?: SkyVariant }) {
   const reducedMotion = usePrefersReducedMotion()
   const clouds = useCloudField(16)
 
   return (
-    <div className="sky" aria-hidden="true">
+    <div className={`sky sky--${variant}`} aria-hidden="true">
       <Canvas
         className="sky__canvas"
         camera={{ position: [0, 0, 8], fov: 55 }}
@@ -70,7 +74,7 @@ export function SkyScene() {
       >
         <GentleParallax still={reducedMotion} />
         {clouds.map((c, i) => (
-          <SoftCloud key={i} {...c} still={reducedMotion} />
+          <SoftCloud key={i} {...c} still={reducedMotion} color={CLOUD_TINT[variant]} />
         ))}
       </Canvas>
       {/* A soft sun glow, pure CSS. */}

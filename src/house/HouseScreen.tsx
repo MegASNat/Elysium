@@ -1,0 +1,102 @@
+import { AnimatePresence, motion } from 'motion/react'
+import { useState } from 'react'
+import { HouseDrawing } from './HouseDrawing'
+import { HOUSE_ROOMS, ROOM_STYLES, loadRoomStyle, saveRoomStyle, type RoomStyleId } from './rooms'
+
+/**
+ * After the check-in: the student walks up to their house. Clicking it opens
+ * the door and shows the rooms inside. Picking a style enters the 3D room.
+ */
+type Props = {
+  onEnter: (style: RoomStyleId) => void
+  onBack: () => void
+}
+
+const ease = [0.22, 1, 0.36, 1] as const
+
+export function HouseScreen({ onEnter, onBack }: Props) {
+  const [open, setOpen] = useState(false)
+  const [style, setStyle] = useState<RoomStyleId>(loadRoomStyle)
+
+  function enter() {
+    saveRoomStyle(style)
+    onEnter(style)
+  }
+
+  return (
+    <div className="house">
+      <motion.button
+        type="button"
+        className="house__button"
+        onClick={() => setOpen(true)}
+        aria-expanded={open}
+        aria-label="Open your house"
+        animate={{ scale: open ? 0.72 : 1, y: open ? -10 : 0 }}
+        whileHover={open ? undefined : { y: -4 }}
+        transition={{ duration: 0.9, ease }}
+      >
+        <HouseDrawing rooms={HOUSE_ROOMS.length} open={open} />
+      </motion.button>
+
+      <AnimatePresence mode="wait">
+        {!open ? (
+          <motion.p
+            key="hint"
+            className="house__hint"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            Welcome home. Tap the house to go inside.
+          </motion.p>
+        ) : (
+          <motion.div
+            key="rooms"
+            className="rooms"
+            initial={{ opacity: 0, y: 20, filter: 'blur(6px)' }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            transition={{ duration: 0.8, ease, delay: 0.35 }}
+          >
+            {HOUSE_ROOMS.map((room) => (
+              <section key={room.id} className="card room-card">
+                <h2>{room.name}</h2>
+                <p className="muted">{room.purpose}</p>
+                <div className="styles" role="radiogroup" aria-label="Room style">
+                  {ROOM_STYLES.map((s) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={style === s.id}
+                      className={`style-pick ${style === s.id ? 'is-selected' : ''}`}
+                      onClick={() => setStyle(s.id)}
+                    >
+                      <span className="style-pick__swatch" aria-hidden="true">
+                        {s.swatch.map((c) => (
+                          <span key={c} style={{ background: c }} />
+                        ))}
+                      </span>
+                      <strong>{s.name}</strong>
+                      <span className="style-pick__blurb">{s.blurb}</span>
+                    </button>
+                  ))}
+                </div>
+                <button className="btn btn--rose" onClick={enter}>
+                  Enter the room
+                </button>
+              </section>
+            ))}
+            <div className="room-card room-card--locked" aria-disabled="true">
+              <span aria-hidden="true">＋</span>
+              <p>More rooms unlock as you keep checking in.</p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <button className="link-back" onClick={onBack}>
+        ← Back to check-in
+      </button>
+    </div>
+  )
+}

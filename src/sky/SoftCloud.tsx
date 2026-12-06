@@ -20,6 +20,8 @@ export type SoftCloudProps = {
   wrapX?: number
   /** When true the cloud stays still (reduced motion). */
   still?: boolean
+  /** Tint of the puffs. White for the blue sky, blush for the pink house sky. */
+  color?: string
 }
 
 // Small deterministic random so clouds don't change shape on re-render.
@@ -42,6 +44,7 @@ export function SoftCloud({
   seed = 1,
   wrapX = 34,
   still = false,
+  color = '#ffffff',
 }: SoftCloudProps) {
   const group = useRef<THREE.Group>(null)
   const texture = getCloudPuffTexture()
@@ -82,7 +85,7 @@ export function SoftCloud({
             transparent
             opacity={p.o}
             depthWrite={false}
-            color="#ffffff"
+            color={color}
           />
         </sprite>
       ))}
