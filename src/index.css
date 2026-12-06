@@ -87,14 +87,22 @@ body {
   pointer-events: none;
 }
 
-/* ───────── Layout ───────── */
+/* ───────── Layout ─────────
+   The stage scrolls on its own (body never scrolls, so the sky stays put).
+   `margin: auto` on the child centres it when it fits and lets it scroll
+   from the top when it is taller than the screen. */
 .stage {
-  position: relative;
+  position: fixed;
+  inset: 0;
   z-index: 1;
-  height: 100%;
-  display: grid;
-  place-items: center;
+  display: flex;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   padding: 24px;
+}
+.stage > * {
+  margin: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -270,9 +278,11 @@ p { margin: 0; }
   border: none;
   padding: 0;
   cursor: pointer;
-  width: min(340px, 80vw);
+  width: min(360px, 82vw);
   border-radius: 24px;
+  transition: width 0.9s var(--ease-calm);
 }
+.house__button.is-open { width: min(230px, 58vw); }
 .house-svg { width: 100%; height: auto; display: block; overflow: visible; }
 .house__hint { color: #8a4a62; font-weight: 600; }
 

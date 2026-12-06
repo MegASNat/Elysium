@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { HouseDrawing } from './HouseDrawing'
 import { HOUSE_ROOMS, ROOM_STYLES, loadRoomStyle, saveRoomStyle, type RoomStyleId } from './rooms'
 
@@ -17,6 +17,7 @@ const ease = [0.22, 1, 0.36, 1] as const
 export function HouseScreen({ onEnter, onBack }: Props) {
   const [open, setOpen] = useState(false)
   const [style, setStyle] = useState<RoomStyleId>(loadRoomStyle)
+  const roomsRef = useRef<HTMLDivElement>(null)
 
   function enter() {
     saveRoomStyle(style)
@@ -27,11 +28,10 @@ export function HouseScreen({ onEnter, onBack }: Props) {
     <div className="house">
       <motion.button
         type="button"
-        className="house__button"
+        className={`house__button ${open ? 'is-open' : ''}`}
         onClick={() => setOpen(true)}
         aria-expanded={open}
         aria-label="Open your house"
-        animate={{ scale: open ? 0.72 : 1, y: open ? -10 : 0 }}
         whileHover={open ? undefined : { y: -4 }}
         transition={{ duration: 0.9, ease }}
       >
@@ -52,10 +52,13 @@ export function HouseScreen({ onEnter, onBack }: Props) {
         ) : (
           <motion.div
             key="rooms"
+            ref={roomsRef}
             className="rooms"
             initial={{ opacity: 0, y: 20, filter: 'blur(6px)' }}
             animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
             transition={{ duration: 0.8, ease, delay: 0.35 }}
+            // On short screens, glide the room cards into view once they appear.
+            onAnimationComplete={() => roomsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })}
           >
             {HOUSE_ROOMS.map((room) => (
               <section key={room.id} className="card room-card">
