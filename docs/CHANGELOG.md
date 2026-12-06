@@ -3,6 +3,17 @@
 All notable changes, newest first. Every session (human or AI) adds an entry here.
 Format: date, a short title, then bullets. Link decision records when relevant.
 
+## 2026-12-06: Rooms made in Blender
+- New `blender/` folder: `scripts/build_rooms.py` builds both room styles headlessly in Blender 5.2
+  (bevelled furniture, curved wall with a real window, folded curtains, procedural PBR materials,
+  Cycles lighting) and saves editable scenes to `blender/rooms/*.blend`.
+- Lighting, soft shadows and bounce light are baked into textures (lamp on and off) and exported as
+  Draco-compressed GLBs in `public/models/rooms/`. Tapping the lamp fades between the two bakes.
+- The app's room now loads these models (`src/room/Room.tsx`); the procedural Shell, Furniture,
+  Part, textures and inkMaterial files are gone. Steam moved to `src/room/Steam.tsx`.
+- Folder READMEs in `blender/`, `public/models/` and `src/`; PRD section "Blender pipeline".
+  See [0006](decisions/0006-blender-baked-rooms.md).
+
 ## 2026-12-06: Cottage, scroll fix and richer rooms
 - Fix: the house screen now scrolls, so the study-room card is always reachable (desktop and phone).
 - The clickable house is redrawn as a watercolor cottage (tiled roof, dormer, chimney, blue door and

@@ -111,8 +111,8 @@ curve around the room like an alcove, the floor is a round platform, and corners
 | Cozy Cocoa | Warm cartoon illustration, bold outlines, sage walls, red/cream checked curtains | Desk with mugs of cocoa, cookie plate, jar, bookshelf, armchair, rug, plant | Mug steam, snow at a pink winter sunset, fairy lights |
 
 The reference images set the art style and mood only. No characters from them, or from any film,
-comic or game, appear in Elysium. All objects are drawn in code from simple rounded shapes
-([0004](decisions/0004-procedural-rooms.md)).
+comic or game, appear in Elysium. All objects are modelled in Blender from code, so every shape,
+material and texture is original ([0006](decisions/0006-blender-baked-rooms.md)).
 
 **Look and feel (v1.1).** The house on the pink screen is a watercolor cottage: tiled terracotta
 roof with a dormer and chimney, cream walls, blue door and shutters, ivy and flower pots. The rooms use
@@ -121,6 +121,19 @@ occlusion where objects meet, a gentle glow on lamps and fairy lights, real-look
 and wallpaper, and a camera that glides in when you enter.
 
 **Later styles:** minimalist and modern, plus more objects and personal touches.
+
+## Blender pipeline (v1.2)
+
+The rooms are made in Blender and shown in the app as compressed 3D models.
+- A Python script (`blender/scripts/build_rooms.py`) builds each style headlessly: bevelled
+  furniture, curved walls with a real window, folded curtains, procedural PBR materials, and Cycles
+  lighting (sun through the window, warm floor lamp, fairy lights).
+- Light, soft shadows and bounce light are baked into textures twice (lamp on and off), so the room
+  looks rendered but draws almost for free, even on phones. Tapping the lamp fades between the two.
+- Output: an editable `.blend` per style in `blender/rooms/` and a Draco-compressed `.glb` in
+  `public/models/rooms/`. Colours and lights live in `blender/scripts/palettes.py`.
+- New styles and objects are added in the script, then rebuilt. Hand-made Blender assets can join
+  later as long as they are original or CC0 and credited.
 
 ## Design direction
 
