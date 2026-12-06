@@ -1,7 +1,7 @@
 {
   "name": "skyroom",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -26,5 +26,6 @@
     "oxlint": "^1.94.0",
     "typescript": "~7.0.2",
     "vite": "^8.4.0"
-  }
+  },
+  "description": "A calm pre-study check-in and personal 3D room for study stress"
 }
