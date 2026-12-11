@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { HouseDrawing } from './HouseDrawing'
 import { HOUSE_ROOMS, ROOM_STYLES, loadRoomStyle, saveRoomStyle, type RoomStyleId } from './rooms'
 
@@ -99,6 +99,37 @@ export function HouseScreen({ onEnter, onBack }: Props) {
 
       <button className="link-back" onClick={onBack}>
         ← Back to check-in
+      </button>
+    </div>
+  )
+}
+
+/**
+ * The house as a doorway (v2): right after "I'll start anyway" she walks up to her house,
+ * the door opens by itself, and she steps straight into the focus room. No choices here.
+ */
+export function HouseDoorway({ onEnter, reduced }: { onEnter: () => void; reduced: boolean }) {
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    const a = setTimeout(() => setOpen(true), reduced ? 100 : 900)
+    const b = setTimeout(onEnter, reduced ? 900 : 2600)
+    return () => {
+      clearTimeout(a)
+      clearTimeout(b)
+    }
+  }, [onEnter, reduced])
+  return (
+    <div className="house">
+      <motion.div
+        className={`house__button ${open ? 'is-open' : ''}`}
+        animate={reduced ? undefined : { scale: open ? 1.08 : 1 }}
+        transition={{ duration: 1.6, ease }}
+      >
+        <HouseDrawing rooms={HOUSE_ROOMS.length} open={open} />
+      </motion.div>
+      <p className="house__door-note">Welcome home. Your room is ready.</p>
+      <button className="link-quiet" onClick={onEnter}>
+        Go in now
       </button>
     </div>
   )
