@@ -3,6 +3,25 @@
 All notable changes, newest first. Every session (human or AI) adds an entry here.
 Format: date, a short title, then bullets. Link decision records when relevant.
 
+## 2026-12-11: The brave-start loop (all features from the feature list)
+- First visit is a 3-step setup: room colour, tree, companion. Data lives in `src/state/` (one
+  local store, keys `elysium.profile.v1` and `elysium.sessions.v1`); old `checkin/storage.ts` removed.
+- New check-in: six feelings, readiness 1–5, 12 matched prompts, notes from past you, exam banner,
+  "I'll start anyway". Anxious or overwhelmed starts get a 10-minute first block.
+- The house is now the doorway: its door opens by itself and leads into the room.
+- Room focus mode: camera locked on desk and window, desk clock with a time-left ring (tap for pause,
+  music, finish), companion sleeps and stretches at break, light warms at break, "Time to stretch
+  with me." once (mutable). After the break: keep going or finish.
+- After panel: rate again, name your book, note to future you.
+- Live room objects in `src/room/live/`: books per brave start with spine labels, "N brave starts"
+  plaque, a tree that grows one stage per week with 3+ brave starts, companion, desk clock, and a
+  window with real time of day and rain, snow, sun or clouds.
+- Journal (payoff stats, notes, books) and Settings (all choices, exam dates, sample data, clear data).
+- Calm procedural music (`src/audio/ambient.ts`) with mute. `?fast` and `?demo` URL flags.
+- Blender script: empty starter shelf, sofa in the corner, Walls and Sofa as separate meshes so the
+  app can recolour them. **Needs a rebuild in Blender** to take effect (see AGENTS.md).
+  See [0007](decisions/0007-brave-start-loop.md).
+
 ## 2026-12-06: Rooms made in Blender
 - New `blender/` folder: `scripts/build_rooms.py` builds both room styles headlessly in Blender 5.2
   (bevelled furniture, curved wall with a real window, folded curtains, procedural PBR materials,

@@ -17,10 +17,14 @@ Built for the **Girls Who Code Hackathon**, women's health and wellness track, t
 | Part | State |
 | --- | --- |
 | Sky with soft, drifting blurred clouds | Done |
-| Pre-study check-in (placeholder flow) | Working, saves locally |
-| House screen (pink sky, tap to open, room cards) | Done |
+| First-visit setup (colour, tree, companion) | Done |
+| Check-in with matched prompts and notes from past you | Done |
+| House doorway (door opens into the room) | Done |
 | 3D study room in 2 styles (Ink & Watercolor, Cozy Cocoa) | Done, built and light-baked in Blender |
-| Session timer + check-in history | Next |
+| Focus mode, timer, breaks, companion, after-session reflection | Done |
+| Proof: books per brave start, growing tree, journal with payoff stats | Done |
+| Settings, exam dates, calm music, privacy, demo data (`?fast&demo`) | Done |
+| Blender rebuild for recolourable walls and sofa | Needs Blender (see AGENTS.md) |
 
 ## Run it
 
@@ -46,11 +50,15 @@ src/
   App.tsx                 app shell: sky behind, check-in in front
   index.css               design tokens (colours, radii, easing) + all styles
   sky/                    the 3D sky: SkyScene (canvas), SoftCloud, cloudTexture
-  checkin/                the ritual: CheckIn (steps), feelings.ts (all wording),
-                          ReadinessScale, BreathingOrb, storage.ts (localStorage)
+  state/                  saved data (store.ts), types, stats, catalog, demo data, URL flags
+  setup/                  first-visit setup: colour, tree, companion
+  checkin/                the ritual: CheckIn (steps), feelings.ts (all wording), ReadinessScale
+  session/                useSessionTimer (focus, break, keep going)
+  audio/                  ambient.ts: calm procedural music with rain/snow
   house/                  the pink house screen: HouseScreen, HouseDrawing (SVG), rooms.ts
   room/                   the 3D room: Room (loads the Blender model, lamp tap, glow),
-                          Steam, themes.ts (per-style app settings), RoomScreen (overlay UI)
+                          Steam, themes.ts (per-style app settings), RoomScreen (focus/after/free),
+                          live/ (books, tree, companion, clock, window), panels/ (journal, settings)
   hooks/                  usePrefersReducedMotion
 blender/                  3D source: scripts/ (build_rooms.py, palettes.py), rooms/*.blend,
                           renders/ (previews). See blender/README.md

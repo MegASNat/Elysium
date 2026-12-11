@@ -1,6 +1,6 @@
 # Elysium PRD v0.1
 
-_As of 2026-12-06 · Owner: Meg · Live, editable copy: https://claude.ai/artifact/L8pv3MWs6FDYZfdiQT6rfL_
+_As of 2026-12-11 · Owner: Meg · Live, editable copy: https://claude.ai/artifact/L8pv3MWs6FDYZfdiQT6rfL_
 
 > This file is the repo's copy of the PRD. If the live doc and this file disagree, update this file
 > and note the change in `docs/CHANGELOG.md`.
@@ -158,6 +158,46 @@ original: no shapes, outlines or style copied from any film. Three depths; far c
 **Motion.** Slow and eased; nothing bounces or flashes.
 **Accessibility.** WCAG AA text contrast, reduced-motion support, visible focus, labelled controls.
 
+## Version 2: the brave-start loop (built 2026-12-11)
+
+Source of truth for features: the "Elysium feature list" doc (https://claude.ai/artifact/K4RvQiyXN484HkGZz78mYP).
+Design rules: choose before or after a session, never during. Never punish. The room is proof, not decoration.
+
+**The loop**
+1. **First visit = setup** (no account): room colour (5 palettes), tree (olive, lemon, blossom, with
+   "Your tree grows each week you show up for yourself. If you take a break, it simply waits for you."),
+   companion (cat, dog, bunny). Defaults: cloudy window, calm music on, 25-minute blocks.
+2. **Check-in**: six feelings (anxious, overwhelmed, tired, unsure, okay, ready), readiness 1–5, a
+   matched prompt (12 in total, rotating), and a note from past you on anxious or unsure days.
+   Exam within 7 days shows a gentle banner. Button: **"I'll start anyway."**
+3. **Doorway**: the pink-sky house opens its door by itself and leads into the room.
+4. **Focus**: camera locked on desk and window. Only the desk clock can be tapped (pause, music,
+   finish). Clock ring shows time left. First block is 10 minutes after anxious or overwhelmed.
+   Companion sleeps; at break it wakes and stretches, "Time to stretch with me." shows once
+   (can be muted), and the room light warms to sunset. After the break: keep going or finish.
+5. **After**: rate again on the same 1–5 scale, name the book (brave starts only), optional note to future you.
+6. **Free room**: look around, tap the lamp, open Journal or Settings, or check in again.
+
+**Proof in the room**
+- A start after anxious, overwhelmed or unsure is a **brave start** and adds a book to the shelf,
+  with its name (or date and feeling) on the spine. Calm starts add none.
+- "N brave starts" plaque on the shelf. The count never resets.
+- The tree grows one stage (of 6) for each week with 3 or more brave starts. It never wilts.
+- Journal: brave starts, this week, tree stage, payoff ("you felt better afterward X out of Y
+  times"), notes from past you, and the book list.
+- The window shows the real time of day (morning, day, sunset, night) and the chosen weather.
+
+**Settings** (outside sessions only): colour, style, tree, companion, weather, block length, music,
+mute encouragement, exam dates, load sample data, clear all data. Private by default: all data stays
+in this browser, and the app says so.
+
+**Decisions made while building** (see `docs/decisions/0007-brave-start-loop.md`)
+- No accounts, so the first visit is the setup.
+- Music is made live with Web Audio (soft chords plus rain or wind noise). No audio files.
+- Palettes recolour the walls and sofa of either style in the shader, keeping the baked light.
+- `?fast` turns minutes into seconds and `?demo` seeds three weeks of sample data, for demos.
+- Open: where the house goes in the flow. Built as "house as the doorway" until Meg decides.
+
 ## Tech stack
 
 React + TypeScript, built with Vite; three.js via react-three-fiber (+ drei) for 3D; Motion for UI
@@ -166,7 +206,7 @@ Full reasoning: `docs/decisions/0001-tech-stack.md`.
 
 ## Privacy, safety and next steps
 
-**Privacy.** No accounts or server in v1. Add a "clear my data" button later.
+**Privacy.** No accounts or server. All data stays in this browser; Settings has "Clear all my data".
 **Safety.** Not a crisis tool. A later version should detect self-harm language in reflections and
 show crisis resources (e.g. 988 in the US). No diagnosis, no shaming.
 
@@ -176,7 +216,7 @@ show crisis resources (e.g. 988 in the US). No diagnosis, no shaming.
 
 **Next steps**
 - [x] Starter repo: sky, clouds and placeholder check-in
-- [ ] Session timer and check-in history view
-- [ ] First 3D room with 8 objects and 3 personalization options
-- [ ] Connect "Enter my room" with a calm transition through the clouds
+- [x] Session timer and check-in history view (v2: focus mode and journal)
+- [x] First 3D room with personalization (v2: colour, tree, companion, weather)
+- [x] Connect check-in to the room with a calm transition (v2: house doorway)
 - [ ] Deploy a demo link and test with 5 students
