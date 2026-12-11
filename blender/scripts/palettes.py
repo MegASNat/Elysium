@@ -23,6 +23,7 @@ PALETTES = {
         "plant_pot": "#c58f6a",
         "leaf": "#7fa26b",
         "lamp_shade": "#efe0b8",
+        "armchair": "#d6c7b0",
         "canvas": ["#f4ead2", "#a9c7c0", "#d9b48f", "#8fae86"],
         "view": "meadow",
         # lights (Blender units: sun W/m², others W)
@@ -31,7 +32,7 @@ PALETTES = {
         "fill": ("#fff4e2", 120),
         "lamp": ("#ffd59a", 35),
         "exposure": 0.0,
-        "extras": {"ink_and_papers": True, "armchair": False, "cocoa_treats": False, "fairy_lights": False},
+        "extras": {"ink_and_papers": True, "cocoa_treats": False, "fairy_lights": False},
     },
     "cocoa": {
         "name": "Cozy Cocoa",
@@ -60,6 +61,6 @@ PALETTES = {
         "fill": ("#ffd2c2", 50),
         "lamp": ("#ffb866", 80),
         "exposure": 0.2,
-        "extras": {"ink_and_papers": False, "armchair": True, "cocoa_treats": True, "fairy_lights": True},
+        "extras": {"ink_and_papers": False, "cocoa_treats": True, "fairy_lights": True},
     },
 }

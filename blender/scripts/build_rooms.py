@@ -548,8 +548,8 @@ def build_shell(m, p):
             f.material_index = 0 if f.normal.z > 0.5 else 1
     objs.append(from_bm("Floor", bm, [m.planks, m.dark_z], "shell", bevel=0.02))
 
-    objs.append(arc_surface("Wall", R, [0, WIN_B, 1.5, 2.0, 2.5, WIN_T, WALL_H], m.wall, hole=(WIN_W / 2, WIN_B, WIN_T)))
-    objs.append(arc_surface("Wainscot", R - 0.03, [0, 0.9], m.panels))
+    objs.append(arc_surface("Wall", R, [0, WIN_B, 1.5, 2.0, 2.5, WIN_T, WALL_H], m.wall, "walls", hole=(WIN_W / 2, WIN_B, WIN_T)))
+    objs.append(arc_surface("Wainscot", R - 0.03, [0, 0.9], m.panels, "walls"))
     objs.append(tube("Chair rail", arc_points(R - 0.05, 0.9), 0.03, m.wood_x, "shell"))
     objs.append(tube("Crown", arc_points(R - 0.03, WALL_H - 0.02), 0.06, m.wood_x, "shell"))
     objs.append(tube("Base rail", arc_points(R - 0.04, 0.03), 0.035, m.dark_z, "shell"))
@@ -665,9 +665,7 @@ def bookshelf(m, rnd):
     levels = [0.05, 0.48, 0.91, 1.34, 1.785]
     for z in levels:
         o.append(box("Shelf", (0.84, 0.32, 0.03), (0, 0, z), m.wood_x, 0.006))
-    for i, z in enumerate(levels[:-1]):
-        x1 = 0.40 if i != 1 else 0.12
-        o += books_row(m, rnd, -0.40, x1, z + 0.015, rnd.uniform(0.2, 0.24), 0.36)
+    # No books: the shelf starts empty and fills with one book per brave start (added live in the app).
     # a tiny plant and a keepsake box on the second shelf
     o.append(cyl("Small pot", 0.045, 0.06, 0.09, (0.27, 0, 0.54), m.pot, 16))
     for k in range(7):
@@ -763,18 +761,19 @@ def cocoa_treats(m, rnd):
 
 
 def armchair(m):
+    """The one-person sofa in the corner. Fabric parts are grouped as "sofa" so the app can recolour them."""
     f = m.armchair
     o = [
-        box("Chair base", (0.86, 0.78, 0.3), (0, 0, 0.26), f, 0.06, segs=4),
-        box("Seat cushion", (0.62, 0.62, 0.13), (0, -0.05, 0.47), f, 0.05, segs=4),
-        box("Chair back", (0.86, 0.2, 0.62), (0, 0.3, 0.7), f, 0.07, segs=4),
-        box("Back cushion", (0.6, 0.14, 0.42), (0, 0.17, 0.72), f, 0.06, segs=4),
+        box("Chair base", (0.86, 0.78, 0.3), (0, 0, 0.26), f, 0.06, segs=4, grp="sofa"),
+        box("Seat cushion", (0.62, 0.62, 0.13), (0, -0.05, 0.47), f, 0.05, segs=4, grp="sofa"),
+        box("Chair back", (0.86, 0.2, 0.62), (0, 0.3, 0.7), f, 0.07, segs=4, grp="sofa"),
+        box("Back cushion", (0.6, 0.14, 0.42), (0, 0.17, 0.72), f, 0.06, segs=4, grp="sofa"),
         box("Pillow", (0.3, 0.12, 0.3), (0.18, 0.08, 0.65), m.ceramic, 0.06, rot=[("Z", 0.35), ("Y", 0.2)], segs=4),
         box("Throw top", (0.22, 0.5, 0.02), (-0.39, -0.02, 0.715), m.throw, 0.008),
         box("Throw side", (0.02, 0.5, 0.36), (-0.5, -0.02, 0.54), m.throw, 0.008),
     ]
     for sx in (-1, 1):
-        o.append(box("Arm", (0.14, 0.78, 0.3), (sx * 0.39, 0, 0.55), f, 0.06, segs=4))
+        o.append(box("Arm", (0.14, 0.78, 0.3), (sx * 0.39, 0, 0.55), f, 0.06, segs=4, grp="sofa"))
         for sy in (-1, 1):
             o.append(cyl("Chair foot", 0.025, 0.03, 0.1, (sx * 0.35, sy * 0.32, 0.05), m.dark_z, 12))
     return o
@@ -825,11 +824,8 @@ def build_props(m, p):
     if ex["cocoa_treats"]:
         place(cocoa_treats(m, rnd), d + Vector((-0.42, 0.02, 0)))
         place(mug(m, 1, True), d + Vector((-0.05, -0.22, 0)))
-    if ex["armchair"]:
-        place(armchair(m), T(-2.4, 0, -0.9), face_center(-2.4, -0.9))
-    else:
-        place(book_stack(m, rnd, 6), T(-2.3, 0, -1.0), face_center(-2.3, -1.0))
-        place(mug(m, 1), T(-2.3, 0, -1.0) + Vector((0.38, -0.12, 0)))
+    # starter room (feature list): one-person sofa in the corner for every style
+    place(armchair(m), T(-2.4, 0, -0.9), face_center(-2.4, -0.9))
     if ex["fairy_lights"]:
         fairy_lights(m)
 
@@ -992,8 +988,9 @@ def build(style):
         return
 
     shell, props, lamp = join_group("Shell", "shell"), join_group("Props", "props"), join_group("Lamp", "lamp")
-    unwrap([shell])
-    unwrap([props, lamp])
+    walls, sofa = join_group("Walls", "walls"), join_group("Sofa", "sofa")
+    unwrap([shell, walls])
+    unwrap([props, lamp, sofa])
     os.makedirs(MODEL_DIR, exist_ok=True)
     out = {}
     for state in ("on", "off"):
@@ -1001,7 +998,7 @@ def build(style):
         lamp_light.hide_render = not on
         m.shade.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 2.5 if on else 0.0
         m.bulb.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 25.0 if on else 0.0
-        for part, objs in (("shell", [shell]), ("props", [props, lamp])):
+        for part, objs in (("shell", [shell, walls]), ("props", [props, lamp, sofa])):
             img = bpy.data.images.new(f"{style}-{part}-{state}", SIZE, SIZE, alpha=False, float_buffer=True)
             bake(objs, img)
             path = os.path.join(MODEL_DIR, f"{style}-{part}-lamp-{state}.jpg")
@@ -1009,7 +1006,7 @@ def build(style):
             out[(part, state)] = path
             print(f"[{style}] baked {part} lamp {state}")
 
-    for o, part in ((shell, "shell"), (props, "props"), (lamp, "props")):
+    for o, part in ((shell, "shell"), (walls, "shell"), (props, "props"), (lamp, "props"), (sofa, "props")):
         o.data.materials.clear()
         o.data.materials.append(baked_material(f"{style}-{part}", out[(part, "on")]))
         o.data.polygons.foreach_set("material_index", [0] * len(o.data.polygons))
@@ -1019,7 +1016,7 @@ def build(style):
     for i, o in enumerate([x for x in bpy.context.scene.objects if x.get("grp") == "marker"]):
         o.name = f"steam_{i}"
         o.select_set(True)
-    for o in (shell, props, lamp):
+    for o in (shell, walls, props, lamp, sofa):
         o.select_set(True)
     bpy.ops.export_scene.gltf(
         filepath=os.path.join(MODEL_DIR, f"{style}.glb"),
