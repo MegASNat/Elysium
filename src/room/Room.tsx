@@ -1,10 +1,21 @@
 import { OrbitControls, Outlines, Sparkles, useGLTF, useTexture } from '@react-three/drei'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing'
 import * as THREE from 'three'
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import type { RoomStyleId } from '../house/rooms'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
+import { PALETTES } from '../state/catalog'
+import { useElysium } from '../state/store'
+import { treeStage } from '../state/stats'
+import type { PaletteId } from '../state/types'
+import { Books } from './live/Books'
+import { Companion } from './live/Companion'
+import { DeskClock, type ClockState } from './live/DeskClock'
+import { CAMERA } from './live/layout'
+import { Tree } from './live/Tree'
+import { timeOfDay, WindowView, type TimeOfDay } from './live/WindowView'
 import { Steam } from './Steam'
 import { THEMES, type RoomTheme } from './themes'
 
@@ -12,33 +23,104 @@ type V3 = [number, number, number]
 
 /**
  * The room is a Blender scene (blender/scripts/build_rooms.py) exported as a Draco-compressed
- * GLB with all lighting baked in: Shell (floor, walls, window), Props (furniture) and Lamp.
+ * GLB with all lighting baked in: Shell (floor, window), Walls, Props (furniture), Sofa and Lamp.
  * Every surface shows its baked texture unlit, so it costs almost nothing to draw. Tapping the
  * lamp cross-fades to a second bake made with the lamp switched off.
+ *
+ * On top of the bake, the app adds the live things that change with her: the books, the tree,
+ * the companion, the desk clock and the window view (src/room/live/). A shared tint follows the
+ * real time of day and warms during breaks; Walls and Sofa can be recoloured by palette.
  */
 const DRACO = '/draco/'
 const modelUrl = (style: RoomStyleId) => `/models/rooms/${style}.glb`
 const offUrl = (style: RoomStyleId, part: 'shell' | 'props') => `/models/rooms/${style}-${part}-lamp-off.jpg`
 
-/** Unlit material that shows the lamp-on bake, the lamp-off bake, or a blend of both. */
-function bakedMaterial(source: THREE.Material, off: THREE.Texture) {
+const TOD_TINT: Record<TimeOfDay, V3> = {
+  morning: [1.02, 0.98, 0.94],
+  day: [1, 1, 1],
+  sunset: [1.05, 0.92, 0.82],
+  night: [0.72, 0.74, 0.9],
+}
+const BREAK_WARMTH: V3 = [1.08, 0.95, 0.82]
+
+type Shared = { tint: { value: THREE.Color }; lampOff: { value: number } }
+
+/**
+ * Unlit material that shows the lamp-on bake, the lamp-off bake, or a blend of both, times the
+ * shared tint. With `recolor`, the texel's brightness is kept and its colour swapped for `color`.
+ */
+function bakedMaterial(source: THREE.Material, off: THREE.Texture, shared: Shared, recolor?: { color: THREE.Color; refLum: number }) {
   const on = (source as THREE.MeshStandardMaterial).map
-  const uniforms = { offMap: { value: off }, lampOff: { value: 0 } }
+  const uniforms = {
+    offMap: { value: off },
+    groupColor: { value: recolor?.color ?? new THREE.Color(1, 1, 1) },
+    refLum: { value: recolor?.refLum ?? 1 },
+    recolor: { value: recolor ? 1 : 0 },
+  }
   const mat = new THREE.MeshBasicMaterial({ map: on })
   mat.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, uniforms)
+    Object.assign(shader.uniforms, uniforms, shared)
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D offMap;\nuniform float lampOff;')
+      .replace(
+        '#include <map_pars_fragment>',
+        `#include <map_pars_fragment>
+uniform sampler2D offMap; uniform float lampOff; uniform vec3 tint;
+uniform vec3 groupColor; uniform float refLum; uniform float recolor;`,
+      )
       .replace(
         '#include <map_fragment>',
-        'diffuseColor *= mix(texture2D(map, vMapUv), texture2D(offMap, vMapUv), lampOff);',
+        `vec4 texel = mix(texture2D(map, vMapUv), texture2D(offMap, vMapUv), lampOff);
+if (recolor > 0.5) {
+  float l = dot(texel.rgb, vec3(0.299, 0.587, 0.114));
+  texel.rgb = clamp(groupColor * (l / refLum), 0.0, 1.0);
+}
+diffuseColor *= texel;
+diffuseColor.rgb *= tint;`,
       )
   }
-  mat.customProgramCacheKey = () => 'baked-room'
+  mat.customProgramCacheKey = () => 'baked-room-v2'
   return { mat, uniforms }
 }
 
-function BakedRoom({ style, theme }: { style: RoomStyleId; theme: RoomTheme }) {
+/** Average brightness of the bake under a mesh, so a recolour keeps its light and shade. */
+function averageLum(image: CanvasImageSource & { width: number; height: number }, geom: THREE.BufferGeometry) {
+  const uv = geom.getAttribute('uv')
+  if (!uv) return 0.7
+  const S = 256
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = S
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  if (!ctx) return 0.7
+  ctx.drawImage(image, 0, 0, S, S)
+  const data = ctx.getImageData(0, 0, S, S).data
+  const step = Math.max(1, Math.floor(uv.count / 400))
+  let sum = 0
+  let n = 0
+  for (let i = 0; i < uv.count; i += step) {
+    const x = Math.min(S - 1, Math.max(0, Math.floor(uv.getX(i) * S)))
+    const y = Math.min(S - 1, Math.max(0, Math.floor(uv.getY(i) * S))) // flipY=false: v runs down
+    const o = (y * S + x) * 4
+    // sRGB-ish luminance, matching the shader (which sees linear values, close enough for a ratio)
+    const lin = (c: number) => Math.pow(c / 255, 2.2)
+    sum += 0.299 * lin(data[o]) + 0.587 * lin(data[o + 1]) + 0.114 * lin(data[o + 2])
+    n++
+  }
+  return n ? Math.max(0.05, sum / n) : 0.7
+}
+
+function BakedRoom({
+  style,
+  theme,
+  palette,
+  shared,
+  lampClickable,
+}: {
+  style: RoomStyleId
+  theme: RoomTheme
+  palette: PaletteId
+  shared: Shared
+  lampClickable: boolean
+}) {
   const reduced = usePrefersReducedMotion()
   const { nodes } = useGLTF(modelUrl(style), DRACO)
   const [shellOff, propsOff] = useTexture([offUrl(style, 'shell'), offUrl(style, 'props')])
@@ -48,53 +130,77 @@ function BakedRoom({ style, theme }: { style: RoomStyleId; theme: RoomTheme }) {
   const shell = nodes.Shell as THREE.Mesh
   const props = nodes.Props as THREE.Mesh
   const lamp = nodes.Lamp as THREE.Mesh
+  // Added in decision 0007; older builds of the GLB don't have them, so they are optional.
+  const walls = nodes.Walls as THREE.Mesh | undefined
+  const sofa = nodes.Sofa as THREE.Mesh | undefined
 
   const mats = useMemo(() => {
     for (const t of [shellOff, propsOff]) {
       t.flipY = false // glTF texture convention
       t.colorSpace = THREE.SRGBColorSpace
     }
-    return { shell: bakedMaterial(shell.material as THREE.Material, shellOff), props: bakedMaterial(props.material as THREE.Material, propsOff) }
-  }, [shell, props, shellOff, propsOff])
+    const p = PALETTES.find((x) => x.id === palette)
+    const recolor = (mesh: THREE.Mesh | undefined, hex: string | null | undefined) => {
+      if (!mesh || !hex) return undefined
+      const map = (mesh.material as THREE.MeshStandardMaterial).map
+      const img = map?.image as (CanvasImageSource & { width: number; height: number }) | undefined
+      return { color: new THREE.Color(hex), refLum: img ? averageLum(img, mesh.geometry) : 0.7 }
+    }
+    return {
+      shell: bakedMaterial(shell.material as THREE.Material, shellOff, shared),
+      props: bakedMaterial(props.material as THREE.Material, propsOff, shared),
+      walls: walls && bakedMaterial(walls.material as THREE.Material, shellOff, shared, recolor(walls, p?.wall)),
+      sofa: sofa && bakedMaterial(sofa.material as THREE.Material, propsOff, shared, recolor(sofa, p?.sofa)),
+    }
+  }, [shell, props, walls, sofa, shellOff, propsOff, shared, palette])
 
-  useEffect(() => () => void [mats.shell.mat, mats.props.mat].forEach((m) => m.dispose()), [mats])
+  useEffect(
+    () => () => void [mats.shell, mats.props, mats.walls, mats.sofa].forEach((m) => m?.mat.dispose()),
+    [mats],
+  )
   useEffect(() => {
-    document.body.style.cursor = hover ? 'pointer' : ''
+    document.body.style.cursor = hover && lampClickable ? 'pointer' : ''
     return () => void (document.body.style.cursor = '')
-  }, [hover])
+  }, [hover, lampClickable])
 
   // Gentle cross-fade between the two bakes (instant with reduced motion).
   useFrame((_, dt) => {
     const target = lampOn ? 0 : 1
-    for (const { uniforms } of [mats.shell, mats.props]) {
-      const u = uniforms.lampOff
-      u.value = reduced ? target : THREE.MathUtils.damp(u.value, target, 3, dt)
-    }
+    const u = shared.lampOff
+    u.value = reduced ? target : THREE.MathUtils.damp(u.value, target, 3, dt)
   })
 
   /** Keep each part's own placement from the GLB. */
   const at = (n: THREE.Object3D) => ({ position: n.position, quaternion: n.quaternion, scale: n.scale })
   const steam = Object.values(nodes).filter((n) => n.name.startsWith('steam'))
   const ink = theme.outline
+  const outline = ink && <Outlines thickness={ink.thickness} color={ink.color} angle={Math.PI} />
 
   return (
     <group>
       <mesh {...at(shell)} geometry={shell.geometry} material={mats.shell.mat} />
+      {walls && mats.walls && <mesh {...at(walls)} geometry={walls.geometry} material={mats.walls.mat} />}
       <mesh {...at(props)} geometry={props.geometry} material={mats.props.mat}>
-        {ink && <Outlines thickness={ink.thickness} color={ink.color} angle={Math.PI} />}
+        {outline}
       </mesh>
+      {sofa && mats.sofa && (
+        <mesh {...at(sofa)} geometry={sofa.geometry} material={mats.sofa.mat}>
+          {outline}
+        </mesh>
+      )}
       <mesh
         {...at(lamp)}
         geometry={lamp.geometry}
         material={mats.props.mat}
         onClick={(e) => {
+          if (!lampClickable) return
           e.stopPropagation()
           setLampOn((v) => !v)
         }}
         onPointerOver={() => setHover(true)}
         onPointerOut={() => setHover(false)}
       >
-        {ink && <Outlines thickness={ink.thickness} color={ink.color} angle={Math.PI} />}
+        {outline}
       </mesh>
       {theme.extras.steam &&
         !reduced &&
@@ -103,49 +209,112 @@ function BakedRoom({ style, theme }: { style: RoomStyleId; theme: RoomTheme }) {
   )
 }
 
-const TARGET: V3 = [0, 1.25, -1.8]
-const CAMERA_END: V3 = [0, 2.3, 4.6]
-const CAMERA_START: V3 = [0.6, 3.3, 7.2]
-
-/** On entering, the camera glides in from the doorway and settles (about 2.5 s). */
-function CameraIntro() {
-  const done = useRef(false)
-  const start = useRef<number | null>(null)
-  const from = useMemo(() => new THREE.Vector3(...CAMERA_START), [])
-  const to = useMemo(() => new THREE.Vector3(...CAMERA_END), [])
-  useFrame(({ camera, clock }) => {
-    if (done.current) return
-    if (start.current === null) start.current = clock.elapsedTime
-    const k = Math.min(1, (clock.elapsedTime - start.current) / 2.5)
-    const e = 1 - Math.pow(1 - k, 3) // ease-out cubic
-    camera.position.lerpVectors(from, to, e)
-    if (k >= 1) done.current = true
+/** Eases the tint toward the time of day, warmer during breaks. */
+function TintDriver({ shared, tod, warm, still }: { shared: Shared; tod: TimeOfDay; warm: boolean; still: boolean }) {
+  const goal = useMemo(() => new THREE.Color(), [])
+  useFrame((_, dt) => {
+    const t = TOD_TINT[tod]
+    const w = warm ? BREAK_WARMTH : [1, 1, 1]
+    goal.setRGB(t[0] * w[0], t[1] * w[1], t[2] * w[2])
+    if (still) shared.tint.value.copy(goal)
+    else shared.tint.value.lerp(goal, 1 - Math.exp(-1.5 * dt))
   })
   return null
 }
 
-export function Room({ style }: { style: RoomStyleId }) {
+/**
+ * Moves the camera: in from the doorway on entry, then to the locked desk view (focus) or
+ * the free look-around view. OrbitControls only take over once the free view is reached.
+ */
+function CameraRig({ mode, still }: { mode: 'focus' | 'free'; still: boolean }) {
+  const camera = useThree((s) => s.camera)
+  const controls = useThree((s) => s.controls) as unknown as OrbitControlsImpl | null
+  const look = useRef(new THREE.Vector3(...CAMERA.free.target))
+  const settled = useRef(false)
+  const pose = mode === 'focus' ? CAMERA.focus : CAMERA.free
+  const goalPos = useMemo(() => new THREE.Vector3(...pose.pos), [pose])
+  const goalTarget = useMemo(() => new THREE.Vector3(...pose.target), [pose])
+
+  useEffect(() => {
+    settled.current = false
+    if (controls) controls.enabled = false
+  }, [mode, controls])
+
+  useFrame((_, dt) => {
+    if (settled.current) return
+    const k = still ? 1 : 1 - Math.exp(-1.8 * dt)
+    camera.position.lerp(goalPos, k)
+    look.current.lerp(goalTarget, k)
+    camera.lookAt(look.current)
+    if (camera.position.distanceTo(goalPos) < 0.01 && look.current.distanceTo(goalTarget) < 0.01) {
+      settled.current = true
+      if (controls && mode === 'free') {
+        controls.target.copy(goalTarget)
+        controls.enabled = true
+        controls.update()
+      }
+    }
+  })
+  return null
+}
+
+export type RoomProps = {
+  mode: 'focus' | 'free'
+  clock: ClockState
+  onClock?: () => void
+  /** Break time: lamp warms and the companion wakes. */
+  breakTime: boolean
+  /** Hide this session's book until it is named (it is still in progress). */
+  hideSessionId?: string
+  /** The book that just joined the shelf, to animate in. */
+  freshId?: string
+}
+
+export function Room({ mode, clock, onClock, breakTime, hideSessionId, freshId }: RoomProps) {
+  const { profile, sessions } = useElysium()
+  const style = profile.style
   const theme = THEMES[style]
   const reduced = usePrefersReducedMotion()
+  const [tod, setTod] = useState<TimeOfDay>(timeOfDay)
+  const shared = useMemo<Shared>(() => ({ tint: { value: new THREE.Color(...TOD_TINT[timeOfDay()]) }, lampOff: { value: 0 } }), [])
+  const shelf = useMemo(() => sessions.filter((s) => s.id !== hideSessionId), [sessions, hideSessionId])
+  const stage = useMemo(() => treeStage(sessions), [sessions])
+
+  // The window follows her real clock.
+  useEffect(() => {
+    const id = setInterval(() => setTod(timeOfDay()), 60_000)
+    return () => clearInterval(id)
+  }, [])
 
   return (
     <div className={`room room--${style}`} style={{ background: theme.backdrop }}>
       <Canvas
         className="room__canvas"
-        camera={{ position: reduced ? CAMERA_END : CAMERA_START, fov: 45 }}
+        camera={{ position: reduced ? CAMERA.free.pos : CAMERA.start, fov: 45 }}
         dpr={[1, 1.5]}
         flat /* the bake is already tone-mapped in Blender (AgX) */
         gl={{ antialias: false, powerPreference: 'high-performance', alpha: true }}
       >
+        {/* Only the live objects are lit; the baked room ignores these lights. */}
+        <hemisphereLight args={['#fff6e6', '#8a7a6a', 1.4]} />
+        <directionalLight position={[2, 4, 3]} intensity={1.6} color="#fff1d8" />
         <Suspense fallback={null}>
-          <BakedRoom style={style} theme={theme} />
+          <BakedRoom key={style} style={style} theme={theme} palette={profile.palette} shared={shared} lampClickable={mode === 'free'} />
+          <Books sessions={shelf} freshId={freshId} />
+          <Tree kind={profile.tree} stage={stage} />
+          <Companion kind={profile.companion} awake={breakTime} still={reduced} />
+          <DeskClock state={clock} onClick={onClock} clickable={mode === 'focus'} />
+          <WindowView weather={profile.weather} tod={tod} still={reduced} />
         </Suspense>
         {theme.extras.dust && !reduced && (
           <Sparkles count={70} scale={[2.2, 2.2, 2.6]} position={[0, 1.6, -2.6]} size={2.4} speed={0.12} color="#fff2c9" opacity={0.8} />
         )}
-        {!reduced && <CameraIntro />}
+        <TintDriver shared={shared} tod={tod} warm={breakTime} still={reduced} />
+        <CameraRig mode={mode} still={reduced} />
         <OrbitControls
-          target={TARGET}
+          makeDefault
+          enabled={false}
+          target={CAMERA.free.target}
           enablePan={false}
           enableDamping
           dampingFactor={0.05}
