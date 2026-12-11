@@ -1,0 +1,131 @@
+import { useFrame } from '@react-three/fiber'
+import { useMemo, useRef } from 'react'
+import * as THREE from 'three'
+import { BOOK_COLORS, feelingById } from '../../checkin/feelings'
+import type { Session } from '../../state/types'
+import { FONT, paintTexture } from './canvasText'
+import { LAYOUT } from './layout'
+
+/**
+ * One book on the shelf for every brave start. The spine shows the date and
+ * the feeling (and her title, if she named it). Books are never removed.
+ */
+type Placed = { s: Session; x: number; y: number; w: number; h: number; color: string; lean: number }
+
+function hash(str: string) {
+  let h = 2166136261
+  for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619)
+  return (h >>> 0) / 4294967295
+}
+
+function layoutBooks(sessions: Session[]): { placed: Placed[]; hidden: number } {
+  const brave = sessions.filter((s) => s.brave)
+  const placed: Placed[] = []
+  let row = 0
+  let x = LAYOUT.shelf.rows[0].x0
+  for (const s of brave) {
+    const r = hash(s.id)
+    const w = 0.034 + r * 0.018
+    const h = 0.24 + ((r * 7) % 1) * 0.1
+    while (row < LAYOUT.shelf.rows.length && x + w > LAYOUT.shelf.rows[row].x1) {
+      row++
+      x = LAYOUT.shelf.rows[row]?.x0 ?? 0
+    }
+    if (row >= LAYOUT.shelf.rows.length) break
+    const colors = BOOK_COLORS[s.feeling]
+    placed.push({ s, x: x + w / 2, y: LAYOUT.shelf.rows[row].y + h / 2, w, h, color: colors[Math.floor(r * colors.length)], lean: 0 })
+    x += w + 0.004
+  }
+  return { placed, hidden: brave.length - placed.length }
+}
+
+function spineTexture(p: Placed) {
+  const date = new Date(p.s.startedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+  const label = p.s.bookTitle || `${date} · ${feelingById(p.s.feeling).label.toLowerCase()}`
+  return paintTexture(64, 320, (ctx) => {
+    ctx.fillStyle = p.color
+    ctx.fillRect(0, 0, 64, 320)
+    ctx.fillStyle = 'rgba(255,255,255,0.12)'
+    ctx.fillRect(0, 0, 10, 320)
+    ctx.fillStyle = '#e8cf8a'
+    ctx.fillRect(0, 22, 64, 5)
+    ctx.fillRect(0, 293, 64, 5)
+    ctx.save()
+    ctx.translate(36, 160)
+    ctx.rotate(-Math.PI / 2)
+    ctx.fillStyle = '#fffaf0'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    let size = 26
+    ctx.font = `700 ${size}px ${FONT}`
+    while (ctx.measureText(label).width > 250 && size > 14) ctx.font = `700 ${(size -= 1)}px ${FONT}`
+    ctx.fillText(label, 0, 0)
+    ctx.restore()
+  })
+}
+
+function Book({ p, fresh }: { p: Placed; fresh: boolean }) {
+  const ref = useRef<THREE.Group>(null)
+  const grow = useRef(fresh ? 0 : 1)
+  const mats = useMemo(() => {
+    const side = new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.75 })
+    const pages = new THREE.MeshStandardMaterial({ color: '#f3ead6', roughness: 0.9 })
+    const spine = new THREE.MeshStandardMaterial({ map: spineTexture(p), roughness: 0.7 })
+    // box faces: +x, -x, +y, -y, +z (spine, facing the room), -z
+    return [side, side, pages, pages, spine, side]
+  }, [p])
+  useFrame((_, dt) => {
+    if (!ref.current || grow.current >= 1) return
+    grow.current = Math.min(1, grow.current + dt * 0.8)
+    const e = 1 - Math.pow(1 - grow.current, 3)
+    ref.current.scale.set(1, e, 1)
+    ref.current.position.y = p.y - (p.h / 2) * (1 - e)
+  })
+  return (
+    <group ref={ref} position={[p.x, p.y, 0.02]} scale={[1, fresh ? 0.001 : 1, 1]}>
+      <mesh material={mats} castShadow>
+        <boxGeometry args={[p.w, p.h, 0.21]} />
+      </mesh>
+    </group>
+  )
+}
+
+function CountPlaque({ count }: { count: number }) {
+  const tex = useMemo(
+    () =>
+      paintTexture(512, 128, (ctx) => {
+        ctx.fillStyle = '#fbf4e4'
+        ctx.beginPath()
+        ctx.roundRect(4, 4, 504, 120, 28)
+        ctx.fill()
+        ctx.strokeStyle = '#c9a76a'
+        ctx.lineWidth = 6
+        ctx.stroke()
+        ctx.fillStyle = '#5a4630'
+        ctx.font = `700 58px ${FONT}`
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'middle'
+        ctx.fillText(`${count} brave start${count === 1 ? '' : 's'}`, 256, 68)
+      }),
+    [count],
+  )
+  return (
+    <mesh position={[0, LAYOUT.shelf.topY + 0.1, 0.05]} rotation={[-0.12, 0, 0]}>
+      <planeGeometry args={[0.62, 0.155]} />
+      <meshStandardMaterial map={tex} roughness={0.8} transparent />
+    </mesh>
+  )
+}
+
+export function Books({ sessions, freshId }: { sessions: Session[]; freshId?: string }) {
+  const { placed } = useMemo(() => layoutBooks(sessions), [sessions])
+  const count = sessions.filter((s) => s.brave).length
+  return (
+    <group position={LAYOUT.shelf.pos} rotation={[0, LAYOUT.shelf.rotY, 0]}>
+      {placed.map((p) => (
+        <Book key={p.s.id} p={p} fresh={p.s.id === freshId} />
+      ))}
+      <CountPlaque count={count} />
+    </group>
+  )
+}
