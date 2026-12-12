@@ -3,6 +3,13 @@
 All notable changes, newest first. Every session (human or AI) adds an entry here.
 Format: date, a short title, then bullets. Link decision records when relevant.
 
+## 2026-12-12: Realistic trees and lamp switch
+- Trees rebuilt from Meg's three reference photos (`src/room/live/Tree.tsx`): Leafy tree (cream pot),
+  Red maple (curving trunk, star leaves, dark pebbles), Blossom bonsai (S trunk, moss, blue pot on a
+  stand). Tapered branching trunks and instanced leaves; they grow bigger and fuller each stage.
+  Ids olive/lemon/blossom kept so saved choices still work.
+- The lamp can be switched on and off at any time: tap it, or use the "Lamp on/off" button.
+
 ## 2026-12-12: Basic room, free camera, no companion or music
 - Meg's call: look around and zoom at any time (with "Back to my desk"); companion and music removed as
   distracting (break reminder text instead); floating dust specks removed.

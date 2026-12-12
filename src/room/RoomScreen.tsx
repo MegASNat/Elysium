@@ -44,6 +44,13 @@ export function RoomScreen({ sessionId, initialPanel = null, onCheckIn }: Props)
   const [toast, setToast] = useState<string | null>(null)
   const [finalMinutes, setFinalMinutes] = useState(0)
   const [recenter, setRecenter] = useState(0)
+  const [lampOn, setLampOn] = useState(true)
+  const toggleLamp = () => setLampOn((v) => !v)
+  const lampButton = (
+    <button className="room-ui__btn" aria-pressed={lampOn} onClick={toggleLamp}>
+      Lamp {lampOn ? 'on' : 'off'}
+    </button>
+  )
 
   const feeling = session ? feelingById(session.feeling) : null
   const firstBlock = feeling?.shortBlock ? Math.min(ANXIOUS_FIRST_BLOCK, profile.timerMinutes) : profile.timerMinutes
@@ -69,6 +76,8 @@ export function RoomScreen({ sessionId, initialPanel = null, onCheckIn }: Props)
         hideSessionId={stage !== 'free' ? sessionId : undefined}
         freshId={fresh}
         recenter={recenter}
+        lampOn={lampOn}
+        onLamp={toggleLamp}
       />
 
       {/* Free look: the only place for choices. */}
@@ -84,6 +93,7 @@ export function RoomScreen({ sessionId, initialPanel = null, onCheckIn }: Props)
             <button className={`room-ui__btn ${panel === 'settings' ? 'is-selected' : ''}`} onClick={() => setPanel(panel === 'settings' ? null : 'settings')}>
               Settings
             </button>
+            {lampButton}
           </div>
         </div>
       )}
@@ -91,6 +101,7 @@ export function RoomScreen({ sessionId, initialPanel = null, onCheckIn }: Props)
       {/* Focus: a quiet hint, the clock menu, the break line, and "keep going?" */}
       {inSession && (
         <div className="room-ui room-ui--end">
+          {lampButton}
           <button className="room-ui__btn" onClick={() => setRecenter((n) => n + 1)}>
             Back to my desk
           </button>

@@ -124,18 +124,19 @@ function BakedRoom({
   theme,
   palette,
   shared,
-  lampClickable,
+  lampOn,
+  onLamp,
 }: {
   style: RoomStyleId
   theme: RoomTheme
   palette: PaletteId
   shared: Shared
-  lampClickable: boolean
+  lampOn: boolean
+  onLamp: () => void
 }) {
   const reduced = usePrefersReducedMotion()
   const { nodes } = useGLTF(modelUrl(style), DRACO)
   const [shellOff, propsOff] = useTexture([offUrl(style, 'shell'), offUrl(style, 'props')])
-  const [lampOn, setLampOn] = useState(true)
   const [hover, setHover] = useState(false)
 
   const shell = nodes.Shell as THREE.Mesh
@@ -170,9 +171,9 @@ function BakedRoom({
     [mats],
   )
   useEffect(() => {
-    document.body.style.cursor = hover && lampClickable ? 'pointer' : ''
+    document.body.style.cursor = hover ? 'pointer' : ''
     return () => void (document.body.style.cursor = '')
-  }, [hover, lampClickable])
+  }, [hover])
 
   // Gentle cross-fade between the two bakes (instant with reduced motion).
   useFrame((_, dt) => {
@@ -204,9 +205,8 @@ function BakedRoom({
         geometry={lamp.geometry}
         material={mats.props.mat}
         onClick={(e) => {
-          if (!lampClickable) return
           e.stopPropagation()
-          setLampOn((v) => !v)
+          onLamp()
         }}
         onPointerOver={() => setHover(true)}
         onPointerOut={() => setHover(false)}
@@ -282,9 +282,11 @@ export type RoomProps = {
   freshId?: string
   /** Increase to glide the camera back to the desk (focus) or room (free) view. */
   recenter?: number
+  lampOn: boolean
+  onLamp: () => void
 }
 
-export function Room({ mode, clock, onClock, breakTime, hideSessionId, freshId, recenter = 0 }: RoomProps) {
+export function Room({ mode, clock, onClock, breakTime, hideSessionId, freshId, recenter = 0, lampOn, onLamp }: RoomProps) {
   const { profile, sessions } = useElysium()
   const style = profile.style
   const theme = THEMES[style]
@@ -313,7 +315,7 @@ export function Room({ mode, clock, onClock, breakTime, hideSessionId, freshId, 
         <hemisphereLight args={['#fff6e6', '#8a7a6a', 1.4]} />
         <directionalLight position={[2, 4, 3]} intensity={1.6} color="#fff1d8" />
         <Suspense fallback={null}>
-          <BakedRoom key={style} style={style} theme={theme} palette={profile.palette} shared={shared} lampClickable={mode === 'free'} />
+          <BakedRoom key={style} style={style} theme={theme} palette={profile.palette} shared={shared} lampOn={lampOn} onLamp={onLamp} />
           <Books sessions={shelf} freshId={freshId} />
           <Tree kind={profile.tree} stage={stage} />
           <DeskClock state={clock} onClick={onClock} clickable={mode === 'focus'} />

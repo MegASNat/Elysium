@@ -11,10 +11,11 @@ export const PALETTES: { id: PaletteId; name: string; wall: string | null; sofa:
   { id: 'lavender', name: 'Lavender', wall: '#e3dcef', sofa: '#a99bc9', swatch: ['#e3dcef', '#a99bc9', '#6e5d63'] },
 ]
 
+// Ids are kept from v2 so saved choices still work; names and looks follow Meg's reference pictures.
 export const TREES: { id: TreeId; name: string; blurb: string; leaf: string; accent: string }[] = [
-  { id: 'olive', name: 'Olive tree', blurb: 'Silvery leaves, calm and steady', leaf: '#8fa77a', accent: '#5b6b3f' },
-  { id: 'lemon', name: 'Lemon tree', blurb: 'Glossy leaves and little lemons', leaf: '#5f9a4e', accent: '#f2d25c' },
-  { id: 'blossom', name: 'Blossom tree', blurb: 'Soft pink flowers in spring', leaf: '#7fa36a', accent: '#f4b8c8' },
+  { id: 'olive', name: 'Leafy tree', blurb: 'Bright green leaves in a cream pot', leaf: '#8fbf4a', accent: '#ece4d2' },
+  { id: 'lemon', name: 'Red maple', blurb: 'Fiery leaves on a curving trunk', leaf: '#d8431f', accent: '#4a2e22' },
+  { id: 'blossom', name: 'Blossom bonsai', blurb: 'Pink blossoms over soft moss', leaf: '#f48fb1', accent: '#8fc3c4' },
 ]
 
 export const TREE_MESSAGE = 'Your tree grows each week you show up for yourself. If you take a break, it simply waits for you.'
