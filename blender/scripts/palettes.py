@@ -32,7 +32,6 @@ PALETTES = {
         "fill": ("#fff4e2", 120),
         "lamp": ("#ffd59a", 35),
         "exposure": 0.0,
-        "extras": {"ink_and_papers": True, "cocoa_treats": False, "fairy_lights": False},
     },
     "cocoa": {
         "name": "Cozy Cocoa",
@@ -61,6 +60,5 @@ PALETTES = {
         "fill": ("#ffd2c2", 50),
         "lamp": ("#ffb866", 80),
         "exposure": 0.2,
-        "extras": {"ink_and_papers": False, "cocoa_treats": True, "fairy_lights": True},
     },
 }

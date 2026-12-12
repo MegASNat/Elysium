@@ -16,9 +16,9 @@ export const LAYOUT = {
     // shelf boards (top surface) and the usable width on each, left to right (local x)
     rows: [
       { y: 0.065, x0: -0.4, x1: 0.4 },
-      { y: 0.495, x0: -0.4, x1: 0.17 }, // small plant on the right
+      { y: 0.495, x0: -0.4, x1: 0.4 },
       { y: 0.925, x0: -0.4, x1: 0.4 },
-      { y: 1.355, x0: -0.4, x1: 0.13 }, // keepsake box on the right
+      { y: 1.355, x0: -0.4, x1: 0.4 },
     ],
     topY: 1.8,
   },

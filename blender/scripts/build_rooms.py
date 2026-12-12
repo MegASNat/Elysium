@@ -9,9 +9,9 @@ Run headless from the repo root (see blender/README.md):
         [--size 2048]        bake atlas size in pixels
 
 What it does, per style:
-  1. models the room (bevelled furniture, curved wall, curtains with folds, plant, books...)
+  1. models the basic room (bevelled furniture, curved wall, straight pleated curtains, rug, empty shelf)
      with procedural PBR materials (wood grain, floor planks, plaster, gingham, fabric sheen)
-  2. lights it (sun through the window, warm floor lamp, soft fill, optional fairy lights)
+  2. lights it (sun through the window, warm floor lamp, soft fill)
   3. saves the editable scene to blender/rooms/<style>.blend
   4. joins the meshes, unwraps them, and bakes Cycles global illumination, soft shadows,
      ambient occlusion and glow into two texture atlases (shell + props), once with the
@@ -508,30 +508,63 @@ def arc_points(radius, z, a0=0.0, a1=math.pi, n=96):
     return [(radius * math.cos(a0 + (a1 - a0) * i / n), radius * math.sin(a0 + (a1 - a0) * i / n), z) for i in range(n + 1)]
 
 
-def curtain(name, x0, x1, mat, mirror=False):
-    """A hanging panel with folds, gathered at a tie-back."""
-    nx, nz = 48, 36
-    top, bottom, tie = 3.2, 0.86, 1.15
+CURTAIN_R = R - 0.15  # curtains and rod follow the curved wall, clear of rails and trim
+
+
+def on_arc(x, radius):
+    """Point on the back wall arc at this x (Blender coords)."""
+    return x, math.sqrt(radius * radius - x * x)
+
+
+def curtain(name, x0, x1, mat, seed):
+    """A straight, floor-length panel with soft even pleats, hanging from rings on the rod.
+    It follows the curve of the wall so no part of it cuts into the plaster."""
+    rnd = random.Random(seed)
+    nx, nz = 120, 48
+    top, bottom = 3.18, 0.03
+    pleats = 7
+    phase = rnd.uniform(0, math.pi)
     bm = bmesh.new()
     rows = []
     for j in range(nz + 1):
-        z = bottom + (top - bottom) * j / nz
-        gather = 1 - 0.45 * math.exp(-(((z - tie) / 0.45) ** 2))
+        t = j / nz  # 0 at the hem, 1 at the top
+        z = bottom + (top - bottom) * t
+        # pleats are crisp near the rings and relax a little toward the hem
+        depth = 0.03 + 0.012 * (1 - t)
         row = []
         for i in range(nx + 1):
             u = i / nx
-            # gather toward the outer edge
-            outer = x0 if not mirror else x1
-            x = outer + (x0 + (x1 - x0) * u - outer) * gather
-            y = 0.035 * math.sin(u * math.pi * 7) * (1.2 - 0.4 * gather)
-            row.append(bm.verts.new((x, y, z)))
+            x = x0 + (x1 - x0) * u
+            wave = math.sin(u * math.pi * 2 * pleats + phase)
+            rr = CURTAIN_R + depth * wave
+            px, py = on_arc(x, rr)
+            row.append(bm.verts.new((px, py, z)))
         rows.append(row)
     for j in range(nz):
         for i in range(nx):
             bm.faces.new((rows[j][i], rows[j][i + 1], rows[j + 1][i + 1], rows[j + 1][i]))
     o = from_bm(name, bm, mat, "shell")
-    s = o.modifiers.new("Thickness", "SOLIDIFY")
-    s.thickness = 0.01
+    sol = o.modifiers.new("Thickness", "SOLIDIFY")
+    sol.thickness, sol.offset, sol.use_even_offset = 0.012, 0.0, True
+    return o
+
+
+def curtain_rod(m, half):
+    """Brass rod along the wall curve, with finials and a ring above each pleat."""
+    r = CURTAIN_R
+    a0, a1 = math.acos(half / r), math.pi - math.acos(half / r)
+    o = [tube("Curtain rod", arc_points(r, 3.27, a0, a1, 48), 0.017, m.brass, "shell")]
+    for s in (-1, 1):
+        x, y = on_arc(s * half, r)
+        o.append(sphere("Rod finial", 0.034, (x + s * 0.03, y, 3.27), m.brass, grp="shell"))
+    for x0, x1 in ((-1.8, -1.08), (1.08, 1.8)):
+        for k in range(8):
+            x = x0 + (x1 - x0) * (k + 0.5) / 8
+            px, py = on_arc(x, r)
+            ring = cyl("Curtain ring", 0.026, 0.026, 0.008, (0, 0, 0), m.brass, 16, caps=False, grp="shell")
+            ring.matrix_world = Matrix.Translation((px, py, 3.24)) @ Matrix.Rotation(math.atan2(py, px), 4, "Z") @ Matrix.Rotation(math.pi / 2, 4, "Y")
+            ring.modifiers.new("Ring", "SOLIDIFY").thickness = 0.006
+            o.append(ring)
     return o
 
 
@@ -579,26 +612,10 @@ def build_shell(m, p):
     view.visible_shadow = False  # let the sun shine through it
     objs.append(view)
 
-    # curtains on a rod
-    objs.append(curtain("Curtain L", -1.75, -1.08, m.curtain))
-    objs[-1].location.y = 3.86
-    objs.append(curtain("Curtain R", 1.08, 1.75, m.curtain, mirror=True))
-    objs[-1].location.y = 3.86
-    objs.append(cyl("Curtain rod", 0.018, 0.018, 3.7, (0, 3.83, 3.25), m.brass, 16, rot=[("Y", math.pi / 2)], grp="shell"))
-    for s in (-1, 1):
-        objs.append(sphere("Rod end", 0.04, (s * 1.86, 3.83, 3.25), m.brass, grp="shell"))
-        objs.append(cyl("Tie-back", 0.012, 0.012, 0.36, (s * 1.62, 3.84, 1.15), m.brass, 12, rot=[("Y", math.pi / 2)], grp="shell"))
-
-    # paintings on the curved wall
-    for x, y, w, h in [(-1.95, 2.35, 0.55, 0.42), (2.15, 2.55, 0.38, 0.48)]:
-        zt = -math.sqrt(R * R - x * x) + 0.03
-        parts = [
-            box("Frame", (w, 0.035, h), (0, 0, 0), m.dark_z, 0.008),
-            box("Painting", (w - 0.08, 0.01, h - 0.08), (0, -0.02, 0), m.canvas, 0.0),
-        ]
-        for o in parts:
-            o["grp"] = "shell"
-        objs += place(parts, T(x, y, zt), face_center(x, zt))
+    # straight curtains on a curved rod (no tie-backs, nothing hung on the walls)
+    objs.append(curtain("Curtain L", -1.8, -1.08, m.curtain, 1))
+    objs.append(curtain("Curtain R", 1.08, 1.8, m.curtain, 2))
+    objs += curtain_rod(m, 1.9)
 
     # ceiling: shades the room from the sun (only light through the window). Not exported.
     bm = bmesh.new()
@@ -644,20 +661,6 @@ def chair(m):
     return o
 
 
-def books_row(m, rnd, x0, x1, z, depth, max_h, prefix="Book"):
-    o, x = [], x0
-    while x < x1 - 0.03:
-        w = rnd.uniform(0.025, 0.055)
-        h = rnd.uniform(0.6, 1.0) * max_h
-        if rnd.random() < 0.12 and x + 0.12 < x1:  # a leaning book, then a gap
-            o.append(box(prefix, (w, depth, h), (x + 0.06, 0, z + h / 2 - 0.02), rnd.choice(m.books), 0.004, rot=[("Y", 0.32)]))
-            x += 0.15
-            continue
-        o.append(box(prefix, (w, depth, h), (x + w / 2, rnd.uniform(-0.02, 0.01), z + h / 2), rnd.choice(m.books), 0.004))
-        x += w + 0.004
-    return o
-
-
 def bookshelf(m, rnd):
     o = [box("Shelf back", (0.87, 0.015, 1.78), (0, 0.152, 0.9), m.dark_z, 0.003)]
     for sx in (-1, 1):
@@ -666,12 +669,6 @@ def bookshelf(m, rnd):
     for z in levels:
         o.append(box("Shelf", (0.84, 0.32, 0.03), (0, 0, z), m.wood_x, 0.006))
     # No books: the shelf starts empty and fills with one book per brave start (added live in the app).
-    # a tiny plant and a keepsake box on the second shelf
-    o.append(cyl("Small pot", 0.045, 0.06, 0.09, (0.27, 0, 0.54), m.pot, 16))
-    for k in range(7):
-        a = k * 2.4
-        o.append(sphere("Small leaf", 0.03, (0.27 + 0.03 * math.cos(a), 0.03 * math.sin(a), 0.6 + 0.01 * k), m.leaf, (0.8, 1.6, 0.4), [("X", 0.6), ("Z", a)], 10))
-    o.append(box("Keepsake box", (0.16, 0.14, 0.09), (0.25, -0.02, 1.4), m.tin, 0.01))
     return o
 
 
@@ -684,80 +681,8 @@ def floor_lamp(m):
     ]
 
 
-def plant(m, rnd):
-    o = [
-        cyl("Pot", 0.12, 0.17, 0.28, (0, 0, 0.14), m.pot, 32),
-        cyl("Pot rim", 0.175, 0.18, 0.035, (0, 0, 0.285), m.pot, 32),
-        cyl("Soil", 0.155, 0.155, 0.01, (0, 0, 0.27), m.soil, 24, bevel=0),
-    ]
-    for i in range(18):
-        a = i * 2.39996
-        e = 0.35 + 0.9 * (i / 18) + rnd.uniform(-0.1, 0.1)
-        ln = rnd.uniform(0.16, 0.3)
-        o.append(
-            sphere("Leaf", 1.0, (0, ln / 2, 0), m.leaf if i % 3 else m.leaf2, (0.055, ln / 2, 0.01), seg=12)
-        )
-        bm_obj = o[-1]
-        bm_obj.matrix_world = Matrix.Translation((rnd.uniform(-0.03, 0.03), rnd.uniform(-0.03, 0.03), 0.28)) @ Matrix.Rotation(a, 4, "Z") @ Matrix.Rotation(e, 4, "X")
-    return o
-
-
 def rug(m):
     return [cyl("Rug", 1.55, 1.55, 0.015, (0, 0, 0.0075), m.rug, 128, bevel=0.004)]
-
-
-def book_stack(m, rnd, n):
-    o, z = [], 0.0
-    for i in range(n):
-        h = rnd.uniform(0.03, 0.05)
-        w, d = rnd.uniform(0.17, 0.23), rnd.uniform(0.22, 0.28)
-        rz = rnd.uniform(-0.18, 0.18)
-        o.append(box("Book", (w, d, h), (rnd.uniform(-0.015, 0.015), rnd.uniform(-0.015, 0.015), z + h / 2), rnd.choice(m.books), 0.005, rot=[("Z", rz)]))
-        # page block peeking out on the open side
-        o.append(box("Pages", (w - 0.012, d - 0.02, h * 0.72), (0, 0, z + h / 2), m.pages, 0.002, rot=[("Z", rz)]))
-        o[-1].location.x += 0.008
-        z += h
-    return o
-
-
-def mug(m, idx, marshmallows=False):
-    c = m.mugs[idx % len(m.mugs)]
-    o = [
-        cyl("Mug", 0.06, 0.065, 0.15, (0, 0, 0.075), c, 24),
-        cyl("Mug band", 0.0655, 0.0665, 0.03, (0, 0, 0.09), m.mugs[(idx + 1) % len(m.mugs)], 24, bevel=0),
-        cyl("Drink", 0.058, 0.058, 0.004, (0, 0, 0.14), m.drink, 20, bevel=0),
-        tube("Mug handle", [(0.062 + 0.035 * math.cos(t), 0, 0.08 + 0.035 * math.sin(t)) for t in [math.radians(a) for a in range(-80, 81, 10)]], 0.011, c),
-        empty("steam", (0, 0, 0.17)),
-    ]
-    if marshmallows:
-        for k in range(3):
-            o.append(box("Marshmallow", (0.02, 0.02, 0.018), (0.02 * math.cos(k * 2.1), 0.02 * math.sin(k * 2.1), 0.147), m.marsh, 0.004, rot=[("Z", k)]))
-    return o
-
-
-def ink_and_papers(m, rnd):
-    o = []
-    for i in range(4):
-        o.append(box("Paper", (0.21, 0.297, 0.002), (rnd.uniform(-0.02, 0.02), rnd.uniform(-0.02, 0.02), 0.001 + i * 0.002), m.paper, 0, rot=[("Z", rnd.uniform(-0.25, 0.25))]))
-    o += [
-        cyl("Ink bottle", 0.04, 0.036, 0.06, (0.17, 0.1, 0.03), m.ink, 20),
-        cyl("Ink neck", 0.018, 0.018, 0.025, (0.17, 0.1, 0.07), m.ink, 16),
-        cyl("Ink cap", 0.021, 0.021, 0.015, (0.17, 0.1, 0.09), m.brass, 16),
-        cyl("Pen", 0.005, 0.005, 0.17, (-0.02, -0.03, 0.014), m.dark_z, 10, rot=[("Y", math.pi / 2), ("Z", 0.5)]),
-    ]
-    return o
-
-
-def cocoa_treats(m, rnd):
-    o = [cyl("Plate", 0.15, 0.17, 0.015, (0, 0, 0.0075), m.ceramic, 40)]
-    for k in range(4):
-        a = k * 1.6 + 0.3
-        o.append(cyl("Cookie", 0.045, 0.045, 0.012, (0.07 * math.cos(a), 0.07 * math.sin(a), 0.022 + 0.004 * k), m.cookie, 20, rot=[("X", rnd.uniform(-0.15, 0.15))]))
-    o += [
-        cyl("Treat tin", 0.07, 0.07, 0.16, (0.25, 0.12, 0.08), m.tin, 28),
-        cyl("Tin lid", 0.074, 0.074, 0.025, (0.25, 0.12, 0.17), m.ceramic, 28),
-    ]
-    return o
 
 
 def armchair(m):
@@ -768,9 +693,6 @@ def armchair(m):
         box("Seat cushion", (0.62, 0.62, 0.13), (0, -0.05, 0.47), f, 0.05, segs=4, grp="sofa"),
         box("Chair back", (0.86, 0.2, 0.62), (0, 0.3, 0.7), f, 0.07, segs=4, grp="sofa"),
         box("Back cushion", (0.6, 0.14, 0.42), (0, 0.17, 0.72), f, 0.06, segs=4, grp="sofa"),
-        box("Pillow", (0.3, 0.12, 0.3), (0.18, 0.08, 0.65), m.ceramic, 0.06, rot=[("Z", 0.35), ("Y", 0.2)], segs=4),
-        box("Throw top", (0.22, 0.5, 0.02), (-0.39, -0.02, 0.715), m.throw, 0.008),
-        box("Throw side", (0.02, 0.5, 0.36), (-0.5, -0.02, 0.54), m.throw, 0.008),
     ]
     for sx in (-1, 1):
         o.append(box("Arm", (0.14, 0.78, 0.3), (sx * 0.39, 0, 0.55), f, 0.06, segs=4, grp="sofa"))
@@ -779,55 +701,19 @@ def armchair(m):
     return o
 
 
-def fairy_lights(m):
-    pts, bulbs = [], []
-    pins = [0.12 * math.pi + i * 0.12 for i in range(int(0.76 * math.pi / 0.12) + 1)]
-    r, zt = R - 0.12, WALL_H - 0.22
-    for a0, a1 in zip(pins, pins[1:]):
-        for k in range(12):
-            t = k / 12
-            a = a0 + (a1 - a0) * t
-            pts.append((r * math.cos(a), r * math.sin(a), zt - 0.11 * 4 * t * (1 - t)))
-    o = [tube("Fairy wire", pts, 0.004, m.wire, res=1)]
-    for i, p in enumerate(pts[::3]):
-        bulbs.append(sphere("Fairy bulb", 0.022, (p[0] * 0.995, p[1] * 0.995, p[2] - 0.03), m.fairy[i % 3], (1, 1, 1.35), seg=10))
-    return o + bulbs
-
-
-def sill_plant(m):
-    o = [cyl("Sill pot", 0.06, 0.075, 0.09, (0.62, R - 0.12, WIN_B + 0.045), m.pot, 20)]
-    for k in range(8):
-        a = k * 0.785
-        o.append(sphere("Succulent", 0.03, (0.62 + 0.03 * math.cos(a), R - 0.12 + 0.03 * math.sin(a), WIN_B + 0.11), m.leaf2, (0.7, 1.4, 0.5), [("X", 0.9), ("Z", a + math.pi / 2)], 10))
-    for o_ in o:
-        o_["grp"] = "shell"
-    return o
-
-
 def build_props(m, p):
+    """The basic room every style shares: rug, desk, chair, empty bookshelf, one-person sofa
+    in the corner and a floor lamp. Nothing on the desk or walls: the app adds the live things
+    (desk clock, books, tree), and later the user adds her own decorations."""
     rnd = random.Random(7)
-    ex = p["extras"]
     place(rug(m), T(0, 0, -1.4), 0.3)
     place(desk(m), T(0, 0, -3.35))
     place(chair(m), T(0.15, 0, -2.6), -0.15)
     place(bookshelf(m, rnd), T(3.0, 0, -2.55), face_center(3.0, -2.55))
+    place(armchair(m), T(-2.4, 0, -0.9), face_center(-2.4, -0.9))
     lamp = place(floor_lamp(m), T(-2.75, 0, -2.55))
     for o in lamp:
         o["grp"] = "lamp"
-    place(plant(m, rnd), T(-1.55, 0, -3.45), 0, 1.3)
-    sill_plant(m)
-    d = T(0, 0.82, -3.35)
-    place(book_stack(m, rnd, 4), d + Vector((0.62, 0.05, 0)), 0.2)
-    place(mug(m, 0, ex["cocoa_treats"]), d + Vector((0.28, -0.2, 0)))
-    if ex["ink_and_papers"]:
-        place(ink_and_papers(m, rnd), d + Vector((-0.32, -0.02, 0)), 0.15)
-    if ex["cocoa_treats"]:
-        place(cocoa_treats(m, rnd), d + Vector((-0.42, 0.02, 0)))
-        place(mug(m, 1, True), d + Vector((-0.05, -0.22, 0)))
-    # starter room (feature list): one-person sofa in the corner for every style
-    place(armchair(m), T(-2.4, 0, -0.9), face_center(-2.4, -0.9))
-    if ex["fairy_lights"]:
-        fairy_lights(m)
 
 
 # ---------------------------------------------------------------- lights, render, bake
