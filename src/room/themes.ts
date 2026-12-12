@@ -28,7 +28,7 @@ export const THEMES: Record<RoomStyleId, RoomTheme> = {
     backdrop: 'radial-gradient(ellipse at 50% 35%, #fbf6ea 0%, #efe4cd 70%, #e6d7ba 100%)',
     outline: { color: '#3b2f2a', thickness: 0.008 },
     glow: 0.35,
-    extras: { paperGrain: true, dust: true, steam: true },
+    extras: { paperGrain: true, dust: false, steam: true },
   },
   cocoa: {
     id: 'cocoa',
