@@ -3,6 +3,12 @@
 All notable changes, newest first. Every session (human or AI) adds an entry here.
 Format: date, a short title, then bullets. Link decision records when relevant.
 
+## 2026-12-12: Basic room, free camera, no companion or music
+- Meg's call: look around and zoom at any time (with "Back to my desk"); companion and music removed as
+  distracting (break reminder text instead); floating dust specks removed.
+- Basic room baked in Blender: sofa, desk, chair, rug, empty bookshelf, floor lamp, straight pleated
+  curtains on a curved rod; nothing on walls or desk. Live site: https://elysium-silk-ten.vercel.app
+
 ## 2026-12-12: Rooms rebuilt, palettes working
 - Both rooms rebuilt in Blender on Meg's Mac (Walls and Sofa are separate meshes, empty starter
   shelf, sofa in the corner). Room colours now recolour the walls and sofa.

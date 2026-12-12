@@ -1,11 +1,10 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useState } from 'react'
-import { startAmbient, stopAmbient } from '../audio/ambient'
+import { useState } from 'react'
 import { feelingById } from '../checkin/feelings'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 import { useSessionTimer } from '../session/useSessionTimer'
 import { ANXIOUS_FIRST_BLOCK } from '../state/catalog'
-import { updateProfile, useElysium } from '../state/store'
+import { useElysium } from '../state/store'
 import { braveCount } from '../state/stats'
 import { AfterPanel } from './panels/AfterPanel'
 import { Journal } from './panels/Journal'
@@ -14,7 +13,7 @@ import Room from './Room'
 
 /**
  * The room has three moments:
- *  - focus: camera locked on desk + window; only the clock can be tapped (pause, music, finish).
+ *  - focus: camera locked on desk + window; only the clock can be tapped (pause, finish).
  *  - after: re-rate, name the book, note to future you.
  *  - free: look around; open the journal or settings; start a new check-in.
  */
@@ -50,12 +49,6 @@ export function RoomScreen({ sessionId, initialPanel = null, onCheckIn }: Props)
   const firstBlock = feeling?.shortBlock ? Math.min(ANXIOUS_FIRST_BLOCK, profile.timerMinutes) : profile.timerMinutes
   const timer = useSessionTimer(stage === 'focus', firstBlock, profile.timerMinutes)
 
-  // Calm music in the room, if she wants it.
-  useEffect(() => {
-    if (profile.music) startAmbient(profile.weather)
-    else stopAmbient()
-  }, [profile.music, profile.weather])
-  useEffect(() => () => stopAmbient(), [])
 
   function finish() {
     setMenu(false)
@@ -91,14 +84,6 @@ export function RoomScreen({ sessionId, initialPanel = null, onCheckIn }: Props)
             <button className={`room-ui__btn ${panel === 'settings' ? 'is-selected' : ''}`} onClick={() => setPanel(panel === 'settings' ? null : 'settings')}>
               Settings
             </button>
-            <button
-              className="room-ui__btn"
-              aria-pressed={profile.music}
-              aria-label={profile.music ? 'Mute music' : 'Play music'}
-              onClick={() => updateProfile({ music: !profile.music })}
-            >
-              {profile.music ? '♪ On' : '♪ Off'}
-            </button>
           </div>
         </div>
       )}
@@ -123,9 +108,6 @@ export function RoomScreen({ sessionId, initialPanel = null, onCheckIn }: Props)
             <div className="row">
               <button className="btn btn--ghost" onClick={timer.togglePause}>
                 {timer.paused ? 'Resume' : 'Pause'}
-              </button>
-              <button className="btn btn--ghost" onClick={() => updateProfile({ music: !profile.music })}>
-                Music {profile.music ? 'off' : 'on'}
               </button>
               <button className="btn" onClick={finish}>
                 Finish session

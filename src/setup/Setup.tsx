@@ -74,7 +74,7 @@ export function Setup({ onDone }: { onDone: () => void }) {
                 </button>
               ))}
             </div>
-            <p className="muted small">Weather, music and timer start on calm defaults (cloudy, soft music, 25 minutes). Everything stays on this device.</p>
+            <p className="muted small">Weather and timer start on calm defaults (cloudy, 25 minutes). Everything stays on this device.</p>
             <div className="row">
               <button className="btn btn--ghost" onClick={() => setStep(0)}>
                 Back

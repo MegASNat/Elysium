@@ -74,11 +74,7 @@ export function Settings({ onClose }: { onClose: () => void }) {
         ))}
       </div>
 
-      <h3>Sound and messages</h3>
-      <label className="toggle">
-        <input type="checkbox" checked={profile.music} onChange={(e) => updateProfile({ music: e.target.checked })} />
-        Calm music
-      </label>
+      <h3>Messages</h3>
       <label className="toggle">
         <input
           type="checkbox"
