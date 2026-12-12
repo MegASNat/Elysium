@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ROOM_STYLES } from '../../house/rooms'
-import { COMPANIONS, PALETTES, TIMER_OPTIONS, TREES, WEATHERS } from '../../state/catalog'
+import { PALETTES, TIMER_OPTIONS, TREES, WEATHERS } from '../../state/catalog'
 import { demoSessions } from '../../state/demo'
 import { clearAllData, newId, replaceSessions, updateProfile, useElysium } from '../../state/store'
 
@@ -52,15 +52,6 @@ export function Settings({ onClose }: { onClose: () => void }) {
         {TREES.map((t) => (
           <button key={t.id} className={chip(profile.tree === t.id)} aria-pressed={profile.tree === t.id} onClick={() => updateProfile({ tree: t.id })}>
             {t.name}
-          </button>
-        ))}
-      </div>
-
-      <h3>Companion</h3>
-      <div className="chips">
-        {COMPANIONS.map((c) => (
-          <button key={c.id} className={chip(profile.companion === c.id)} aria-pressed={profile.companion === c.id} onClick={() => updateProfile({ companion: c.id })}>
-            {c.name}
           </button>
         ))}
       </div>

@@ -1,8 +1,8 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
-import { COMPANIONS, PALETTES, TREE_MESSAGE, TREES } from '../state/catalog'
+import { PALETTES, TREE_MESSAGE, TREES } from '../state/catalog'
 import { updateProfile, useElysium } from '../state/store'
-import type { CompanionId, PaletteId, TreeId } from '../state/types'
+import type { PaletteId, TreeId } from '../state/types'
 
 /**
  * First visit: exactly three choices, under a minute. Everything else starts
@@ -22,17 +22,16 @@ export function Setup({ onDone }: { onDone: () => void }) {
   const [step, setStep] = useState<Step>(0)
   const [palette, setPalette] = useState<PaletteId>(profile.palette)
   const [tree, setTree] = useState<TreeId>(profile.tree)
-  const [companion, setCompanion] = useState<CompanionId>(profile.companion)
 
   function finish() {
-    updateProfile({ palette, tree, companion, setupDone: true })
+    updateProfile({ palette, tree, setupDone: true })
     onDone()
   }
 
   return (
     <section className="card">
-      <div className="progress" aria-label={`Setup step ${step + 1} of 3`}>
-        {[0, 1, 2].map((n) => (
+      <div className="progress" aria-label={`Setup step ${step + 1} of 2`}>
+        {[0, 1].map((n) => (
           <span key={n} className={`progress__dot ${n <= step ? 'is-on' : ''}`} />
         ))}
       </div>
@@ -75,35 +74,9 @@ export function Setup({ onDone }: { onDone: () => void }) {
                 </button>
               ))}
             </div>
-            <div className="row">
-              <button className="btn btn--ghost" onClick={() => setStep(0)}>
-                Back
-              </button>
-              <button className="btn" onClick={() => setStep(2)}>
-                Next
-              </button>
-            </div>
-          </motion.div>
-        )}
-        {step === 2 && (
-          <motion.div key="companion" {...fade} className="step">
-            <h2>Who keeps you company?</h2>
-            <p className="muted">They nap while you focus and wake you for breaks.</p>
-            <div className="picks" role="radiogroup" aria-label="Companion">
-              {COMPANIONS.map((c) => (
-                <button key={c.id} role="radio" aria-checked={companion === c.id} className={`pick ${companion === c.id ? 'is-selected' : ''}`} onClick={() => setCompanion(c.id)}>
-                  <span className="pick__swatch" aria-hidden="true">
-                    <span style={{ background: c.fur }} />
-                    <span style={{ background: c.belly }} />
-                  </span>
-                  <strong>{c.name}</strong>
-                  <span className="pick__blurb">{c.blurb}</span>
-                </button>
-              ))}
-            </div>
             <p className="muted small">Weather, music and timer start on calm defaults (cloudy, soft music, 25 minutes). Everything stays on this device.</p>
             <div className="row">
-              <button className="btn btn--ghost" onClick={() => setStep(1)}>
+              <button className="btn btn--ghost" onClick={() => setStep(0)}>
                 Back
               </button>
               <button className="btn" onClick={finish}>
