@@ -22,7 +22,7 @@ Read this first, whether you are a person or an AI model picking the project up.
 - **Live room objects** (books, tree, companion, desk clock, window): `src/room/live/`. Their
   positions mirror the Blender layout in `src/room/live/layout.ts`.
 - **Room moments** (focus, after, free) and panels: `src/room/RoomScreen.tsx`, `src/room/panels/`.
-  Timer: `src/session/useSessionTimer.ts`. Music: `src/audio/ambient.ts`.
+  Timer: `src/session/useSessionTimer.ts`. No music (removed 2026-12-12: distracting for students).
 - **Demo:** add `?fast` (minutes become seconds), `?demo` (sample data) and `?hour=18` (time of day) to the URL.
 
 ## 3. Design rules (keep it calm)

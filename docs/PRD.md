@@ -166,12 +166,12 @@ Design rules: choose before or after a session, never during. Never punish. The 
 **The loop**
 1. **First visit = setup** (no account): room colour (5 palettes), tree (olive, lemon, blossom, with
    "Your tree grows each week you show up for yourself. If you take a break, it simply waits for you."),
-   companion (cat, dog, bunny). Defaults: cloudy window, calm music on, 25-minute blocks.
+   companion (cat, dog, bunny). Defaults: cloudy window, 25-minute blocks. No music (removed 2026-12-12).
 2. **Check-in**: six feelings (anxious, overwhelmed, tired, unsure, okay, ready), readiness 1–5, a
    matched prompt (12 in total, rotating), and a note from past you on anxious or unsure days.
    Exam within 7 days shows a gentle banner. Button: **"I'll start anyway."**
 3. **Doorway**: the pink-sky house opens its door by itself and leads into the room.
-4. **Focus**: camera locked on desk and window. Only the desk clock can be tapped (pause, music,
+4. **Focus**: camera locked on desk and window. Only the desk clock can be tapped (pause,
    finish). Clock ring shows time left. First block is 10 minutes after anxious or overwhelmed.
    Companion sleeps; at break it wakes and stretches, "Time to stretch with me." shows once
    (can be muted), and the room light warms to sunset. After the break: keep going or finish.
@@ -187,13 +187,13 @@ Design rules: choose before or after a session, never during. Never punish. The 
   times"), notes from past you, and the book list.
 - The window shows the real time of day (morning, day, sunset, night) and the chosen weather.
 
-**Settings** (outside sessions only): colour, style, tree, companion, weather, block length, music,
+**Settings** (outside sessions only): colour, style, tree, companion, weather, block length,
 mute encouragement, exam dates, load sample data, clear all data. Private by default: all data stays
 in this browser, and the app says so.
 
 **Decisions made while building** (see `docs/decisions/0007-brave-start-loop.md`)
 - No accounts, so the first visit is the setup.
-- Music is made live with Web Audio (soft chords plus rain or wind noise). No audio files.
+- No music: Meg removed it on 2026-12-12 because it would distract students. The room stays silent.
 - Palettes recolour the walls and sofa of either style in the shader, keeping the baked light.
 - `?fast` turns minutes into seconds and `?demo` seeds three weeks of sample data, for demos.
 - House placement: Meg chose "house as the doorway" (2026-12-12).

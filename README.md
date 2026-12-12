@@ -25,7 +25,7 @@ Live site: https://elysium-silk-ten.vercel.app (deploys automatically from `main
 | 3D study room in 2 styles (Ink & Watercolor, Cozy Cocoa) | Done, built and light-baked in Blender |
 | Focus mode, timer, breaks, companion, after-session reflection | Done |
 | Proof: books per brave start, growing tree, journal with payoff stats | Done |
-| Settings, exam dates, calm music, privacy, demo data (`?fast&demo`) | Done |
+| Settings, exam dates, privacy, demo data (`?fast&demo`) | Done |
 | Room colours recolour the walls and sofa (Blender rebuild) | Done |
 
 ## Run it
@@ -56,7 +56,6 @@ src/
   setup/                  first-visit setup: colour, tree, companion
   checkin/                the ritual: CheckIn (steps), feelings.ts (all wording), ReadinessScale
   session/                useSessionTimer (focus, break, keep going)
-  audio/                  ambient.ts: calm procedural music with rain/snow
   house/                  the pink house screen: HouseScreen, HouseDrawing (SVG), rooms.ts
   room/                   the 3D room: Room (loads the Blender model, lamp tap, glow),
                           Steam, themes.ts (per-style app settings), RoomScreen (focus/after/free),
