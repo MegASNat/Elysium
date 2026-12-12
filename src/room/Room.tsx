@@ -71,8 +71,9 @@ uniform vec3 groupColor; uniform float refLum; uniform float recolor;`,
         '#include <map_fragment>',
         `vec4 texel = mix(texture2D(map, vMapUv), texture2D(offMap, vMapUv), lampOff);
 if (recolor > 0.5) {
-  float l = dot(texel.rgb, vec3(0.299, 0.587, 0.114));
-  texel.rgb = clamp(groupColor * (l / refLum), 0.0, 1.0);
+  float r = dot(texel.rgb, vec3(0.299, 0.587, 0.114)) / refLum;
+  r = r < 1.0 ? r : 1.0 + (r - 1.0) * 0.35; // soften highlights so the colour isn't washed to white
+  texel.rgb = min(groupColor * r, vec3(1.0));
 }
 diffuseColor *= texel;
 diffuseColor.rgb *= tint;`,
@@ -82,30 +83,41 @@ diffuseColor.rgb *= tint;`,
   return { mat, uniforms }
 }
 
-/** Average brightness of the bake under a mesh, so a recolour keeps its light and shade. */
+/**
+ * Average brightness of the bake under a mesh, so a recolour keeps its light and shade.
+ * Samples triangle centres (vertices sit on island edges, where the bake fades to black).
+ */
 function averageLum(image: CanvasImageSource & { width: number; height: number }, geom: THREE.BufferGeometry) {
   const uv = geom.getAttribute('uv')
   if (!uv) return 0.7
-  const S = 256
+  const S = 512
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = S
   const ctx = canvas.getContext('2d', { willReadFrequently: true })
   if (!ctx) return 0.7
   ctx.drawImage(image, 0, 0, S, S)
   const data = ctx.getImageData(0, 0, S, S).data
-  const step = Math.max(1, Math.floor(uv.count / 400))
+  const index = geom.getIndex()
+  const tris = (index ? index.count : uv.count) / 3
+  const vert = (i: number) => (index ? index.getX(i) : i)
+  const step = Math.max(1, Math.floor(tris / 600))
+  const lin = (c: number) => Math.pow(c / 255, 2.2)
   let sum = 0
   let n = 0
-  for (let i = 0; i < uv.count; i += step) {
-    const x = Math.min(S - 1, Math.max(0, Math.floor(uv.getX(i) * S)))
-    const y = Math.min(S - 1, Math.max(0, Math.floor(uv.getY(i) * S))) // flipY=false: v runs down
+  for (let t = 0; t < tris; t += step) {
+    const [i0, i1, i2] = [vert(t * 3), vert(t * 3 + 1), vert(t * 3 + 2)]
+    const u = (uv.getX(i0) + uv.getX(i1) + uv.getX(i2)) / 3
+    const v = (uv.getY(i0) + uv.getY(i1) + uv.getY(i2)) / 3 // flipY=false: v runs down the image
+    const x = Math.min(S - 1, Math.max(0, Math.floor(u * S)))
+    const y = Math.min(S - 1, Math.max(0, Math.floor(v * S)))
     const o = (y * S + x) * 4
-    // sRGB-ish luminance, matching the shader (which sees linear values, close enough for a ratio)
-    const lin = (c: number) => Math.pow(c / 255, 2.2)
-    sum += 0.299 * lin(data[o]) + 0.587 * lin(data[o + 1]) + 0.114 * lin(data[o + 2])
-    n++
+    const l = 0.299 * lin(data[o]) + 0.587 * lin(data[o + 1]) + 0.114 * lin(data[o + 2])
+    if (l > 0.01) {
+      sum += l
+      n++
+    }
   }
-  return n ? Math.max(0.05, sum / n) : 0.7
+  return n ? sum / n : 0.7
 }
 
 function BakedRoom({
