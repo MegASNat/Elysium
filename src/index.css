@@ -554,3 +554,4 @@ p { margin: 0; }
 .exam-form { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; }
 .link-quiet--danger { color: #b4435f; }
 .house__door-note { margin: 0; font-weight: 600; color: var(--ink); text-align: center; }
+.room-ui--end { justify-content: flex-end; }

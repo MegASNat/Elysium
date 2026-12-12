@@ -11,7 +11,6 @@ import { useElysium } from '../state/store'
 import { treeStage } from '../state/stats'
 import type { PaletteId } from '../state/types'
 import { Books } from './live/Books'
-import { Companion } from './live/Companion'
 import { DeskClock, type ClockState } from './live/DeskClock'
 import { CAMERA } from './live/layout'
 import { Tree } from './live/Tree'
@@ -28,7 +27,7 @@ type V3 = [number, number, number]
  * lamp cross-fades to a second bake made with the lamp switched off.
  *
  * On top of the bake, the app adds the live things that change with her: the books, the tree,
- * the companion, the desk clock and the window view (src/room/live/). A shared tint follows the
+ * the desk clock and the window view (src/room/live/). A shared tint follows the
  * real time of day and warms during breaks; Walls and Sofa can be recoloured by palette.
  */
 const DRACO = '/draco/'
@@ -235,10 +234,11 @@ function TintDriver({ shared, tod, warm, still }: { shared: Shared; tod: TimeOfD
 }
 
 /**
- * Moves the camera: in from the doorway on entry, then to the locked desk view (focus) or
- * the free look-around view. OrbitControls only take over once the free view is reached.
+ * Moves the camera: in from the doorway on entry, then to the desk view (focus) or the
+ * whole-room view (free). Once there, she can always drag to look around and scroll or pinch to
+ * zoom. `recenter` bumps glide the camera back to the current view.
  */
-function CameraRig({ mode, still }: { mode: 'focus' | 'free'; still: boolean }) {
+function CameraRig({ mode, still, recenter }: { mode: 'focus' | 'free'; still: boolean; recenter: number }) {
   const camera = useThree((s) => s.camera)
   const controls = useThree((s) => s.controls) as unknown as OrbitControlsImpl | null
   const look = useRef(new THREE.Vector3(...CAMERA.free.target))
@@ -250,7 +250,7 @@ function CameraRig({ mode, still }: { mode: 'focus' | 'free'; still: boolean }) 
   useEffect(() => {
     settled.current = false
     if (controls) controls.enabled = false
-  }, [mode, controls])
+  }, [mode, controls, recenter])
 
   useFrame((_, dt) => {
     if (settled.current) return
@@ -260,7 +260,7 @@ function CameraRig({ mode, still }: { mode: 'focus' | 'free'; still: boolean }) 
     camera.lookAt(look.current)
     if (camera.position.distanceTo(goalPos) < 0.01 && look.current.distanceTo(goalTarget) < 0.01) {
       settled.current = true
-      if (controls && mode === 'free') {
+      if (controls) {
         controls.target.copy(goalTarget)
         controls.enabled = true
         controls.update()
@@ -274,15 +274,17 @@ export type RoomProps = {
   mode: 'focus' | 'free'
   clock: ClockState
   onClock?: () => void
-  /** Break time: lamp warms and the companion wakes. */
+  /** Break time: the room light warms. */
   breakTime: boolean
   /** Hide this session's book until it is named (it is still in progress). */
   hideSessionId?: string
   /** The book that just joined the shelf, to animate in. */
   freshId?: string
+  /** Increase to glide the camera back to the desk (focus) or room (free) view. */
+  recenter?: number
 }
 
-export function Room({ mode, clock, onClock, breakTime, hideSessionId, freshId }: RoomProps) {
+export function Room({ mode, clock, onClock, breakTime, hideSessionId, freshId, recenter = 0 }: RoomProps) {
   const { profile, sessions } = useElysium()
   const style = profile.style
   const theme = THEMES[style]
@@ -314,7 +316,6 @@ export function Room({ mode, clock, onClock, breakTime, hideSessionId, freshId }
           <BakedRoom key={style} style={style} theme={theme} palette={profile.palette} shared={shared} lampClickable={mode === 'free'} />
           <Books sessions={shelf} freshId={freshId} />
           <Tree kind={profile.tree} stage={stage} />
-          <Companion kind={profile.companion} awake={breakTime} still={reduced} />
           <DeskClock state={clock} onClick={onClock} clickable={mode === 'focus'} />
           <WindowView weather={profile.weather} tod={tod} still={reduced} />
         </Suspense>
@@ -322,7 +323,7 @@ export function Room({ mode, clock, onClock, breakTime, hideSessionId, freshId }
           <Sparkles count={70} scale={[2.2, 2.2, 2.6]} position={[0, 1.6, -2.6]} size={2.4} speed={0.12} color="#fff2c9" opacity={0.8} />
         )}
         <TintDriver shared={shared} tod={tod} warm={breakTime} still={reduced} />
-        <CameraRig mode={mode} still={reduced} />
+        <CameraRig mode={mode} still={reduced} recenter={recenter} />
         <OrbitControls
           makeDefault
           enabled={false}
@@ -332,8 +333,8 @@ export function Room({ mode, clock, onClock, breakTime, hideSessionId, freshId }
           dampingFactor={0.05}
           rotateSpeed={0.5}
           zoomSpeed={0.6}
-          minDistance={3}
-          maxDistance={7}
+          minDistance={1.2}
+          maxDistance={8}
           minPolarAngle={Math.PI / 4}
           maxPolarAngle={Math.PI / 2.05}
           minAzimuthAngle={-Math.PI / 3.2}

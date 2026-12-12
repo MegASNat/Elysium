@@ -44,6 +44,7 @@ export function RoomScreen({ sessionId, initialPanel = null, onCheckIn }: Props)
   const [fresh, setFresh] = useState<string | undefined>()
   const [toast, setToast] = useState<string | null>(null)
   const [finalMinutes, setFinalMinutes] = useState(0)
+  const [recenter, setRecenter] = useState(0)
 
   const feeling = session ? feelingById(session.feeling) : null
   const firstBlock = feeling?.shortBlock ? Math.min(ANXIOUS_FIRST_BLOCK, profile.timerMinutes) : profile.timerMinutes
@@ -74,6 +75,7 @@ export function RoomScreen({ sessionId, initialPanel = null, onCheckIn }: Props)
         breakTime={breakTime}
         hideSessionId={stage !== 'free' ? sessionId : undefined}
         freshId={fresh}
+        recenter={recenter}
       />
 
       {/* Free look: the only place for choices. */}
@@ -102,8 +104,15 @@ export function RoomScreen({ sessionId, initialPanel = null, onCheckIn }: Props)
       )}
 
       {/* Focus: a quiet hint, the clock menu, the break line, and "keep going?" */}
+      {inSession && (
+        <div className="room-ui room-ui--end">
+          <button className="room-ui__btn" onClick={() => setRecenter((n) => n + 1)}>
+            Back to my desk
+          </button>
+        </div>
+      )}
       {inSession && !menu && timer.phase === 'focus' && (
-        <p className="room-hint room-hint--fade">Tap the clock to pause, change music or finish</p>
+        <p className="room-hint room-hint--fade">Drag to look around · scroll to zoom · tap the clock to pause or finish</p>
       )}
       <AnimatePresence>
         {inSession && menu && (
@@ -140,7 +149,7 @@ export function RoomScreen({ sessionId, initialPanel = null, onCheckIn }: Props)
       </AnimatePresence>
       {breakTime && !profile.muteEncouragement && (
         <p key={timer.breaks} className={`break-line ${reduced ? '' : 'break-line--animate'}`} role="status">
-          Time to stretch with me.
+          Time for a short break. Stand up, stretch, sip some water.
         </p>
       )}
 
@@ -170,7 +179,7 @@ export function RoomScreen({ sessionId, initialPanel = null, onCheckIn }: Props)
 
       {stage === 'free' && !panel && (
         <p className={`room-hint ${toast ? 'room-hint--toast' : ''}`} role="status" onAnimationEnd={() => setToast(null)}>
-          {toast ?? 'Drag to look around · tap the lamp'}
+          {toast ?? 'Drag to look around · scroll to zoom · tap the lamp'}
         </p>
       )}
     </div>
