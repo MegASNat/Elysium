@@ -24,7 +24,7 @@ Built for the **Girls Who Code Hackathon**, women's health and wellness track, t
 | Focus mode, timer, breaks, companion, after-session reflection | Done |
 | Proof: books per brave start, growing tree, journal with payoff stats | Done |
 | Settings, exam dates, calm music, privacy, demo data (`?fast&demo`) | Done |
-| Blender rebuild for recolourable walls and sofa | Needs Blender (see AGENTS.md) |
+| Room colours recolour the walls and sofa (Blender rebuild) | Done |
 
 ## Run it
 

@@ -3,6 +3,13 @@
 All notable changes, newest first. Every session (human or AI) adds an entry here.
 Format: date, a short title, then bullets. Link decision records when relevant.
 
+## 2026-12-12: Rooms rebuilt, palettes working
+- Both rooms rebuilt in Blender on Meg's Mac (Walls and Sofa are separate meshes, empty starter
+  shelf, sofa in the corner). Room colours now recolour the walls and sofa.
+- Recolour fix: brightness reference now samples triangle centres, and highlights are softened, so
+  pale palettes no longer wash out to white.
+- New demo flag `?hour=18` shows any time of day in the window and room light.
+
 ## 2026-12-11: The brave-start loop (all features from the feature list)
 - First visit is a 3-step setup: room colour, tree, companion. Data lives in `src/state/` (one
   local store, keys `elysium.profile.v1` and `elysium.sessions.v1`); old `checkin/storage.ts` removed.

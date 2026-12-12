@@ -23,7 +23,7 @@ Read this first, whether you are a person or an AI model picking the project up.
   positions mirror the Blender layout in `src/room/live/layout.ts`.
 - **Room moments** (focus, after, free) and panels: `src/room/RoomScreen.tsx`, `src/room/panels/`.
   Timer: `src/session/useSessionTimer.ts`. Music: `src/audio/ambient.ts`.
-- **Demo:** add `?fast` (minutes become seconds) and `?demo` (sample data) to the URL.
+- **Demo:** add `?fast` (minutes become seconds), `?demo` (sample data) and `?hour=18` (time of day) to the URL.
 
 ## 3. Design rules (keep it calm)
 - Slow, eased motion only. No bouncing, flashing, shaking or sudden sounds.
@@ -40,11 +40,9 @@ Read this first, whether you are a person or an AI model picking the project up.
 - If you change the plan, update `docs/PRD.md` (and the live PRD doc linked at its top).
 
 ## 5. Next tasks (in order)
-1. **Rebuild the Blender rooms** (needs Blender, e.g. Meg's Mac):
+1. After any change to `blender/scripts/`, rebuild on a machine with Blender:
    `/Applications/Blender.app/Contents/MacOS/Blender -b -P blender/scripts/build_rooms.py`, then
-   commit `public/models/rooms/*` and `blender/rooms/*`. This adds the Walls and Sofa meshes
-   (palettes start working), empties the shelf and moves the sofa to the corner. Check that the
-   books, tree and companion still line up; adjust `src/room/live/layout.ts` if not.
+   commit `public/models/rooms/*` and `blender/rooms/*`, and check `src/room/live/layout.ts` still lines up.
 2. Settle where the house goes in the flow (decision 0007, item 3) once Meg answers.
 3. More room styles (minimalist, modern) and more animals.
 4. Safety: detect self-harm language in reflections and show crisis resources.
