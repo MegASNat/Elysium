@@ -3,6 +3,7 @@ import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import type { WeatherId } from '../../state/types'
 import { getCloudPuffTexture } from '../../sky/cloudTexture'
+import { HOUR } from '../../state/flags'
 import { paintTexture } from './canvasText'
 import { LAYOUT } from './layout'
 
@@ -14,7 +15,7 @@ import { LAYOUT } from './layout'
 export type TimeOfDay = 'morning' | 'day' | 'sunset' | 'night'
 
 export function timeOfDay(d = new Date()): TimeOfDay {
-  const h = d.getHours() + d.getMinutes() / 60
+  const h = HOUR ?? d.getHours() + d.getMinutes() / 60
   if (h >= 5.5 && h < 10) return 'morning'
   if (h >= 10 && h < 17) return 'day'
   if (h >= 17 && h < 20) return 'sunset'
