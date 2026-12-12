@@ -196,7 +196,7 @@ in this browser, and the app says so.
 - Music is made live with Web Audio (soft chords plus rain or wind noise). No audio files.
 - Palettes recolour the walls and sofa of either style in the shader, keeping the baked light.
 - `?fast` turns minutes into seconds and `?demo` seeds three weeks of sample data, for demos.
-- Open: where the house goes in the flow. Built as "house as the doorway" until Meg decides.
+- House placement: Meg chose "house as the doorway" (2026-12-12).
 
 ## Tech stack
 

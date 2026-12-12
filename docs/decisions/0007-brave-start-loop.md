@@ -1,7 +1,7 @@
 # 0007: The brave-start loop
 
 - **Date:** 2026-12-11
-- **Status:** Accepted (one open question: where the house sits in the flow)
+- **Status:** Accepted. Meg chose "house as the doorway" on 2026-12-12.
 
 ## Context
 Meg's feature list turns Elysium from "check in, then look at a room" into a loop: check in, start

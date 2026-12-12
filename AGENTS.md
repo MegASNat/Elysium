@@ -43,7 +43,6 @@ Read this first, whether you are a person or an AI model picking the project up.
 1. After any change to `blender/scripts/`, rebuild on a machine with Blender:
    `/Applications/Blender.app/Contents/MacOS/Blender -b -P blender/scripts/build_rooms.py`, then
    commit `public/models/rooms/*` and `blender/rooms/*`, and check `src/room/live/layout.ts` still lines up.
-2. Settle where the house goes in the flow (decision 0007, item 3) once Meg answers.
 3. More room styles (minimalist, modern) and more animals.
 4. Safety: detect self-harm language in reflections and show crisis resources.
 5. Deploy (Vercel/Netlify) and add the demo link to README.
