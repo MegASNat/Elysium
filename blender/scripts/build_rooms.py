@@ -304,7 +304,7 @@ def mat_wood(name, color, dark, axis="x"):
 
 def mat_planks(name, color):
     m, nt, b = new_mat(name)
-    v = coords(nt, rot=(0, 0, 0.3))
+    v = coords(nt, rot=(0, 0, math.pi / 2))  # boards run front to back
     br = nt.nodes.new("ShaderNodeTexBrick")
     nt.links.new(v, br.inputs["Vector"])
     br.offset, br.offset_frequency = 0.5, 1
@@ -315,7 +315,7 @@ def mat_planks(name, color):
     br.inputs["Mortar Size"].default_value = 0.004
     br.inputs["Brick Width"].default_value = 1.4
     br.inputs["Row Height"].default_value = 0.17
-    grain = noise(nt, coords(nt, scale=(0.4, 10, 10), rot=(0, 0, 0.3)), 2.0, 8.0, 0.6, 2.0)
+    grain = noise(nt, coords(nt, scale=(10, 0.4, 10)), 2.0, 8.0, 0.6, 2.0)
     g = math_(nt, "MULTIPLY", math_(nt, "FRACT", math_(nt, "MULTIPLY", grain, 6.0)), 0.18)
     put(nt, b.inputs["Base Color"], mix(nt, g, br.outputs["Color"], shade(color, 0.6)))
     b.inputs["Roughness"].default_value = 0.5
@@ -441,6 +441,88 @@ def mat_cookie(name):
     return m
 
 
+def mat_lining(name, color):
+    """Interior board-and-batten: vertical boards with narrow raised battens and soft grain."""
+    m, nt, b = new_mat(name)
+    xyz = sep(nt, coords(nt))
+    u = math_(nt, "DIVIDE", math_(nt, "ADD", xyz["X"], xyz["Y"]), 0.26)
+    f = math_(nt, "FRACT", u)
+    bat = math_(nt, "LESS_THAN", f, 0.12)
+    edge = math_(nt, "LESS_THAN", math_(nt, "ABSOLUTE", math_(nt, "SUBTRACT", f, 0.13)), 0.012)
+    grain = noise(nt, coords(nt, scale=(9, 9, 0.35)), 1.8, 8.0, 0.6, 2.0)
+    g = math_(nt, "MULTIPLY", math_(nt, "FRACT", math_(nt, "MULTIPLY", grain, 5.0)), 0.16)
+    base = mix(nt, g, color, shade(color, 0.72))
+    c = mix(nt, bat, base, shade(color, 1.2))
+    put(nt, b.inputs["Base Color"], mix(nt, edge, c, shade(color, 0.45)))
+    b.inputs["Roughness"].default_value = 0.6
+    bump(nt, b, math_(nt, "SUBTRACT", bat, math_(nt, "MULTIPLY", edge, 0.5)), 0.8)
+    return m
+
+
+def mat_siding(name, color):
+    """Outside: honey pine lap siding, horizontal boards with a shadow line under each lap."""
+    m, nt, b = new_mat(name)
+    xyz = sep(nt, coords(nt))
+    lap = math_(nt, "FRACT", math_(nt, "DIVIDE", xyz["Z"], 0.21))
+    c = ramp(nt, lap, [(0.0, shade(color, 0.55)), (0.08, shade(color, 0.85)), (0.25, color), (1.0, shade(color, 1.08))])
+    grain = noise(nt, coords(nt, scale=(0.35, 0.35, 9)), 1.8, 8.0, 0.6, 2.0)
+    c = mix(nt, math_(nt, "MULTIPLY", math_(nt, "FRACT", math_(nt, "MULTIPLY", grain, 5.0)), 0.14), c, shade(color, 0.7))
+    put(nt, b.inputs["Base Color"], c)
+    b.inputs["Roughness"].default_value = 0.65
+    bump(nt, b, lap, 0.3)
+    return m
+
+
+def mat_ceiling(name, color):
+    """Ceiling boards running along the ridge, with thin dark joints."""
+    m, nt, b = new_mat(name)
+    xyz = sep(nt, coords(nt))
+    j = math_(nt, "LESS_THAN", math_(nt, "FRACT", math_(nt, "DIVIDE", xyz["X"], 0.16)), 0.05)
+    grain = noise(nt, coords(nt, scale=(9, 0.35, 9)), 1.8, 8.0, 0.6, 2.0)
+    c = mix(nt, math_(nt, "MULTIPLY", math_(nt, "FRACT", math_(nt, "MULTIPLY", grain, 5.0)), 0.18), color, shade(color, 0.7))
+    put(nt, b.inputs["Base Color"], mix(nt, j, c, shade(color, 0.4)))
+    b.inputs["Roughness"].default_value = 0.6
+    bump(nt, b, math_(nt, "SUBTRACT", 1.0, j), 0.2)
+    return m
+
+
+def mat_stone(name, color):
+    """Fieldstone: rounded stones of varied grey-brown, set in pale mortar."""
+    m, nt, b = new_mat(name)
+    v = coords(nt)
+    vo = nt.nodes.new("ShaderNodeTexVoronoi")
+    vo.feature = "DISTANCE_TO_EDGE"
+    nt.links.new(v, vo.inputs["Vector"])
+    vo.inputs["Scale"].default_value = 5.5
+    vc = nt.nodes.new("ShaderNodeTexVoronoi")
+    nt.links.new(v, vc.inputs["Vector"])
+    vc.inputs["Scale"].default_value = 5.5
+    tone = sep(nt, vc.outputs["Color"])["X"]
+    stone = ramp(nt, tone, [(0.0, shade(color, 0.7)), (0.5, color), (1.0, shade(color, 1.25))])
+    rough = noise(nt, v, 18.0, 6.0)
+    stone = mix(nt, math_(nt, "MULTIPLY", rough, 0.3), stone, shade(color, 0.6))
+    mortar = math_(nt, "LESS_THAN", vo.outputs["Distance"], 0.035)
+    put(nt, b.inputs["Base Color"], mix(nt, mortar, stone, "#a59c8c"))
+    b.inputs["Roughness"].default_value = 0.85
+    bump(nt, b, math_(nt, "ADD", math_(nt, "SUBTRACT", 1.0, mortar), math_(nt, "MULTIPLY", rough, 0.3)), 0.6)
+    return m
+
+
+def mat_metal_roof(name, color):
+    """Light grey standing-seam metal: raised seams every 45 cm running down the slope."""
+    m, nt, b = new_mat(name)
+    xyz = sep(nt, coords(nt))
+    f = math_(nt, "FRACT", math_(nt, "DIVIDE", xyz["Y"], 0.45))
+    seam = math_(nt, "LESS_THAN", f, 0.06)
+    shadow = math_(nt, "LESS_THAN", math_(nt, "ABSOLUTE", math_(nt, "SUBTRACT", f, 0.075)), 0.02)
+    c = mix(nt, seam, color, shade(color, 1.3))
+    put(nt, b.inputs["Base Color"], mix(nt, shadow, c, shade(color, 0.7)))
+    b.inputs["Metallic"].default_value = 0.6
+    b.inputs["Roughness"].default_value = 0.42
+    bump(nt, b, seam, 0.5)
+    return m
+
+
 class Mats:
     def __init__(self, p):
         self.p = p
@@ -450,6 +532,12 @@ class Mats:
         self.dark_z = mat_wood("Dark wood", p["wood_dark"], shade(p["wood_dark"], 0.6), "z")
         self.planks = mat_planks("Floor planks", p["floor"])
         self.wall = mat_wall("Wall", p)
+        self.lining = mat_lining("Wall lining", p.get("lining", "#9a6a43"))
+        self.siding = mat_siding("Siding", p.get("siding", "#d8a96a"))
+        self.ceilboards = mat_ceiling("Ceiling boards", p.get("ceiling", "#b9875a"))
+        self.stone = mat_stone("Stone", p.get("stone", "#8b8378"))
+        self.metal = mat_metal_roof("Metal roof", p.get("roof", "#a9adb0"))
+        self.grass = mat_plain("Grass", p.get("grass", "#86a55c"), 0.9)
         self.panels = mat_panels("Wainscot", p["trim"])
         self.trim = mat_plain("Trim", p["trim"], 0.7)
         self.paint = mat_plain("Window paint", p["window_paint"], 0.4)
@@ -483,42 +571,58 @@ class Mats:
         self.fairy = [mat_plain(f"Fairy {i}", c, 0.3, emit=c, strength=14.0) for i, c in enumerate(["#ffd08a", "#ffb3a0", "#fff1c9"])]
 
 
-# ---------------------------------------------------------------- the room shell
+# ---------------------------------------------------------------- the cabin shell
+#
+# The Cabin (decision 0008) is the base design every room style shares: a rectangular wooden
+# cabin cut open at the front like a dollhouse. Interior x -3.6..3.6, back wall inner face at
+# three z=-4.2, open front at z=+2.0, eave walls 2.7 high, ridge front-to-back at 4.6, exposed
+# rafters and ridge beam under a boarded ceiling, a stone foundation and chimney outside and a
+# light grey standing-seam metal roof. Nothing is exported outside the window: the app draws
+# the outdoors live.
+
+HX = 3.6  # interior half width
+YB, YF = 4.2, -2.0  # Blender y of the back wall inner face and of the open front
+EAVE, RIDGE = 2.7, 4.6
+WALL_T = 0.16  # wall thickness (lining + studs + siding)
+ROOF_T = 0.18
+OVER_SIDE, OVER_BACK = 0.45, 0.4
 
 
-def arc_surface(name, radius, heights, mat, grp="shell", hole=None, segs=128):
-    """Inward-facing curved wall over the back half (Blender +Y). hole=(x_half, z0, z1)."""
-    phis = [math.pi * i / segs for i in range(segs + 1)]
-    if hole:
-        a = math.acos(hole[0] / radius)
-        phis = sorted(set(phis + [a, math.pi - a]))
+def roof_z(x):
+    """Inner roof (ceiling) height above x."""
+    return RIDGE - (RIDGE - EAVE) * min(1.0, abs(x) / HX)
+
+
+def face(name, pts, mat, grp, inward, thick=0.0, smooth=False):
+    """One flat polygon (Blender coords). `inward` is the direction its front should face."""
     bm = bmesh.new()
-    grid = [[bm.verts.new((radius * math.cos(p), radius * math.sin(p), z)) for z in heights] for p in phis]
-    for i in range(len(phis) - 1):
-        xm = radius * math.cos((phis[i] + phis[i + 1]) / 2)
-        for j in range(len(heights) - 1):
-            zm = (heights[j] + heights[j + 1]) / 2
-            if hole and abs(xm) < hole[0] and hole[1] < zm < hole[2]:
-                continue
-            bm.faces.new((grid[i][j], grid[i][j + 1], grid[i + 1][j + 1], grid[i + 1][j]))
-    return from_bm(name, bm, mat, grp)
+    f = bm.faces.new([bm.verts.new(q) for q in pts])
+    bm.normal_update()
+    if f.normal.dot(Vector(inward)) < 0:
+        bmesh.ops.reverse_faces(bm, faces=[f])
+    o = from_bm(name, bm, mat, grp, smooth=smooth)
+    if thick:
+        sol = o.modifiers.new("Thickness", "SOLIDIFY")
+        sol.thickness, sol.offset = thick, -1.0  # grows away from the front, i.e. outward
+    return o
 
 
-def arc_points(radius, z, a0=0.0, a1=math.pi, n=96):
-    return [(radius * math.cos(a0 + (a1 - a0) * i / n), radius * math.sin(a0 + (a1 - a0) * i / n), z) for i in range(n + 1)]
+def back_wall_pieces(y):
+    """The gable back wall as four polygons around the window opening (x, z pairs)."""
+    hw = WIN_W / 2
+    return [
+        [(-HX, 0), (-hw, 0), (-hw, roof_z(-hw)), (-HX, EAVE)],
+        [(hw, 0), (HX, 0), (HX, EAVE), (hw, roof_z(hw))],
+        [(-hw, 0), (hw, 0), (hw, WIN_B), (-hw, WIN_B)],
+        [(-hw, WIN_T), (hw, WIN_T), (hw, roof_z(hw)), (0, RIDGE), (-hw, roof_z(-hw))],
+    ]
 
 
-CURTAIN_R = R - 0.15  # curtains and rod follow the curved wall, clear of rails and trim
-
-
-def on_arc(x, radius):
-    """Point on the back wall arc at this x (Blender coords)."""
-    return x, math.sqrt(radius * radius - x * x)
+CURTAIN_Y = YB - 0.16  # curtains hang just in front of the back wall
 
 
 def curtain(name, x0, x1, mat, seed):
-    """A straight, floor-length panel with soft even pleats, hanging from rings on the rod.
-    It follows the curve of the wall so no part of it cuts into the plaster."""
+    """A straight, floor-length panel with soft even pleats, hanging from rings on the rod."""
     rnd = random.Random(seed)
     nx, nz = 120, 48
     top, bottom = 3.18, 0.03
@@ -529,16 +633,11 @@ def curtain(name, x0, x1, mat, seed):
     for j in range(nz + 1):
         t = j / nz  # 0 at the hem, 1 at the top
         z = bottom + (top - bottom) * t
-        # pleats are crisp near the rings and relax a little toward the hem
-        depth = 0.03 + 0.012 * (1 - t)
+        depth = 0.03 + 0.012 * (1 - t)  # crisp pleats at the rings, relaxed at the hem
         row = []
         for i in range(nx + 1):
             u = i / nx
-            x = x0 + (x1 - x0) * u
-            wave = math.sin(u * math.pi * 2 * pleats + phase)
-            rr = CURTAIN_R + depth * wave
-            px, py = on_arc(x, rr)
-            row.append(bm.verts.new((px, py, z)))
+            row.append(bm.verts.new((x0 + (x1 - x0) * u, CURTAIN_Y + depth * math.sin(u * math.pi * 2 * pleats + phase), z)))
         rows.append(row)
     for j in range(nz):
         for i in range(nx):
@@ -550,19 +649,18 @@ def curtain(name, x0, x1, mat, seed):
 
 
 def curtain_rod(m, half):
-    """Brass rod along the wall curve, with finials and a ring above each pleat."""
-    r = CURTAIN_R
-    a0, a1 = math.acos(half / r), math.pi - math.acos(half / r)
-    o = [tube("Curtain rod", arc_points(r, 3.27, a0, a1, 48), 0.017, m.brass, "shell")]
+    """Straight brass rod on two wall brackets, with finials and a ring above each pleat."""
+    z, y = 3.27, CURTAIN_Y
+    o = [cyl("Curtain rod", 0.017, 0.017, 2 * half, (0, y, z), m.brass, 20, rot=[("Y", math.pi / 2)], grp="shell")]
     for s in (-1, 1):
-        x, y = on_arc(s * half, r)
-        o.append(sphere("Rod finial", 0.034, (x + s * 0.03, y, 3.27), m.brass, grp="shell"))
+        o.append(sphere("Rod finial", 0.034, (s * (half + 0.03), y, z), m.brass, grp="shell"))
+        xb = s * (half - 0.2)
+        o.append(cyl("Rod bracket", 0.01, 0.01, YB - y, (xb, (YB + y) / 2, z), m.brass, 12, rot=[("X", math.pi / 2)], grp="shell"))
+        o.append(cyl("Bracket plate", 0.03, 0.03, 0.012, (xb, YB - 0.006, z), m.brass, 20, rot=[("X", math.pi / 2)], grp="shell"))
     for x0, x1 in ((-1.8, -1.08), (1.08, 1.8)):
         for k in range(8):
             x = x0 + (x1 - x0) * (k + 0.5) / 8
-            px, py = on_arc(x, r)
-            ring = cyl("Curtain ring", 0.026, 0.026, 0.008, (0, 0, 0), m.brass, 16, caps=False, grp="shell")
-            ring.matrix_world = Matrix.Translation((px, py, 3.24)) @ Matrix.Rotation(math.atan2(py, px), 4, "Z") @ Matrix.Rotation(math.pi / 2, 4, "Y")
+            ring = cyl("Curtain ring", 0.026, 0.026, 0.008, (x, y, 3.24), m.brass, 16, caps=False, rot=[("Y", math.pi / 2)], grp="shell")
             ring.modifiers.new("Ring", "SOLIDIFY").thickness = 0.006
             o.append(ring)
     return o
@@ -570,61 +668,113 @@ def curtain_rod(m, half):
 
 def build_shell(m, p):
     objs = []
-    # round floor platform: plank top + dark wood rim, no bottom
-    bm = bmesh.new()
-    bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=128, radius1=R + 0.1, radius2=R + 0.2, depth=0.2)
-    xf(bm, at=(0, 0, -0.1))
-    for f in list(bm.faces):
-        if f.normal.z < -0.5:
-            bm.faces.remove(f)
-        else:
-            f.material_index = 0 if f.normal.z > 0.5 else 1
-    objs.append(from_bm("Floor", bm, [m.planks, m.dark_z], "shell", bevel=0.02))
+    ext = WALL_T
+    yb_out = YB + ext
 
-    objs.append(arc_surface("Wall", R, [0, WIN_B, 1.5, 2.0, 2.5, WIN_T, WALL_H], m.wall, "walls", hole=(WIN_W / 2, WIN_B, WIN_T)))
-    objs.append(arc_surface("Wainscot", R - 0.03, [0, 0.9], m.panels, "walls"))
-    objs.append(tube("Chair rail", arc_points(R - 0.05, 0.9), 0.03, m.wood_x, "shell"))
-    objs.append(tube("Crown", arc_points(R - 0.03, WALL_H - 0.02), 0.06, m.wood_x, "shell"))
-    objs.append(tube("Base rail", arc_points(R - 0.04, 0.03), 0.035, m.dark_z, "shell"))
+    # floor: planks inside, a timber rim along the open front, stone foundation all round outside
+    objs.append(face("Floor", [(-HX, YF, 0), (HX, YF, 0), (HX, YB, 0), (-HX, YB, 0)], m.planks, "shell", (0, 0, 1)))
+    objs.append(box("Floor rim", (2 * (HX + ext) + 0.08, 0.12, 0.36), (0, YF - 0.06, -0.17), m.dark_z, 0.01, grp="shell"))
+    fx, fb = HX + ext + 0.06, yb_out + 0.06
+    objs.append(box("Foundation back", (2 * fx, 0.22, 0.42), (0, fb - 0.11, -0.13), m.stone, 0.02, grp="shell"))
+    for s in (-1, 1):
+        objs.append(box("Foundation side", (0.22, fb - YF, 0.42), (s * (fx - 0.11), (fb + YF) / 2, -0.13), m.stone, 0.02, grp="shell"))
+    objs.append(box("Front step", (1.3, 0.38, 0.16), (0, YF - 0.3, -0.22), m.stone, 0.02, grp="shell"))
 
-    # window: reveal (jambs), painted frame, mullions, sill, and the painted view outside
-    yj = R + 0.05
+    # walls: interior board-and-batten lining (its own "walls" mesh, so the app can recolour it)
+    # and the honey pine lap siding outside, which also shows as the clean cut edge at the front
+    for s in (-1, 1):
+        objs.append(face("Side lining", [(s * HX, YF, 0), (s * HX, YB, 0), (s * HX, YB, EAVE), (s * HX, YF, EAVE)], m.lining, "walls", (-s, 0, 0)))
+        xo = s * (HX + ext)
+        objs.append(face("Side siding", [(xo, YF, -0.05), (xo, yb_out, -0.05), (xo, yb_out, EAVE + 0.02), (xo, YF, EAVE + 0.02)], m.siding, "shell", (s, 0, 0), thick=ext - 0.01))
+        # trim boards on the front cut edge of each wall
+        objs.append(box("Cut trim", (ext + 0.04, 0.05, EAVE + 0.05), (s * (HX + ext / 2), YF - 0.02, (EAVE - 0.05) / 2), m.wood_z, 0.008, grp="shell"))
+    for poly in back_wall_pieces(YB):
+        objs.append(face("Back lining", [(x, YB, z) for x, z in poly], m.lining, "walls", (0, -1, 0)))
+        objs.append(face("Back siding", [(x * (HX + ext) / HX if abs(x) == HX else x, yb_out, z) for x, z in poly], m.siding, "shell", (0, 1, 0), thick=ext - 0.01))
+
+    # roof: boarded ceiling inside, light grey standing-seam metal outside, fascia and cut trim
+    ya, yz = YF, yb_out + OVER_BACK
+    run = HX + ext + OVER_SIDE
+    drop = (RIDGE - EAVE) * (run / HX)
+    for s in (-1, 1):
+        objs.append(face("Ceiling", [(0, YF, RIDGE), (0, YB, RIDGE), (s * HX, YB, EAVE), (s * HX, YF, EAVE)], m.ceilboards, "shell", (-s * 0.5, 0, -1)))
+        lift = ROOF_T + 0.02
+        objs.append(
+            face(
+                "Roof",
+                [(0, ya, RIDGE + lift), (0, yz, RIDGE + lift), (s * run, yz, RIDGE + lift - drop), (s * run, ya, RIDGE + lift - drop)],
+                m.metal,
+                "shell",
+                (s * 0.5, 0, 1),
+                thick=ROOF_T,
+            )
+        )
+        # fascia along the eave
+        objs.append(box("Fascia", (0.04, yz - ya, 0.22), (s * run, (ya + yz) / 2, RIDGE + lift - drop - 0.06), m.wood_y, 0.006, grp="shell"))
+    # metal ridge cap along the top
+    objs.append(box("Ridge cap", (0.3, yz - ya, 0.06), (0, (ya + yz) / 2, RIDGE + ROOF_T + 0.04), m.metal, 0.01, grp="shell"))
+    # front cut trim and back barge boards along both roof slopes
+    for s in (-1, 1):
+        L = math.hypot(run, drop)
+        ang = math.atan2(drop, run)
+        objs.append(box("Roof cut trim", (L + 0.02, 0.04, ROOF_T + 0.06), (s * run / 2, ya - 0.02, RIDGE + 0.11 - drop / 2), m.trim, 0.006, rot=[("Y", s * ang)], grp="shell"))
+        objs.append(box("Barge board", (L + 0.02, 0.05, ROOF_T + 0.1), (s * run / 2, yz + 0.02, RIDGE + 0.06 - drop / 2), m.wood_y, 0.006, rot=[("Y", s * ang)], grp="shell"))
+
+    # exposed structure: ridge beam, rafters on both slopes, top plates along the walls
+    objs.append(box("Ridge beam", (0.16, YB - YF, 0.26), (0, (YB + YF) / 2, RIDGE - 0.13), m.dark_z, 0.012, grp="shell"))
+    L = math.hypot(HX, RIDGE - EAVE)
+    ang = math.atan2(RIDGE - EAVE, HX)
+    k = 0
+    y = YF + 0.25
+    while y < YB - 0.1:
+        for s in (-1, 1):
+            objs.append(box("Rafter", (L, 0.09, 0.16), (s * HX / 2, y, (RIDGE + EAVE) / 2 - 0.09), m.dark_z, 0.01, rot=[("Y", s * ang)], grp="shell"))
+        y += 0.8
+        k += 1
+    for s in (-1, 1):
+        objs.append(box("Top plate", (0.16, YB - YF, 0.14), (s * (HX - 0.06), (YB + YF) / 2, EAVE - 0.07), m.dark_z, 0.01, grp="shell"))
+        objs.append(box("Corner post", (0.16, 0.16, EAVE), (s * (HX - 0.06), YB - 0.06, EAVE / 2), m.dark_z, 0.01, grp="shell"))
+        objs.append(box("Baseboard", (0.03, YB - YF, 0.14), (s * (HX - 0.015), (YB + YF) / 2, 0.07), m.dark_z, 0.004, grp="shell"))
+    objs.append(box("Baseboard", (2 * HX, 0.03, 0.14), (0, YB - 0.015, 0.07), m.dark_z, 0.004, grp="shell"))
+
+    # stone chimney on the outside of the back wall, rising past the roof
+    cx = 2.3
+    objs.append(box("Chimney", (0.9, 0.7, RIDGE + 1.1 + 0.35), (cx, yb_out + 0.35, (RIDGE + 1.1 - 0.35) / 2), m.stone, 0.03, grp="shell"))
+    objs.append(box("Chimney cap", (1.0, 0.8, 0.1), (cx, yb_out + 0.35, RIDGE + 1.1), m.stone, 0.02, grp="shell"))
+
+    # window: reveal through the wall, painted frame with small panes, sills inside and out
+    yj = YB + ext / 2
     objs += [
-        box("Jamb top", (WIN_W + 0.1, 0.4, 0.05), (0, yj, WIN_T + 0.025), m.trim, 0.005, grp="shell"),
-        box("Jamb L", (0.05, 0.4, WIN_T - WIN_B), (-WIN_W / 2 - 0.025, yj, (WIN_T + WIN_B) / 2), m.trim, 0.005, grp="shell"),
-        box("Jamb R", (0.05, 0.4, WIN_T - WIN_B), (WIN_W / 2 + 0.025, yj, (WIN_T + WIN_B) / 2), m.trim, 0.005, grp="shell"),
-        box("Sill", (WIN_W + 0.36, 0.34, 0.06), (0, R - 0.08, WIN_B - 0.03), m.wood_x, 0.012, grp="shell"),
+        box("Jamb top", (WIN_W, ext, 0.04), (0, yj, WIN_T - 0.02), m.trim, 0.004, grp="shell"),
+        box("Jamb L", (0.04, ext, WIN_T - WIN_B), (-WIN_W / 2 + 0.02, yj, (WIN_T + WIN_B) / 2), m.trim, 0.004, grp="shell"),
+        box("Jamb R", (0.04, ext, WIN_T - WIN_B), (WIN_W / 2 - 0.02, yj, (WIN_T + WIN_B) / 2), m.trim, 0.004, grp="shell"),
+        box("Sill", (WIN_W + 0.3, 0.26, 0.05), (0, YB - 0.08, WIN_B - 0.025), m.wood_x, 0.01, grp="shell"),
+        box("Outer sill", (WIN_W + 0.2, 0.16, 0.05), (0, yb_out + 0.06, WIN_B - 0.03), m.wood_x, 0.01, grp="shell"),
+        box("Outer trim top", (WIN_W + 0.3, 0.04, 0.12), (0, yb_out + 0.02, WIN_T + 0.06), m.trim, 0.004, grp="shell"),
     ]
-    fy, wc = R - 0.06, (WIN_T + WIN_B) / 2
+    for s in (-1, 1):
+        objs.append(box("Outer trim", (0.12, 0.04, WIN_T - WIN_B), (s * (WIN_W / 2 + 0.06), yb_out + 0.02, (WIN_T + WIN_B) / 2), m.trim, 0.004, grp="shell"))
+    fy, wc, hw = YB + 0.04, (WIN_T + WIN_B) / 2, WIN_W / 2
     for name, size, at in [
-        ("Frame top", (WIN_W + 0.16, 0.1, 0.09), (0, fy, WIN_T)),
-        ("Frame bottom", (WIN_W + 0.16, 0.1, 0.07), (0, fy, WIN_B + 0.02)),
-        ("Frame L", (0.08, 0.1, WIN_T - WIN_B), (-WIN_W / 2, fy, wc)),
-        ("Frame R", (0.08, 0.1, WIN_T - WIN_B), (WIN_W / 2, fy, wc)),
-        ("Mullion", (0.045, 0.06, WIN_T - WIN_B), (0, fy + 0.02, wc)),
-        ("Transom", (WIN_W, 0.06, 0.045), (0, fy + 0.02, WIN_B + (WIN_T - WIN_B) * 0.68)),
+        ("Frame top", (WIN_W + 0.12, 0.08, 0.08), (0, fy - 0.06, WIN_T)),
+        ("Frame bottom", (WIN_W + 0.12, 0.08, 0.07), (0, fy - 0.06, WIN_B + 0.02)),
+        ("Frame L", (0.08, 0.08, WIN_T - WIN_B), (-hw, fy - 0.06, wc)),
+        ("Frame R", (0.08, 0.08, WIN_T - WIN_B), (hw, fy - 0.06, wc)),
     ]:
         objs.append(box(name, size, at, m.paint, 0.008, grp="shell"))
-    bm = bmesh.new()
-    bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=1.0)
-    xf(bm, (2.4, 1.7, 1), [("X", math.pi / 2)], (0, R + 0.8, wc))
-    view = from_bm("Window view", bm, m.view, "shell", smooth=False)
-    view.visible_shadow = False  # let the sun shine through it
-    objs.append(view)
+    for x in (-hw / 3, hw / 3):  # two thin vertical bars: three columns of panes
+        objs.append(box("Mullion", (0.035, 0.05, WIN_T - WIN_B), (x, fy - 0.05, wc), m.paint, 0.006, grp="shell"))
+    for k in range(1, 4):  # three thin horizontal bars: four rows of panes
+        objs.append(box("Muntin", (WIN_W, 0.05, 0.035), (0, fy - 0.05, WIN_B + (WIN_T - WIN_B) * k / 4), m.paint, 0.006, grp="shell"))
 
-    # straight curtains on a curved rod (no tie-backs, nothing hung on the walls)
+    # straight curtains on a straight rod (nothing hung on the walls)
     objs.append(curtain("Curtain L", -1.8, -1.08, m.curtain, 1))
     objs.append(curtain("Curtain R", 1.08, 1.8, m.curtain, 2))
     objs += curtain_rod(m, 1.9)
 
-    # ceiling: shades the room from the sun (only light through the window). Not exported.
-    bm = bmesh.new()
-    bmesh.ops.create_circle(bm, cap_ends=True, segments=64, radius=R + 0.4)
-    bmesh.ops.reverse_faces(bm, faces=bm.faces)
-    xf(bm, at=(0, 0, WALL_H + 0.02))
-    ceil = from_bm("Ceiling", bm, m.ceiling, "skip", smooth=False)
-    ceil.visible_camera = False
-    objs.append(ceil)
+    # bake-only surroundings: a meadow ground for bounce light. Never exported.
+    g = face("Bake ground", [(-30, -30, -0.35), (30, -30, -0.35), (30, 30, -0.35), (-30, 30, -0.35)], m.grass, "skip", (0, 0, 1))
+    g.visible_camera = False
     return objs
 
 
@@ -701,6 +851,9 @@ def armchair(m):
     return o
 
 
+SHELF_SCALE = 1.35
+
+
 def build_props(m, p):
     """The basic room every style shares: rug, desk, chair, empty bookshelf, one-person sofa
     in the corner and a floor lamp. Nothing on the desk or walls: the app adds the live things
@@ -709,9 +862,10 @@ def build_props(m, p):
     place(rug(m), T(0, 0, -1.4), 0.3)
     place(desk(m), T(0, 0, -3.35))
     place(chair(m), T(0.15, 0, -2.6), -0.15)
-    place(bookshelf(m, rnd), T(3.0, 0, -2.55), face_center(3.0, -2.55))
-    place(armchair(m), T(-2.4, 0, -0.9), face_center(-2.4, -0.9))
-    lamp = place(floor_lamp(m), T(-2.75, 0, -2.55))
+    # the bookshelf is 1.35x larger than before and stands against the right wall, facing -x
+    place(bookshelf(m, rnd), T(3.3, 0, -2.0), -math.pi / 2, SHELF_SCALE)
+    place(armchair(m), T(-2.6, 0, -0.6), face_center(-2.6, -0.6))
+    lamp = place(floor_lamp(m), T(-3.0, 0, -2.6))
     for o in lamp:
         o["grp"] = "lamp"
 
@@ -766,14 +920,15 @@ def setup_scene(p):
     bg.inputs["Strength"].default_value = p["world"][1]
 
     light("Sun", "SUN", p["sun"][0], p["sun"][1], (0, 8, 6), aim=(0.28, -0.85, -0.5))
-    light("Fill", "AREA", p["fill"][0], p["fill"][1], (0, -1.2, 3.35), aim=(0, 0.25, -1), size=(4.5, 2.5))
-    lamp_light = light("Lamp light", "POINT", p["lamp"][0], p["lamp"][1], T(-2.75, 1.58, -2.55))
+    light("Fill", "AREA", p["fill"][0], p["fill"][1], (0, 0.8, RIDGE - 0.4), aim=(0, 0.1, -1), size=(4.0, 3.0))
+    lamp_light = light("Lamp light", "POINT", p["lamp"][0], p["lamp"][1], T(-3.0, 1.58, -2.6))
     cam_d = bpy.data.cameras.new("Camera")
     cam_d.sensor_fit, cam_d.angle_y = "VERTICAL", math.radians(45)
     cam = bpy.data.objects.new("Camera", cam_d)
     COLL.objects.link(cam)
-    cam.location = T(0, 2.3, 4.6)
-    cam.rotation_euler = (T(0, 1.25, -1.8) - cam.location).to_track_quat("-Z", "Y").to_euler()
+    # the dollhouse view: the whole cabin from in front of its open side
+    cam.location = T(0, 2.6, 8.6)
+    cam.rotation_euler = (T(0, 1.6, -1.2) - cam.location).to_track_quat("-Z", "Y").to_euler()
     sc.camera = cam
     return lamp_light
 
@@ -785,6 +940,14 @@ def render_preview(style):
     sc.render.image_settings.file_format = "JPEG"
     sc.render.filepath = os.path.join(RENDER_DIR, f"{style}-preview.jpg")
     bpy.ops.render.render(write_still=True)
+    # and one from outside, back left, to check the siding, stone, chimney and roof
+    cam = sc.camera
+    keep = cam.location.copy(), cam.rotation_euler.copy()
+    cam.location = T(-7.5, 4.0, -10.5)
+    cam.rotation_euler = (T(0, 1.6, -2.0) - cam.location).to_track_quat("-Z", "Y").to_euler()
+    sc.render.filepath = os.path.join(RENDER_DIR, f"{style}-outside.jpg")
+    bpy.ops.render.render(write_still=True)
+    cam.location, cam.rotation_euler = keep
     sc.cycles.samples = SAMPLES
 
 
