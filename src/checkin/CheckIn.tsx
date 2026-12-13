@@ -25,11 +25,9 @@ const fade = {
 
 type Props = {
   onStart: (r: CheckInResult) => void
-  onVisitRoom?: () => void
-  onJournal?: () => void
 }
 
-export function CheckIn({ onStart, onVisitRoom, onJournal }: Props) {
+export function CheckIn({ onStart }: Props) {
   const { profile, sessions } = useElysium()
   const [step, setStep] = useState<Step>('welcome')
   const [feeling, setFeeling] = useState<Feeling | null>(null)
@@ -78,20 +76,6 @@ export function CheckIn({ onStart, onVisitRoom, onJournal }: Props) {
             <button className="btn" onClick={() => setStep('feeling')}>
               Begin check-in
             </button>
-            {(onVisitRoom || onJournal) && sessions.length > 0 && (
-              <div className="row row--quiet">
-                {onVisitRoom && (
-                  <button className="link-quiet" onClick={onVisitRoom}>
-                    Visit my room
-                  </button>
-                )}
-                {onJournal && (
-                  <button className="link-quiet" onClick={onJournal}>
-                    My journal
-                  </button>
-                )}
-              </div>
-            )}
           </motion.div>
         )}
 

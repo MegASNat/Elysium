@@ -8,6 +8,9 @@ export type WeatherId = 'clouds' | 'rain' | 'snow' | 'sun'
 
 /** Choices made at setup or in settings. Never changed during a session. */
 export type Profile = {
+  /** Local account (v3): username and a salted SHA-256 hash of the password. */
+  username?: string
+  passHash?: string
   setupDone: boolean
   palette: PaletteId
   tree: TreeId

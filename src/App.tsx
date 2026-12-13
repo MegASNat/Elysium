@@ -1,13 +1,13 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { lazy, Suspense, useCallback, useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { SkyScene } from './sky/SkyScene'
+import { Account, isUnlocked } from './auth/Account'
 import { CheckIn, type CheckInResult } from './checkin/CheckIn'
-import { HouseDoorway } from './house/HouseScreen'
+import { HouseScreen } from './house/HouseScreen'
 import { Setup } from './setup/Setup'
-import { usePrefersReducedMotion } from './hooks/usePrefersReducedMotion'
 import { DEMO } from './state/flags'
 import { demoSessions } from './state/demo'
-import { addSession, getState, newId, replaceSessions, useElysium } from './state/store'
+import { addSession, getState, newId, replaceSessions, updateProfile, useElysium } from './state/store'
 
 // The 3D room pulls in more code, so it loads only when someone enters it.
 const RoomScreen = lazy(() => import('./room/RoomScreen'))
@@ -16,12 +16,12 @@ const RoomScreen = lazy(() => import('./room/RoomScreen'))
 if (DEMO && getState().sessions.length === 0) replaceSessions(demoSessions())
 
 /**
- * App flow (see docs/PRD.md, "Version 2: the brave-start loop"):
- *   first visit: setup (room colour, tree, companion)
- *   then: check-in (blue sky) → "I'll start anyway" → house doorway (pink sky) → focus room
- *   → after-session panel → free room (journal, settings, next check-in).
+ * App flow (see docs/PRD.md, "Version 3: the Cabin"):
+ *   sign up (first visit) or sign in → setup (first visit: room colour, tree)
+ *   → check-in (blue sky) → "I'll start anyway" → house (pink sky; tap it, pick a house)
+ *   → room (whole cabin first, then the desk) → after-session panel → free room.
  */
-type View = 'setup' | 'checkin' | 'door' | 'room'
+type View = 'account' | 'setup' | 'checkin' | 'house' | 'room'
 
 const fade = {
   initial: { opacity: 0 },
@@ -32,10 +32,11 @@ const fade = {
 
 export default function App() {
   const { profile } = useElysium()
-  const reduced = usePrefersReducedMotion()
-  const [view, setView] = useState<View>(profile.setupDone ? 'checkin' : 'setup')
+  const first: View = !profile.username || !isUnlocked() ? 'account' : profile.setupDone ? 'checkin' : 'setup'
+  const [view, setView] = useState<View>(first)
   const [sessionId, setSessionId] = useState<string | undefined>()
-  const [panel, setPanel] = useState<'journal' | null>(null)
+  // If her data is erased while signed out, go back to sign-up.
+  const shown: View = !profile.username ? 'account' : view
 
   function start(r: CheckInResult) {
     const id = newId()
@@ -49,48 +50,43 @@ export default function App() {
       brave: r.feeling.brave,
     })
     setSessionId(id)
-    setPanel(null)
-    setView('door')
+    setView('house')
   }
-
-  const enterRoom = useCallback(() => setView('room'), [])
 
   return (
     <>
       {/* The sky is hidden inside the room so only one 3D scene renders at a time. */}
-      {view !== 'room' && <SkyScene variant={view === 'door' ? 'pink' : 'blue'} />}
+      {shown !== 'room' && <SkyScene variant={shown === 'house' ? 'pink' : 'blue'} />}
       <AnimatePresence mode="wait">
-        {view === 'setup' && (
+        {shown === 'account' && (
+          <motion.main key="account" className="stage" {...fade}>
+            <Account onDone={() => setView(getState().profile.setupDone ? 'checkin' : 'setup')} />
+          </motion.main>
+        )}
+        {shown === 'setup' && (
           <motion.main key="setup" className="stage" {...fade}>
             <Setup onDone={() => setView('checkin')} />
           </motion.main>
         )}
-        {view === 'checkin' && (
+        {shown === 'checkin' && (
           <motion.main key="checkin" className="stage" {...fade}>
-            <CheckIn
-              onStart={start}
-              onVisitRoom={() => {
-                setSessionId(undefined)
-                setPanel(null)
-                setView('room')
-              }}
-              onJournal={() => {
-                setSessionId(undefined)
-                setPanel('journal')
+            <CheckIn onStart={start} />
+          </motion.main>
+        )}
+        {shown === 'house' && (
+          <motion.main key="house" className="stage" {...fade}>
+            <HouseScreen
+              onEnter={(style) => {
+                updateProfile({ style })
                 setView('room')
               }}
             />
           </motion.main>
         )}
-        {view === 'door' && (
-          <motion.main key="door" className="stage" {...fade}>
-            <HouseDoorway onEnter={enterRoom} reduced={reduced} />
-          </motion.main>
-        )}
-        {view === 'room' && (
+        {shown === 'room' && (
           <motion.div key={`room-${sessionId ?? 'free'}`} {...fade}>
             <Suspense fallback={<p className="stage">Opening the door…</p>}>
-              <RoomScreen sessionId={sessionId} initialPanel={panel} onCheckIn={() => setView('checkin')} />
+              <RoomScreen sessionId={sessionId} onCheckIn={() => setView('checkin')} />
             </Suspense>
           </motion.div>
         )}
