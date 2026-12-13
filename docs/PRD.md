@@ -170,7 +170,7 @@ Design rules: choose before or after a session, never during. Never punish. The 
 2. **Check-in**: six feelings (anxious, overwhelmed, tired, unsure, okay, ready), readiness 1–5, a
    matched prompt (12 in total, rotating), and a note from past you on anxious or unsure days.
    Exam within 7 days shows a gentle banner. Button: **"I'll start anyway."**
-3. **Doorway**: the pink-sky house opens its door by itself and leads into the room.
+3. **Doorway**: the pink-sky house (in v3 she taps it and picks a house from a list).
 4. **Focus**: camera locked on desk and window. Only the desk clock can be tapped (pause,
    finish). Clock ring shows time left. First block is 10 minutes after anxious or overwhelmed.
    Companion sleeps; at break it wakes and stretches, "Time to stretch with me." shows once
@@ -196,7 +196,38 @@ in this browser, and the app says so.
 - No music: Meg removed it on 2026-12-12 because it would distract students. The room stays silent.
 - Palettes recolour the walls and sofa of either style in the shader, keeping the baked light.
 - `?fast` turns minutes into seconds and `?demo` seeds three weeks of sample data, for demos.
-- House placement: Meg chose "house as the doorway" (2026-12-12).
+- House placement: Meg chose "house as the doorway" (2026-12-12), then changed it in v3: she taps the house.
+
+## Version 3: the Cabin (Meg's notes, 2026-12-13)
+
+Decision record: `docs/decisions/0008-cabin-and-accounts.md`.
+
+**Getting in**
+- First visit: create a username and a password (confirm it). Later visits: "Welcome back" and the
+  password. Data stays on this device; real cloud accounts would need a backend later.
+- Start screen: only the **Begin check-in** button (no "Visit my room" or "My journal" links).
+
+**The house**
+- After the check-in the house does **not** open by itself. She taps it.
+- Below the house: a list of houses by **name only**, no colours. For now: Cabin, and Parisian
+  apartment (coming soon, from her wood-panelled Paris room photo).
+- Entering a house first shows the **whole house zoomed out**; she can drag and zoom around it, then
+  the camera walks in to the desk.
+
+**The Cabin (base design for every house)**
+- From her photos: a honey-pine wooden cabin with a light grey metal roof in a meadow with
+  wildflowers by a lake and hills, and a cutaway with board walls, exposed rafters and a stone chimney.
+- It has a roof. The front is open like a dollhouse so we can see in.
+- **No backstage** (her theatre rule): the world goes on all around the cabin, the window looks onto
+  real scenery, and the camera can't go behind the house or under the ground.
+- Built in Blender with care for detail: boards, trim, rafters, stone, baked light with the lamp on and off.
+
+**The room**
+- Same basic furniture. The **bookshelf is bigger** (1.35×). The curtains stay as they are (she likes them).
+- Lamp stays, without the "Lamp on/off" button: a small **"Try me"** note floats by it until tapped.
+- **"Back to my desk"** stays. Just below it, a **live countdown timer** with **Pause** and **Finish**,
+  replacing the old bottom "Focusing · Pause · Finish session" panel.
+- **Better clouds** outside: soft, lit cumulus on sunny days, moonlit clouds and stars at night.
 
 ## Tech stack
 

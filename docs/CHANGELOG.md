@@ -3,6 +3,20 @@
 All notable changes, newest first. Every session (human or AI) adds an entry here.
 Format: date, a short title, then bullets. Link decision records when relevant.
 
+## 2026-12-13: Version 3, the Cabin
+- First visit: create a username and password (kept on this device only, hashed). Later visits
+  sign in. Start screen shows only "Begin check-in". Decision 0008.
+- The house no longer opens by itself: tap it, then pick a house from a list of names (Cabin;
+  Parisian apartment coming soon).
+- The Cabin is the base house: built in Blender from Meg's cabin photos (pine boards, rafters,
+  metal roof, stone chimney and foundation, open front, glassless 4×3 window, bigger bookshelf).
+- New outdoors around the cabin (`src/room/live/Outdoors.tsx`): sky, sun or moon, stars, softer
+  lit clouds for sunny days and nights, meadow with wildflowers, hills, lake, oak trees, rain and snow.
+  No backstage: the camera stays in front of the house and above the ground.
+- Entering shows the whole house first, then glides to the desk.
+- Live countdown timer with Pause and Finish under "Back to my desk" (replaces the bottom bar).
+- "Try me" hint by the lamp replaces the "Lamp on/off" button. Unused companion code removed.
+
 ## 2026-12-12: Realistic trees and lamp switch
 - Trees rebuilt from Meg's three reference photos (`src/room/live/Tree.tsx`): Leafy tree (cream pot),
   Red maple (curving trunk, star leaves, dark pebbles), Blossom bonsai (S trunk, moss, blue pot on a

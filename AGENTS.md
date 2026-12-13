@@ -16,10 +16,14 @@ Read this first, whether you are a person or an AI model picking the project up.
   `blender/scripts/palettes.py`, models in `blender/scripts/build_rooms.py`; rebuild per
   `blender/README.md`. Output goes to `public/models/rooms/` (never edit those by hand).
 - **Room app-side settings** (outline, glow, steam, dust): `src/room/themes.ts`; loader in `src/room/Room.tsx`.
-- **Rooms in the house:** `src/house/rooms.ts` (`HOUSE_ROOMS`). Adding an entry adds a window to the house.
+- **Houses:** `src/house/rooms.ts` (`HOUSES`, names only). The Cabin is the base design; a house with
+  `style: null` shows as "coming soon".
+- **Outdoors around the Cabin** (sky, clouds, meadow, lake, trees, rain/snow): `src/room/live/Outdoors.tsx`.
+- **Login** (local, hashed): `src/auth/Account.tsx`.
 - **Saved data:** `src/state/store.ts` (keys `elysium.profile.v1`, `elysium.sessions.v1`); types in
   `src/state/types.ts`; progress maths in `src/state/stats.ts`; choices in `src/state/catalog.ts`.
-- **Live room objects** (books, tree, companion, desk clock, window): `src/room/live/`. Their
+- **Live room objects** (books, tree, desk clock, window): `src/room/live/`; per-style positions and
+  camera poses/limits in `layout.ts` (`layoutFor`, `cameraFor`). Their
   positions mirror the Blender layout in `src/room/live/layout.ts`.
 - **Room moments** (focus, after, free) and panels: `src/room/RoomScreen.tsx`, `src/room/panels/`.
   Timer: `src/session/useSessionTimer.ts`. No music (removed 2026-12-12: distracting for students).
@@ -43,6 +47,6 @@ Read this first, whether you are a person or an AI model picking the project up.
 1. After any change to `blender/scripts/`, rebuild on a machine with Blender:
    `/Applications/Blender.app/Contents/MacOS/Blender -b -P blender/scripts/build_rooms.py`, then
    commit `public/models/rooms/*` and `blender/rooms/*`, and check `src/room/live/layout.ts` still lines up.
-3. More room styles (minimalist, modern) and more animals.
+3. Parisian apartment house (Meg's wood-panelled photo), built on the Cabin's pattern.
+3b. Real cross-device accounts (backend) if Meg wants them; the current login is device-local.
 4. Safety: detect self-harm language in reflections and show crisis resources.
-5. Deploy (Vercel/Netlify) and add the demo link to README.
