@@ -1,10 +1,45 @@
 """Colours, lights and extras for each room style.
 
 Edit a value here, re-run build_rooms.py, and the .blend and .glb are rebuilt.
-Keys match the style ids in src/house/rooms.ts ('sketch', 'cocoa').
+Keys match the style ids in src/house/rooms.ts ('cabin', 'sketch', 'cocoa').
 """
 
 PALETTES = {
+    "cabin": {
+        # The Cabin (decision 0008): honey pine outside, warm brown board-and-batten inside,
+        # stone foundation and chimney, light grey standing-seam roof. After Meg's references.
+        "name": "Cabin",
+        "wall": "#9a6a43",
+        "lining": "#9a6a43",
+        "siding": "#d8a96a",
+        "ceiling": "#b9875a",
+        "stone": "#8b8378",
+        "roof": "#a9adb0",
+        "grass": "#86a55c",
+        "trim": "#e9dcc2",
+        "wall_finish": "plaster",
+        "floor": "#b98a5a",
+        "rug": "#e7dcc6",
+        "rug_edge": "#9a6e4f",
+        "wood": "#9b6b42",
+        "wood_dark": "#5a3c26",
+        "window_paint": "#f4ecdc",
+        "curtain": ("solid", "#d9cdb3", "#c8bb9f"),
+        "books": ["#c9b27c", "#8c5a3c", "#a7b79a", "#d8c9a3", "#6f8f8a", "#b98b73"],
+        "mug": ["#f2ece0", "#a7c4c2"],
+        "drink": "#7a4b2a",
+        "plant_pot": "#c58f6a",
+        "leaf": "#7fa26b",
+        "lamp_shade": "#f1e3c2",
+        "armchair": "#d8cbb4",
+        "canvas": ["#f4ead2", "#a9c7c0", "#d9b48f", "#8fae86"],
+        "view": "meadow",
+        "sun": ("#fff0d6", 4.0),
+        "world": ("#dfe9f2", 0.9),
+        "fill": ("#fff1dc", 90),
+        "lamp": ("#ffcf8a", 45),
+        "exposure": 0.0,
+    },
     "sketch": {
         "name": "Ink & Watercolor",
         "wall": "#ece3cf",
