@@ -3,7 +3,7 @@
  * of the student; more unlock later (see docs/PRD.md, "The house").
  * The house drawing gets one window per room, so it widens as this grows.
  */
-export type RoomStyleId = 'sketch' | 'cocoa'
+export type RoomStyleId = 'sketch' | 'cocoa' | 'cabin'
 
 export type HouseRoom = {
   id: string
@@ -48,3 +48,12 @@ export function saveRoomStyle(style: RoomStyleId): void {
     /* storage unavailable; the choice just won't persist */
   }
 }
+
+/**
+ * The houses offered under the house drawing (v3): names only. The Cabin is the base design
+ * every house builds on; the others are placeholders until they are modelled in Blender.
+ */
+export const HOUSES: { id: string; name: string; style: RoomStyleId | null }[] = [
+  { id: 'cabin', name: 'Cabin', style: 'sketch' }, // switches to 'cabin' when the Blender cabin is baked
+  { id: 'parisian', name: 'Parisian apartment', style: null },
+]

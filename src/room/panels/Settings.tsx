@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { ROOM_STYLES } from '../../house/rooms'
 import { PALETTES, TIMER_OPTIONS, TREES, WEATHERS } from '../../state/catalog'
 import { demoSessions } from '../../state/demo'
 import { clearAllData, newId, replaceSessions, updateProfile, useElysium } from '../../state/store'
@@ -33,16 +32,6 @@ export function Settings({ onClose }: { onClose: () => void }) {
               ))}
             </span>
             {p.name}
-          </button>
-        ))}
-      </div>
-
-      <h3>Room style</h3>
-      <div className="picks">
-        {ROOM_STYLES.map((s) => (
-          <button key={s.id} className={pick(profile.style === s.id)} aria-pressed={profile.style === s.id} onClick={() => updateProfile({ style: s.id })}>
-            <strong>{s.name}</strong>
-            <span className="pick__blurb">{s.blurb}</span>
           </button>
         ))}
       </div>

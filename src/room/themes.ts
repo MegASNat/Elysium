@@ -38,4 +38,12 @@ export const THEMES: Record<RoomStyleId, RoomTheme> = {
     glow: 0.7,
     extras: { paperGrain: false, dust: false, steam: true },
   },
+  cabin: {
+    id: 'cabin',
+    name: 'Cabin',
+    backdrop: 'linear-gradient(180deg, #8ec5ef 0%, #cfe8f8 60%, #e8f3e2 100%)',
+    outline: null,
+    glow: 0.45,
+    extras: { paperGrain: false, dust: false, steam: false },
+  },
 }
