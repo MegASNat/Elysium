@@ -53,6 +53,7 @@ export function useSessionTimer(active: boolean, firstBlockMin: number, nextBloc
 
   return {
     phase: s.phase,
+    msLeft: s.phase === 'between' ? 0 : left,
     paused: s.paused,
     breaks: s.breaks,
     clock,

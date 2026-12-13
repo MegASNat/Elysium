@@ -555,3 +555,44 @@ p { margin: 0; }
 .link-quiet--danger { color: #b4435f; }
 .house__door-note { margin: 0; font-weight: 600; color: var(--ink); text-align: center; }
 .room-ui--end { justify-content: flex-end; }
+.house-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; width: min(320px, 88vw); }
+.house-list__item {
+  font: inherit;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 20px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.75);
+  color: var(--ink);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition: transform 0.4s var(--ease-calm), background 0.3s;
+}
+.house-list__item:hover:not(:disabled) { transform: translateY(-2px); background: #fff; }
+.house-list__item.is-locked { opacity: 0.6; cursor: default; }
+.session-side { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.timer { padding: 14px 18px; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 190px; }
+.timer p { margin: 0; }
+.timer__label { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+.timer.is-break .timer__label { color: #d07a3a; }
+.timer.is-paused .timer__label { color: var(--ink-soft); }
+.timer__time { font-size: 2.4rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.05; color: var(--ink); }
+.timer.is-paused .timer__time { opacity: 0.55; }
+.timer__actions { display: flex; gap: 8px; }
+.btn--small { padding: 8px 14px; font-size: 0.9rem; }
+.lamp-hint {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 248, 234, 0.92);
+  border: 1px solid #f1dfb8;
+  color: #7a5520;
+  font: 700 12px/1.2 'Nunito', system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: lampHint 2.4s ease-in-out infinite;
+}
+@keyframes lampHint { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }

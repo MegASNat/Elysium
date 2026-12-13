@@ -33,24 +33,24 @@ const sheet = {
   transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] as const },
 }
 
+/** mm:ss from milliseconds (rounded up, so 0:00 shows only when time is up). */
+const fmt = (ms: number) => {
+  const t = Math.ceil(ms / 1000)
+  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`
+}
+
 export function RoomScreen({ sessionId, initialPanel = null, onCheckIn }: Props) {
   const { profile, sessions } = useElysium()
   const reduced = usePrefersReducedMotion()
   const session = sessions.find((s) => s.id === sessionId)
   const [stage, setStage] = useState<Stage>(session && !session.endedAt ? 'focus' : 'free')
   const [panel, setPanel] = useState<Panel>(initialPanel)
-  const [menu, setMenu] = useState(false)
   const [fresh, setFresh] = useState<string | undefined>()
   const [toast, setToast] = useState<string | null>(null)
   const [finalMinutes, setFinalMinutes] = useState(0)
   const [recenter, setRecenter] = useState(0)
   const [lampOn, setLampOn] = useState(true)
   const toggleLamp = () => setLampOn((v) => !v)
-  const lampButton = (
-    <button className="room-ui__btn" aria-pressed={lampOn} onClick={toggleLamp}>
-      Lamp {lampOn ? 'on' : 'off'}
-    </button>
-  )
 
   const feeling = session ? feelingById(session.feeling) : null
   const firstBlock = feeling?.shortBlock ? Math.min(ANXIOUS_FIRST_BLOCK, profile.timerMinutes) : profile.timerMinutes
@@ -58,7 +58,6 @@ export function RoomScreen({ sessionId, initialPanel = null, onCheckIn }: Props)
 
 
   function finish() {
-    setMenu(false)
     setFinalMinutes(timer.focusedMinutes)
     setStage('after')
   }
@@ -71,7 +70,7 @@ export function RoomScreen({ sessionId, initialPanel = null, onCheckIn }: Props)
       <Room
         mode={inSession ? 'focus' : 'free'}
         clock={timer.clock}
-        onClock={() => setMenu((m) => !m)}
+        onClock={timer.togglePause}
         breakTime={breakTime}
         hideSessionId={stage !== 'free' ? sessionId : undefined}
         freshId={fresh}
@@ -93,40 +92,39 @@ export function RoomScreen({ sessionId, initialPanel = null, onCheckIn }: Props)
             <button className={`room-ui__btn ${panel === 'settings' ? 'is-selected' : ''}`} onClick={() => setPanel(panel === 'settings' ? null : 'settings')}>
               Settings
             </button>
-            {lampButton}
           </div>
         </div>
       )}
 
-      {/* Focus: a quiet hint, the clock menu, the break line, and "keep going?" */}
+      {/* Focus: Back to my desk, the live countdown (pause / finish), the break line, and "keep going?" */}
       {inSession && (
         <div className="room-ui room-ui--end">
-          {lampButton}
-          <button className="room-ui__btn" onClick={() => setRecenter((n) => n + 1)}>
-            Back to my desk
-          </button>
+          <div className="session-side">
+            <button className="room-ui__btn" onClick={() => setRecenter((n) => n + 1)}>
+              Back to my desk
+            </button>
+            <section className={`card timer ${timer.paused ? 'is-paused' : ''} ${timer.phase !== 'focus' ? 'is-break' : ''}`} aria-label="Session timer">
+              <p className="timer__label">{timer.paused ? 'Paused' : timer.phase === 'focus' ? 'Focus' : timer.phase === 'break' ? 'Break' : 'Break over'}</p>
+              <p className="timer__time" role="timer" aria-live="off">
+                {fmt(timer.msLeft)}
+              </p>
+              <div className="timer__actions">
+                <button className="btn btn--ghost btn--small" onClick={timer.togglePause} disabled={timer.phase === 'between'}>
+                  {timer.paused ? 'Resume' : 'Pause'}
+                </button>
+                <button className="btn btn--small" onClick={finish}>
+                  Finish
+                </button>
+              </div>
+            </section>
+          </div>
         </div>
       )}
-      {inSession && !menu && timer.phase === 'focus' && (
-        <p className="room-hint room-hint--fade">Drag to look around · scroll to zoom · tap the clock to pause or finish</p>
+      {inSession && timer.phase === 'focus' && (
+        <p className="room-hint room-hint--fade">Drag to look around · scroll to zoom</p>
       )}
       <AnimatePresence>
-        {inSession && menu && (
-          <motion.div key="menu" className="card clock-menu" role="dialog" aria-label="Session" {...sheet}>
-            <p className="small muted">
-              {timer.paused ? 'Paused' : timer.phase === 'break' ? 'On a break' : 'Focusing'} · {timer.clock.minutesLeft} min left
-            </p>
-            <div className="row">
-              <button className="btn btn--ghost" onClick={timer.togglePause}>
-                {timer.paused ? 'Resume' : 'Pause'}
-              </button>
-              <button className="btn" onClick={finish}>
-                Finish session
-              </button>
-            </div>
-          </motion.div>
-        )}
-        {inSession && timer.phase === 'between' && !menu && (
+        {inSession && timer.phase === 'between' && (
           <motion.div key="between" className="card clock-menu" role="dialog" aria-label="Break is over" {...sheet}>
             <p>Break’s over. How about another round?</p>
             <div className="row">

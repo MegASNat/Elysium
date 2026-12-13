@@ -1,4 +1,4 @@
-import { OrbitControls, Outlines, Sparkles, useGLTF, useTexture } from '@react-three/drei'
+import { Html, OrbitControls, Outlines, Sparkles, useGLTF, useTexture } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing'
 import * as THREE from 'three'
@@ -185,6 +185,19 @@ function BakedRoom({
   /** Keep each part's own placement from the GLB. */
   const at = (n: THREE.Object3D) => ({ position: n.position, quaternion: n.quaternion, scale: n.scale })
   const steam = Object.values(nodes).filter((n) => n.name.startsWith('steam'))
+  // "Try me" floats above the lamp until she has tapped it once.
+  const [tried, setTried] = useState(() => {
+    try {
+      return localStorage.getItem('elysium.lampTried') === '1'
+    } catch {
+      return false
+    }
+  })
+  const hintAt = useMemo(() => {
+    const box = new THREE.Box3().setFromObject(lamp)
+    const c = box.getCenter(new THREE.Vector3())
+    return [c.x, box.max.y + 0.18, c.z] as V3
+  }, [lamp])
   const ink = theme.outline
   const outline = ink && <Outlines thickness={ink.thickness} color={ink.color} angle={Math.PI} />
 
@@ -207,12 +220,25 @@ function BakedRoom({
         onClick={(e) => {
           e.stopPropagation()
           onLamp()
+          if (!tried) {
+            setTried(true)
+            try {
+              localStorage.setItem('elysium.lampTried', '1')
+            } catch {
+              /* ignore */
+            }
+          }
         }}
         onPointerOver={() => setHover(true)}
         onPointerOut={() => setHover(false)}
       >
         {outline}
       </mesh>
+      {!tried && (
+        <Html position={hintAt} center zIndexRange={[5, 0]}>
+          <div className="lamp-hint">Try me</div>
+        </Html>
+      )}
       {theme.extras.steam &&
         !reduced &&
         steam.map((n) => <Steam key={n.name} position={n.position.toArray() as V3} />)}
