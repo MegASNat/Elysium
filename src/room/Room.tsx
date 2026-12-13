@@ -4,7 +4,7 @@ import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing'
 import * as THREE from 'three'
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
-import type { RoomStyleId } from '../house/rooms'
+import { HOUSES, type RoomStyleId } from '../house/rooms'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 import { PALETTES } from '../state/catalog'
 import { useElysium } from '../state/store'
@@ -12,7 +12,8 @@ import { treeStage } from '../state/stats'
 import type { PaletteId } from '../state/types'
 import { Books } from './live/Books'
 import { DeskClock, type ClockState } from './live/DeskClock'
-import { CAMERA } from './live/layout'
+import { cameraFor, type CameraPoses } from './live/layout'
+import { Outdoors } from './live/Outdoors'
 import { Tree } from './live/Tree'
 import { timeOfDay, WindowView, type TimeOfDay } from './live/WindowView'
 import { Steam } from './Steam'
@@ -260,23 +261,43 @@ function TintDriver({ shared, tod, warm, still }: { shared: Shared; tod: TimeOfD
 }
 
 /**
- * Moves the camera: in from the doorway on entry, then to the desk view (focus) or the
- * whole-room view (free). Once there, she can always drag to look around and scroll or pinch to
- * zoom. `recenter` bumps glide the camera back to the current view.
+ * Moves the camera: in from outside on entry, then to the desk view (focus) or the
+ * whole-room view (free). In the Cabin, focus mode first pauses on the whole house, then
+ * walks in to the desk. Once there, she can always drag to look around and scroll or pinch
+ * to zoom. `recenter` bumps glide the camera back to the current view.
  */
-function CameraRig({ mode, still, recenter }: { mode: 'focus' | 'free'; still: boolean; recenter: number }) {
+function CameraRig({
+  poses,
+  mode,
+  still,
+  recenter,
+  intro,
+}: {
+  poses: CameraPoses
+  mode: 'focus' | 'free'
+  still: boolean
+  recenter: number
+  intro: boolean
+}) {
   const camera = useThree((s) => s.camera)
   const controls = useThree((s) => s.controls) as unknown as OrbitControlsImpl | null
-  const look = useRef(new THREE.Vector3(...CAMERA.free.target))
+  const look = useRef(new THREE.Vector3(...poses.free.target))
   const settled = useRef(false)
-  const pose = mode === 'focus' ? CAMERA.focus : CAMERA.free
+  // 'house' = holding on the whole-house view before walking in to the desk.
+  const [phase, setPhase] = useState<'house' | 'goal'>(intro && mode === 'focus' && !still ? 'house' : 'goal')
+  const pose = phase === 'house' || mode === 'free' ? poses.free : poses.focus
   const goalPos = useMemo(() => new THREE.Vector3(...pose.pos), [pose])
   const goalTarget = useMemo(() => new THREE.Vector3(...pose.target), [pose])
 
   useEffect(() => {
     settled.current = false
     if (controls) controls.enabled = false
-  }, [mode, controls, recenter])
+  }, [mode, controls, recenter, pose])
+
+  // A "Back to my desk" press during the house pause skips straight to the desk.
+  useEffect(() => {
+    if (recenter) setPhase('goal')
+  }, [recenter])
 
   useFrame((_, dt) => {
     if (settled.current) return
@@ -286,6 +307,10 @@ function CameraRig({ mode, still, recenter }: { mode: 'focus' | 'free'; still: b
     camera.lookAt(look.current)
     if (camera.position.distanceTo(goalPos) < 0.01 && look.current.distanceTo(goalTarget) < 0.01) {
       settled.current = true
+      if (phase === 'house') {
+        setTimeout(() => setPhase('goal'), 1600)
+        return
+      }
       if (controls) {
         controls.target.copy(goalTarget)
         controls.enabled = true
@@ -316,6 +341,8 @@ export function Room({ mode, clock, onClock, breakTime, hideSessionId, freshId, 
   const { profile, sessions } = useElysium()
   const style = profile.style
   const theme = THEMES[style]
+  const poses = cameraFor(style)
+  const cabin = style === 'cabin'
   const reduced = usePrefersReducedMotion()
   const [tod, setTod] = useState<TimeOfDay>(timeOfDay)
   const shared = useMemo<Shared>(() => ({ tint: { value: new THREE.Color(...TOD_TINT[timeOfDay()]) }, lampOff: { value: 0 } }), [])
@@ -332,7 +359,7 @@ export function Room({ mode, clock, onClock, breakTime, hideSessionId, freshId, 
     <div className={`room room--${style}`} style={{ background: theme.backdrop }}>
       <Canvas
         className="room__canvas"
-        camera={{ position: reduced ? CAMERA.free.pos : CAMERA.start, fov: 45 }}
+        camera={{ position: reduced ? poses.free.pos : poses.start, fov: 45, far: 900 }}
         dpr={[1, 1.5]}
         flat /* the bake is already tone-mapped in Blender (AgX) */
         gl={{ antialias: false, powerPreference: 'high-performance', alpha: true }}
@@ -345,28 +372,32 @@ export function Room({ mode, clock, onClock, breakTime, hideSessionId, freshId, 
           <Books sessions={shelf} freshId={freshId} />
           <Tree kind={profile.tree} stage={stage} />
           <DeskClock state={clock} onClick={onClock} clickable={mode === 'focus'} />
-          <WindowView weather={profile.weather} tod={tod} still={reduced} />
+          {cabin ? (
+            <Outdoors weather={profile.weather} tod={tod} still={reduced} />
+          ) : (
+            <WindowView weather={profile.weather} tod={tod} still={reduced} />
+          )}
         </Suspense>
         {theme.extras.dust && !reduced && (
           <Sparkles count={70} scale={[2.2, 2.2, 2.6]} position={[0, 1.6, -2.6]} size={2.4} speed={0.12} color="#fff2c9" opacity={0.8} />
         )}
         <TintDriver shared={shared} tod={tod} warm={breakTime} still={reduced} />
-        <CameraRig mode={mode} still={reduced} recenter={recenter} />
+        <CameraRig key={style} poses={poses} mode={mode} still={reduced} recenter={recenter} intro={cabin} />
         <OrbitControls
           makeDefault
           enabled={false}
-          target={CAMERA.free.target}
+          target={poses.free.target}
           enablePan={false}
           enableDamping
           dampingFactor={0.05}
           rotateSpeed={0.5}
           zoomSpeed={0.6}
           minDistance={1.2}
-          maxDistance={8}
-          minPolarAngle={Math.PI / 4}
-          maxPolarAngle={Math.PI / 2.05}
-          minAzimuthAngle={-Math.PI / 3.2}
-          maxAzimuthAngle={Math.PI / 3.2}
+          maxDistance={poses.limits.maxDistance}
+          minPolarAngle={poses.limits.minPolar}
+          maxPolarAngle={poses.limits.maxPolar}
+          minAzimuthAngle={-poses.limits.azimuth}
+          maxAzimuthAngle={poses.limits.azimuth}
         />
         {/* Light, shadows and AO are baked; only a soft glow and vignette are added live. */}
         <EffectComposer multisampling={4}>
@@ -379,8 +410,7 @@ export function Room({ mode, clock, onClock, breakTime, hideSessionId, freshId, 
   )
 }
 
-// Fetch both styles in the background so switching is instant.
-useGLTF.preload(modelUrl('sketch'), DRACO)
-useGLTF.preload(modelUrl('cocoa'), DRACO)
+// Fetch the house she will walk into in the background.
+useGLTF.preload(modelUrl(HOUSES[0].style ?? 'sketch'), DRACO)
 
 export default Room

@@ -4,7 +4,11 @@ import * as THREE from 'three'
 import { BOOK_COLORS, feelingById } from '../../checkin/feelings'
 import type { Session } from '../../state/types'
 import { FONT, paintTexture } from './canvasText'
-import { LAYOUT } from './layout'
+import { layoutFor, useLayout } from './layout'
+
+// Every room's shelf has the same boards (the Cabin's is scaled up as a whole).
+const ROWS = layoutFor('sketch').shelf.rows
+const TOP_Y = layoutFor('sketch').shelf.topY
 
 /**
  * One book on the shelf for every brave start. The spine shows the date and
@@ -22,18 +26,18 @@ function layoutBooks(sessions: Session[]): { placed: Placed[]; hidden: number } 
   const brave = sessions.filter((s) => s.brave)
   const placed: Placed[] = []
   let row = 0
-  let x = LAYOUT.shelf.rows[0].x0
+  let x = ROWS[0].x0
   for (const s of brave) {
     const r = hash(s.id)
     const w = 0.034 + r * 0.018
     const h = 0.24 + ((r * 7) % 1) * 0.1
-    while (row < LAYOUT.shelf.rows.length && x + w > LAYOUT.shelf.rows[row].x1) {
+    while (row < ROWS.length && x + w > ROWS[row].x1) {
       row++
-      x = LAYOUT.shelf.rows[row]?.x0 ?? 0
+      x = ROWS[row]?.x0 ?? 0
     }
-    if (row >= LAYOUT.shelf.rows.length) break
+    if (row >= ROWS.length) break
     const colors = BOOK_COLORS[s.feeling]
-    placed.push({ s, x: x + w / 2, y: LAYOUT.shelf.rows[row].y + h / 2, w, h, color: colors[Math.floor(r * colors.length)], lean: 0 })
+    placed.push({ s, x: x + w / 2, y: ROWS[row].y + h / 2, w, h, color: colors[Math.floor(r * colors.length)], lean: 0 })
     x += w + 0.004
   }
   return { placed, hidden: brave.length - placed.length }
@@ -110,7 +114,7 @@ function CountPlaque({ count }: { count: number }) {
     [count],
   )
   return (
-    <mesh position={[0, LAYOUT.shelf.topY + 0.1, 0.05]} rotation={[-0.12, 0, 0]}>
+    <mesh position={[0, TOP_Y + 0.1, 0.05]} rotation={[-0.12, 0, 0]}>
       <planeGeometry args={[0.62, 0.155]} />
       <meshStandardMaterial map={tex} roughness={0.8} transparent />
     </mesh>
@@ -120,8 +124,9 @@ function CountPlaque({ count }: { count: number }) {
 export function Books({ sessions, freshId }: { sessions: Session[]; freshId?: string }) {
   const { placed } = useMemo(() => layoutBooks(sessions), [sessions])
   const count = sessions.filter((s) => s.brave).length
+  const { shelf } = useLayout()
   return (
-    <group position={LAYOUT.shelf.pos} rotation={[0, LAYOUT.shelf.rotY, 0]}>
+    <group position={shelf.pos} rotation={[0, shelf.rotY, 0]} scale={shelf.scale}>
       {placed.map((p) => (
         <Book key={p.s.id} p={p} fresh={p.s.id === freshId} />
       ))}

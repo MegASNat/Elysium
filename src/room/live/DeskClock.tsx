@@ -2,7 +2,7 @@ import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { FONT, paintTexture } from './canvasText'
-import { LAYOUT } from './layout'
+import { useLayout } from './layout'
 
 /**
  * The desk clock: shows the time of day, and during a session a soft ring for
@@ -62,6 +62,7 @@ function drawFace(ctx: CanvasRenderingContext2D, now: Date, s: ClockState) {
 }
 
 export function DeskClock({ state, onClick, clickable }: { state: ClockState; onClick?: () => void; clickable: boolean }) {
+  const LAYOUT = useLayout()
   const [hover, setHover] = useState(false)
   const tex = useMemo(() => paintTexture(512, 512, () => {}), [])
   const last = useRef('')

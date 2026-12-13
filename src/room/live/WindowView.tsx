@@ -5,7 +5,10 @@ import type { WeatherId } from '../../state/types'
 import { getCloudPuffTexture } from '../../sky/cloudTexture'
 import { HOUR } from '../../state/flags'
 import { paintTexture } from './canvasText'
-import { LAYOUT } from './layout'
+import { layoutFor } from './layout'
+
+/** The painted window view is only used by the sketch and cocoa rooms (the Cabin looks onto real outdoors). */
+const LAYOUT = layoutFor('sketch')
 
 /**
  * What she sees through the window: her real local time of day (morning,

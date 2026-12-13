@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { TREE_STAGES } from '../../state/stats'
 import type { TreeId } from '../../state/types'
-import { LAYOUT } from './layout'
+import { useLayout } from './layout'
 
 /**
  * Her tree by the window, grown from code so each kind has a real shape:
@@ -284,6 +284,7 @@ function Pot({ kind, colors }: { kind: Kind['pot']; colors: string[] }) {
 }
 
 export function Tree({ kind, stage }: { kind: TreeId; stage: number }) {
+  const LAYOUT = useLayout()
   const k = KINDS[kind] ?? KINDS.olive
   const crown = useRef<THREE.Group>(null)
   const leavesRef = useRef<THREE.InstancedMesh>(null)
