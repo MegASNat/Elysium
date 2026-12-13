@@ -250,7 +250,7 @@ function Lake({ look }: { look: Look }) {
 }
 
 /** Round-crowned meadow trees (like the oaks in Meg's photo), kept away from the open front. */
-function Trees({ look }: { look: Look }) {
+function Trees({ look, snow }: { look: Look; snow: boolean }) {
   const trees = useMemo(() => {
     const rand = rng(41)
     const out: { p: V3; s: number; k: number }[] = []
@@ -264,7 +264,9 @@ function Trees({ look }: { look: Look }) {
     }
     return out
   }, [])
-  const leaf = new THREE.Color(look.ground).multiplyScalar(0.62)
+  // Real leaf green dimmed by the light of the hour; snow dusts the crowns instead of greying them.
+  const leaf = new THREE.Color('#5d8a3a').multiplyScalar(0.45 + 0.55 * look.light)
+  if (snow) leaf.lerp(new THREE.Color('#eef2f5').multiplyScalar(look.light), 0.3)
   return (
     <group>
       {trees.map((t, i) => (
@@ -360,7 +362,7 @@ export function Outdoors({ weather, tod, still }: { weather: WeatherId; tod: Tim
         <Hills look={look} />
         <Meadow look={look} snow={weather === 'snow'} />
         <Lake look={look} />
-        <Trees look={look} />
+        <Trees look={look} snow={weather === 'snow'} />
         <ContactShadow />
         {!still && weather === 'rain' && <Precipitation kind="rain" />}
         {!still && weather === 'snow' && <Precipitation kind="snow" />}
