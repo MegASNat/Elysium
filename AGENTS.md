@@ -37,8 +37,8 @@ Read this first, whether you are a person or an AI model picking the project up.
 - Always respect `prefers-reduced-motion` (use `usePrefersReducedMotion`).
 - Text contrast AA or better on glass cards; every control keyboard-reachable and labelled.
 - Warm, non-clinical wording. No streaks, guilt or diagnosis. Not a crisis tool.
-- The v5 warm vintage look is the override block at the end of `src/index.css` (decision 0010).
-  Reuse `.card`, `.btn`, `.chip`, `.pick` so new UI matches; canvas text uses `FONT`/`HAND`.
+- The look is "Golden Hour Haze": the v6 block at the end of `src/index.css` (decision 0011).
+  One sky on every screen; reuse `.card`, `.btn`, `.chip`, `.pick`; canvas text uses `FONT`.
 - Art must be original or CC0 and credited in README. Never copy film/game assets or likenesses.
 
 ## 4. How to work

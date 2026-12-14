@@ -261,6 +261,12 @@ Decision record: `docs/decisions/0009-timer-shelf-trees-paris.md`.
 - **Brave-starts banner:** a hand-lettered ribbon with doodled stars over the bookshelf.
 - **Trees:** fuller, complete crowns from the first week.
 
+## Version 6: Golden Hour Haze (Meg's pick, 2026-12-14)
+- Replaces the vintage look of version 5. One blurred peach, rose and lilac sky behind every
+  screen, frosted warm-glass cards, Quicksand and Nunito. The 3D room gets a faint blush haze and
+  a blush horizon so it feels like the same world. Mockups: https://claude.ai/artifact/SgeRaRDeeiLwS4jEgqniuh
+- Kept: settings gear, timer Cancel, fuller trees. Decision 0011.
+
 ## Tech stack
 
 React + TypeScript, built with Vite; three.js via react-three-fiber (+ drei) for 3D; Motion for UI

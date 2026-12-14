@@ -3,6 +3,16 @@
 All notable changes, newest first. Every session (human or AI) adds an entry here.
 Format: date, a short title, then bullets. Link decision records when relevant.
 
+## 2026-12-14: Version 6, Golden Hour Haze
+- Meg didn't like the vintage look (palettes didn't match, screens felt separate). She picked
+  "Golden Hour Haze" from three mockups: https://claude.ai/artifact/SgeRaRDeeiLwS4jEgqniuh
+- One blurred peach, rose and lilac sky behind login, check-in AND the house screen (no more pink
+  vs blue). Frosted warm-glass cards come back. Quicksand titles, Nunito text. Decision 0011.
+- In the room: a faint blush haze at the edges, and the daytime sky outside melts into a blush
+  horizon, so the room belongs to the same world.
+- The brave-starts sign is now a warm glass pill with a little open book.
+- Kept from v5: settings gear, timer Cancel, fuller trees.
+
 ## 2026-12-14: Version 5, warm vintage look, Cancel, settings gear
 - New look across every screen: cream paper cards with grain, hand-inked borders, terracotta and
   sage buttons with a little offset shadow, doodled title underlines. Type is Fraunces (titles),
