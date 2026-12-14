@@ -3,6 +3,17 @@
 All notable changes, newest first. Every session (human or AI) adds an entry here.
 Format: date, a short title, then bullets. Link decision records when relevant.
 
+## 2026-12-14: Version 4, your own timer, the bookshelf, real trees, Paris
+- The timer waits for her: set any time (presets, − / +, or type it, 1–180 min), then press Start.
+  Anxious starts suggest 10 minutes. Breaks can be skipped. Decision 0009.
+- Tap the bookshelf: it comes to the middle of the screen; tap a book to slide it out and see its
+  day, feeling, before/after and note, and rename it.
+- Cabin glitches fixed in Blender: 40 overlapping surface pairs removed (flicker) and the roof deck
+  no longer leaks sky light into the bake (the "roof lights").
+- Trees rebuilt from Meg's photos: maple, leafy schefflera and blossom bonsai with real leaf shapes
+  and shading; fuller meadow oaks.
+- New house: the Parisian apartment (top floor of a Haussmann building) in a live Paris street.
+
 ## 2026-12-13: Version 3, the Cabin
 - First visit: create a username and password (kept on this device only, hashed). Later visits
   sign in. Start screen shows only "Begin check-in". Decision 0008.

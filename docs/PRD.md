@@ -229,6 +229,29 @@ Decision record: `docs/decisions/0008-cabin-and-accounts.md`.
   replacing the old bottom "Focusing · Pause · Finish session" panel.
 - **Better clouds** outside: soft, lit cumulus on sunny days, moonlit clouds and stars at night.
 
+## Version 4 (Meg's notes, 2026-12-14)
+
+Decision record: `docs/decisions/0009-timer-shelf-trees-paris.md`.
+
+**Timer**
+- Entering the house does **not** start the clock. She sets her own time (quick picks 10, 25, 45,
+  60, − / +, or type any number of minutes) and presses **Start**. After an anxious or overwhelmed
+  check-in it suggests 10 minutes. Pause, Finish, and Skip break while it runs.
+
+**Bookshelf**
+- Tap the bookshelf and it comes to the middle of the screen. Tap a book to take it out: its name,
+  the day, how she felt, ready before and after, and her note. She can rename it, then put it back.
+
+**Quality**
+- No flickering walls or stray light on the roof: every overlapping surface removed in Blender.
+- Trees look like her photos: the red maple, the leafy schefflera and the blossom bonsai.
+
+**From the feature list**
+- Everything on it is built except the companion animal, which Meg dropped. The remaining item,
+  "more room styles", becomes the **Parisian apartment**: oak-panelled walls, herringbone parquet,
+  a tall French window over a Paris street, built on the Cabin's floor plan, with the street, its
+  buildings and trees drawn live so there's no backstage.
+
 ## Tech stack
 
 React + TypeScript, built with Vite; three.js via react-three-fiber (+ drei) for 3D; Motion for UI

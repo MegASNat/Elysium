@@ -18,7 +18,10 @@ Read this first, whether you are a person or an AI model picking the project up.
 - **Room app-side settings** (outline, glow, steam, dust): `src/room/themes.ts`; loader in `src/room/Room.tsx`.
 - **Houses:** `src/house/rooms.ts` (`HOUSES`, names only). The Cabin is the base design; a house with
   `style: null` shows as "coming soon".
-- **Outdoors around the Cabin** (sky, clouds, meadow, lake, trees, rain/snow): `src/room/live/Outdoors.tsx`.
+- **Outdoors around the Cabin** (sky, clouds, meadow, lake, trees, rain/snow): `src/room/live/Outdoors.tsx`;
+  the Paris street around the Parisian apartment: `src/room/live/City.tsx`.
+- **Timer** (set your time, Start, pause, finish): `src/session/useSessionTimer.ts`, `src/room/panels/TimerCard.tsx`.
+- **Bookshelf view and book card:** `shelfPose` in `layout.ts`, `src/room/panels/BookCard.tsx`.
 - **Login** (local, hashed): `src/auth/Account.tsx`.
 - **Saved data:** `src/state/store.ts` (keys `elysium.profile.v1`, `elysium.sessions.v1`); types in
   `src/state/types.ts`; progress maths in `src/state/stats.ts`; choices in `src/state/catalog.ts`.
@@ -47,6 +50,6 @@ Read this first, whether you are a person or an AI model picking the project up.
 1. After any change to `blender/scripts/`, rebuild on a machine with Blender:
    `/Applications/Blender.app/Contents/MacOS/Blender -b -P blender/scripts/build_rooms.py`, then
    commit `public/models/rooms/*` and `blender/rooms/*`, and check `src/room/live/layout.ts` still lines up.
-3. Parisian apartment house (Meg's wood-panelled photo), built on the Cabin's pattern.
+3. More houses on the Cabin's floor plan (Parisian apartment done in v4).
 3b. Real cross-device accounts (backend) if Meg wants them; the current login is device-local.
 4. Safety: detect self-harm language in reflections and show crisis resources.
