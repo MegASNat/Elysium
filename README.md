@@ -4,11 +4,15 @@ A calm, sky-blue space for the moment before you study. Take a three-minute chec
 feeling, answer one gentle prompt, notice the shift), then step into a personal 3D room that feels
 like yours.
 
-![Welcome screen](docs/screenshots/01-welcome.png)
+![Welcome screen](docs/screenshots/01-welcome.jpg)
 
-| House | Ink & Watercolor | Cozy Cocoa |
-| --- | --- | --- |
-| ![House](docs/screenshots/04-house.png) | ![Ink & Watercolor room](docs/screenshots/05-room-ink-watercolor.png) | ![Cozy Cocoa room](docs/screenshots/06-room-cozy-cocoa.png) |
+| Check-in | House |
+| --- | --- |
+| ![Check-in: how are you arriving today?](docs/screenshots/02-feeling.jpg) | ![The house, with the Cabin and the Parisian apartment](docs/screenshots/03-house.jpg) |
+
+| The Cabin | The Parisian apartment |
+| --- | --- |
+| ![The Cabin room](docs/screenshots/04-room-cabin.jpg) | ![The Parisian apartment room](docs/screenshots/05-room-parisian.jpg) |
 
 Live site: https://elysium-space.vercel.app (deploys automatically from `main` on Vercel).
 
