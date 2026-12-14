@@ -48,6 +48,11 @@ export function useSessionTimer(active: boolean) {
   const togglePause = useCallback(() => set((p) => (p.phase === 'focus' || p.phase === 'break' ? { ...p, paused: !p.paused } : p)), [])
   /** After the break: back to "set your time" for the next block. */
   const keepGoing = useCallback(() => set((p) => ({ ...p, phase: 'ready', paused: false, elapsed: 0 })), [])
+  /** Changed her mind about the time: stop this block (keeping what she focused) and set it again. */
+  const cancel = useCallback(
+    () => set((p) => (p.phase === 'focus' || p.phase === 'break' ? { ...p, phase: 'ready', paused: false, elapsed: 0, blocks: Math.max(0, p.blocks - 1) } : p)),
+    [],
+  )
   /** Skip the rest of the break. */
   const endBreak = useCallback(() => set((p) => (p.phase === 'break' ? { ...p, phase: 'ready', paused: false, elapsed: 0 } : p)), [])
 
@@ -69,5 +74,6 @@ export function useSessionTimer(active: boolean) {
     togglePause,
     keepGoing,
     endBreak,
+    cancel,
   }
 }

@@ -17,7 +17,8 @@ const PRESETS = [10, 25, 45, 60]
 /**
  * The session timer under "Back to my desk". Before a block she sets any length she likes
  * (presets, − / +, or type it) and presses Start; nothing runs until then. While it runs:
- * Pause/Resume and Finish. During a break she can skip the rest of it.
+ * Pause/Resume, Cancel (back to setting the time, still in the room) and Finish. During a break she
+ * can skip the rest of it.
  */
 export function TimerCard({
   timer,
@@ -107,6 +108,11 @@ export function TimerCard({
         ) : (
           <button className="btn btn--ghost btn--small" onClick={timer.togglePause} disabled={timer.phase === 'between'}>
             {timer.paused ? 'Resume' : 'Pause'}
+          </button>
+        )}
+        {timer.phase === 'focus' && (
+          <button className="btn btn--ghost btn--small" onClick={timer.cancel} title="Stop this timer and set a different time">
+            Cancel
           </button>
         )}
         <button className="btn btn--small" onClick={onFinish}>
