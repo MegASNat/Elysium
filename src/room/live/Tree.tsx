@@ -49,8 +49,8 @@ const KINDS: Record<TreeId, Kind> = {
     droop: 0.2,
     branchLen: 0.3,
     foliage: 'pinnate',
-    perTip: 12,
-    cluster: [0.17, 0.15, 0.17],
+    perTip: 22,
+    cluster: [0.2, 0.17, 0.2],
     crown: [1.1, 1.3],
     leafSize: 1.25,
     colors: ['#7fb23e', '#93c24c', '#6a9f33', '#5a8c2c', '#a8cf5e'],
@@ -69,8 +69,8 @@ const KINDS: Record<TreeId, Kind> = {
     droop: 0.55,
     branchLen: 0.3,
     foliage: 'palmate',
-    perTip: 16,
-    cluster: [0.15, 0.1, 0.15],
+    perTip: 28,
+    cluster: [0.18, 0.12, 0.18],
     crown: [1.0, 1.7],
     leafSize: 1,
     colors: ['#c8321a', '#d8431f', '#e5592a', '#b3261c', '#ee7a35', '#a71f17'],
@@ -89,8 +89,8 @@ const KINDS: Record<TreeId, Kind> = {
     droop: 0.25,
     branchLen: 0.25,
     foliage: 'blossom',
-    perTip: 130,
-    cluster: [0.14, 0.17, 0.14],
+    perTip: 200,
+    cluster: [0.16, 0.18, 0.16],
     crown: [1.0, 1.3],
     leafSize: 1.35,
     colors: ['#f48fb1', '#f7a8c4', '#ec6f9a', '#f9c9d4', '#fbd3dc', '#e85d8f'],
@@ -385,7 +385,7 @@ export function Tree({ kind, stage }: { kind: TreeId; stage: number }) {
   const grown = Math.min(1, stage / TREE_STAGES) // 0..1
   const tree = useMemo(() => buildTree(k, kind === 'olive' ? 3 : kind === 'lemon' ? 9 : 17), [k, kind])
   const leafGeo = useMemo(() => leafGeometry(k.foliage), [k])
-  const visible = Math.max(1, Math.round(tree.leaves.length * (0.4 + 0.6 * grown)))
+  const visible = Math.max(1, Math.round(tree.leaves.length * (0.78 + 0.22 * grown)))
 
   useLayoutEffect(() => {
     const m = leavesRef.current
