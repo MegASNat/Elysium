@@ -55,5 +55,5 @@ export function saveRoomStyle(style: RoomStyleId): void {
  */
 export const HOUSES: { id: string; name: string; style: RoomStyleId | null }[] = [
   { id: 'cabin', name: 'Cabin', style: 'cabin' },
-  { id: 'parisian', name: 'Parisian apartment', style: null },
+  { id: 'parisian', name: 'Parisian apartment', style: 'parisian' },
 ]

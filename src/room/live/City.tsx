@@ -139,8 +139,8 @@ function useBlocks() {
     row(-80, 80, -30, 0, 14, 3, 1)
     // Her own building's neighbours: street facades flush with her back wall, courtyard side
     // flush with the open front, the same height as hers (three floors and a mansard).
-    row(-70, -4.0, -4.45, Math.PI, 6.6, 3, 0, 'right')
-    row(4.0, 70, -4.45, Math.PI, 6.6, 3, 0)
+    row(-70, -3.96, -4.55, Math.PI, 6.6, 3, 0, 'right')
+    row(3.96, 70, -4.55, Math.PI, 6.6, 3, 0)
     // Far rows, so the view never ends at an edge.
     row(-120, 120, -66, 0, 16, 6, 1)
     row(-110, 110, 60, Math.PI, 16, 6, 1)
@@ -282,10 +282,42 @@ function Streets({ look, snow }: { look: Look; snow: boolean }) {
   )
 }
 
+/**
+ * The two storeys under her apartment, on the open (courtyard) side: the Blender model paints the
+ * cut face plain, so a limestone facade with windows and a shop is laid just in front of it.
+ */
+function FloorsBelow({ night }: { night: boolean }) {
+  const tex = sharedFacade(2, 2, night, 4)
+  // The mansard's cut outline (from the Blender model), clad in zinc like the neighbours' roofs.
+  const mansard = useMemo(() => {
+    const sh = new THREE.Shape()
+    sh.moveTo(-3.98, 3.9)
+    sh.lineTo(3.98, 3.9)
+    sh.lineTo(3.4, 6.2)
+    sh.lineTo(1.85, 6.7)
+    sh.lineTo(-1.85, 6.7)
+    sh.lineTo(-3.4, 6.2)
+    sh.closePath()
+    return new THREE.ShapeGeometry(sh)
+  }, [])
+  return (
+    <group>
+      <mesh position={[0, STREET_Y + 3.49, 2.046]}>
+        <planeGeometry args={[7.96, 6.98]} />
+        <meshStandardMaterial map={tex} roughness={0.85} emissiveMap={night ? tex : null} emissive={night ? '#6a5236' : '#000000'} />
+      </mesh>
+      <mesh geometry={mansard} position={[0, 0, 2.046]}>
+        <meshStandardMaterial color="#7b8794" roughness={0.55} metalness={0.3} />
+      </mesh>
+    </group>
+  )
+}
+
 export function City({ look, night, snow }: { look: Look; night: boolean; snow: boolean }) {
   const blocks = useBlocks()
   return (
     <group>
+      <FloorsBelow night={night} />
       <Streets look={look} snow={snow} />
       {blocks.map((b, i) => (
         <Building key={i} b={b} night={night} />
