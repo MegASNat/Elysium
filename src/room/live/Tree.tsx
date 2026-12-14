@@ -23,10 +23,14 @@ type Kind = {
   depth: number
   spread: number // radians away from the parent direction
   lift: number // 0 = horizontal children, 1 = upward
+  droop: number // how much the outer twigs bend down (maple, bonsai)
   branchLen: number
-  foliage: 'oval' | 'star' | 'puff'
+  foliage: 'palmate' | 'pinnate' | 'blossom'
   perTip: number
   cluster: [number, number, number] // cluster radius x, y, z
+  /** Squashes the crown into its silhouette: [width, height] scale of leaf offsets from the crown centre. */
+  crown: [number, number]
+  leafSize: number
   colors: string[]
   bark: string
   pot: 'ceramic' | 'pebbles' | 'bonsai'
@@ -34,51 +38,63 @@ type Kind = {
 }
 
 const KINDS: Record<TreeId, Kind> = {
+  // Ref 2: a schefflera-like tree, straight trunk, full rounded crown of compound leaves.
   olive: {
-    trunk: [[0, 0, 0], [0.02, 0.25, 0.01], [-0.02, 0.5, 0], [0.01, 0.72, -0.01]],
-    trunkR: [0.045, 0.026],
-    branches: 5,
+    trunk: [[0, 0, 0], [0.012, 0.25, 0.006], [-0.01, 0.5, 0], [0.006, 0.7, -0.004]],
+    trunkR: [0.05, 0.03],
+    branches: 8,
     depth: 2,
-    spread: 0.7,
+    spread: 0.95,
     lift: 0.55,
-    branchLen: 0.26,
-    foliage: 'oval',
-    perTip: 70,
-    cluster: [0.17, 0.12, 0.17],
-    colors: ['#8fbf4a', '#a5cf5c', '#6fa23a', '#5d8f34', '#b9d873'],
+    droop: 0.2,
+    branchLen: 0.3,
+    foliage: 'pinnate',
+    perTip: 12,
+    cluster: [0.17, 0.15, 0.17],
+    crown: [1.1, 1.3],
+    leafSize: 1.25,
+    colors: ['#7fb23e', '#93c24c', '#6a9f33', '#5a8c2c', '#a8cf5e'],
     bark: '#6b4a32',
     pot: 'ceramic',
     soilY: 0.44,
   },
+  // Ref 1: a Japanese red maple, slender curving trunk, wide layered umbrella crown, drooping edges.
   lemon: {
-    trunk: [[0, 0, 0], [0.06, 0.3, 0.02], [-0.04, 0.6, 0], [0.08, 0.9, -0.02], [0.02, 1.05, 0]],
-    trunkR: [0.05, 0.022],
-    branches: 6,
+    trunk: [[0, 0, 0], [0.04, 0.3, 0.015], [-0.03, 0.62, 0], [0.05, 0.9, -0.015], [0.01, 1.08, 0]],
+    trunkR: [0.042, 0.02],
+    branches: 7,
     depth: 3,
-    spread: 0.95,
-    lift: 0.2,
+    spread: 1.15,
+    lift: 0.12,
+    droop: 0.55,
     branchLen: 0.3,
-    foliage: 'star',
-    perTip: 24,
-    cluster: [0.18, 0.09, 0.18],
-    colors: ['#d8431f', '#e5592a', '#c2321a', '#ee7a35', '#b3261c'],
-    bark: '#4a2e22',
+    foliage: 'palmate',
+    perTip: 16,
+    cluster: [0.15, 0.1, 0.15],
+    crown: [1.0, 1.7],
+    leafSize: 1,
+    colors: ['#c8321a', '#d8431f', '#e5592a', '#b3261c', '#ee7a35', '#a71f17'],
+    bark: '#3f271d',
     pot: 'pebbles',
     soilY: 0.2,
   },
+  // Ref 3: a cherry-blossom bonsai, thick twisting S trunk, dense dome of tiny flowers.
   blossom: {
-    trunk: [[0, 0, 0], [0.09, 0.12, 0.02], [-0.06, 0.26, 0], [0.05, 0.38, -0.02], [-0.02, 0.48, 0]],
-    trunkR: [0.05, 0.022],
-    branches: 6,
+    trunk: [[0, 0, 0], [0.08, 0.1, 0.02], [-0.06, 0.22, 0], [0.05, 0.34, -0.02], [-0.01, 0.44, 0]],
+    trunkR: [0.08, 0.03],
+    branches: 7,
     depth: 2,
-    spread: 1.05,
-    lift: 0.15,
+    spread: 1.2,
+    lift: 0.1,
+    droop: 0.25,
     branchLen: 0.25,
-    foliage: 'puff',
-    perTip: 80,
-    cluster: [0.13, 0.07, 0.13],
-    colors: ['#f48fb1', '#f7a8c4', '#ec6f9a', '#f9c9b4', '#fbd3dc'],
-    bark: '#4e3a30',
+    foliage: 'blossom',
+    perTip: 130,
+    cluster: [0.14, 0.17, 0.14],
+    crown: [1.0, 1.3],
+    leafSize: 1.35,
+    colors: ['#f48fb1', '#f7a8c4', '#ec6f9a', '#f9c9d4', '#fbd3dc', '#e85d8f'],
+    bark: '#3e2e26',
     pot: 'bonsai',
     soilY: 0.62, // bonsai sits on a little wooden stand
   },
@@ -108,52 +124,108 @@ function taperedTube(curve: THREE.Curve<THREE.Vector3>, r0: number, r1: number, 
   return g
 }
 
-function leafGeometry(kind: Kind['foliage']) {
-  if (kind === 'puff') return new THREE.IcosahedronGeometry(0.016, 0)
-  const s = new THREE.Shape()
-  if (kind === 'star') {
-    // five-lobed maple leaf
-    const pts = 10
-    for (let i = 0; i <= pts; i++) {
-      const a = (i / pts) * Math.PI * 2 + Math.PI / 2
-      const r = i % 2 === 0 ? 0.06 : 0.024
-      const x = Math.cos(a) * r
-      const y = Math.sin(a) * r
-      if (i === 0) s.moveTo(x, y)
-      else s.lineTo(x, y)
-    }
-  } else {
-    s.moveTo(0, 0)
-    s.quadraticCurveTo(0.03, 0.04, 0, 0.085)
-    s.quadraticCurveTo(-0.03, 0.04, 0, 0)
+/**
+ * A leaf as a fan of triangles around a centre point, so it can be folded along the midrib
+ * and cupped like a real leaf (flat cut-outs read as paper stars). `radius(a)` is the outline,
+ * with angle 0 pointing along the leaf (+y).
+ */
+function fanLeaf(radius: (a: number) => number, n: number, centre: number, fold: number, cup: number) {
+  const pos: number[] = [0, centre, 0]
+  for (let i = 0; i <= n; i++) {
+    const a = (i / n) * Math.PI * 2
+    const r = radius(a)
+    pos.push(Math.sin(a) * r, centre + Math.cos(a) * r, 0)
   }
-  return new THREE.ShapeGeometry(s)
+  const idx: number[] = []
+  for (let i = 1; i <= n; i++) idx.push(0, i, i + 1)
+  const g = new THREE.BufferGeometry()
+  const arr = new Float32Array(pos)
+  for (let i = 0; i < arr.length; i += 3) {
+    const x = arr[i]
+    const y = arr[i + 1]
+    arr[i + 2] = fold * Math.abs(x) - cup * (y - centre) * (y - centre) // V along the midrib, tips curl down
+  }
+  g.setAttribute('position', new THREE.BufferAttribute(arr, 3))
+  g.setIndex(idx)
+  g.computeVertexNormals()
+  return g
+}
+
+function leafGeometry(kind: Kind['foliage']) {
+  if (kind === 'palmate') {
+    // Japanese maple: seven deep, pointed lobes spread like a hand, with a small notch at the stem.
+    const lobes = 7
+    const spread = Math.PI * 1.55 // lobes fan over ~280°
+    const leaf = fanLeaf(
+      (a) => {
+        const t = ((a + Math.PI) % (Math.PI * 2)) - Math.PI // -π..π, 0 = tip
+        if (Math.abs(t) > spread / 2) return 0.012 // stem notch
+        const u = ((t + spread / 2) / spread) * (lobes - 1) // 0..6 across lobes
+        const f = Math.abs(u - Math.round(u)) // 0 at a lobe tip, 0.5 between lobes
+        const len = 1 - 0.28 * Math.pow(Math.abs(t) / (spread / 2), 2) // side lobes shorter
+        const serr = 0.04 * Math.abs(Math.sin(u * Math.PI * 6))
+        return 0.062 * len * (0.3 + 0.7 * Math.pow(1 - 2 * f, 1.6)) * (1 - serr)
+      },
+      84,
+      0.01,
+      0.18,
+      2.2,
+    )
+    return leaf
+  }
+  if (kind === 'blossom') {
+    // A five-petal cherry flower, cupped.
+    return fanLeaf((a) => 0.019 * (0.55 + 0.45 * Math.pow(Math.abs(Math.cos((a * 5) / 2)), 0.5)), 40, 0, 0, 6)
+  }
+  // Compound leaf (schefflera / money tree): leaflets radiating from one stalk tip.
+  // each leaflet a long pointed oval, its base at the stalk tip
+  const ell = (a: number) => 1 / Math.sqrt((Math.sin(a) / 0.017) ** 2 + (Math.cos(a) / 0.05) ** 2)
+  const leaflet = fanLeaf((a) => ell(a) * (Math.cos(a) > 0 ? 1 + 0.25 * Math.cos(a) ** 8 : 1), 28, 0.05, 0.25, 4)
+  const parts: THREE.BufferGeometry[] = []
+  const count = 7
+  for (let i = 0; i < count; i++) {
+    const g = leaflet.clone()
+    const ang = (i - (count - 1) / 2) * 0.42
+    const s = 1 - Math.abs(i - (count - 1) / 2) * 0.09
+    g.scale(s, s, s)
+    g.rotateX(0.25) // leaflets droop a little away from the stalk
+    g.rotateZ(-ang)
+    parts.push(g)
+  }
+  leaflet.dispose()
+  const merged = mergeGeometries(parts)!
+  parts.forEach((p) => p.dispose())
+  return merged
 }
 
 function buildTree(k: Kind, seed: number) {
   const rand = rng(seed)
   const parts: THREE.BufferGeometry[] = []
-  const tips: THREE.Vector3[] = []
+  const tips: { p: THREE.Vector3; d: THREE.Vector3 }[] = []
   const trunk = new THREE.CatmullRomCurve3(k.trunk.map((p) => new THREE.Vector3(...p)))
-  parts.push(taperedTube(trunk, k.trunkR[0], k.trunkR[1], 32, 10))
+  parts.push(taperedTube(trunk, k.trunkR[0], k.trunkR[1], 32, 12))
 
   const up = new THREE.Vector3(0, 1, 0)
-  const grow = (start: THREE.Vector3, dir: THREE.Vector3, len: number, r: number, depth: number) => {
-    const bend = new THREE.Vector3(rand() - 0.5, rand() * 0.3, rand() - 0.5).multiplyScalar(len * 0.35)
-    const end = start.clone().addScaledVector(dir, len).add(bend)
-    const mid = start.clone().lerp(end, 0.5).add(new THREE.Vector3(rand() - 0.5, rand() - 0.3, rand() - 0.5).multiplyScalar(len * 0.18))
+  const grow = (start: THREE.Vector3, dir: THREE.Vector3, len: number, r: number, depth: number, level: number) => {
+    const bend = new THREE.Vector3(rand() - 0.5, rand() * 0.3, rand() - 0.5).multiplyScalar(len * 0.3)
+    // outer twigs arch over and droop (maple, bonsai)
+    const sag = new THREE.Vector3(0, -k.droop * len * (level / (k.depth + 1)), 0)
+    const end = start.clone().addScaledVector(dir, len).add(bend).add(sag)
+    const mid = start.clone().lerp(end, 0.5).add(new THREE.Vector3(rand() - 0.5, (rand() - 0.2) * 0.6, rand() - 0.5).multiplyScalar(len * 0.16))
     const c = new THREE.CatmullRomCurve3([start, mid, end])
-    parts.push(taperedTube(c, r, r * 0.55, 8, 6))
+    parts.push(taperedTube(c, r, r * 0.62, 8, 6))
+    const along = end.clone().sub(mid).normalize()
     if (depth === 0) {
-      tips.push(end)
+      tips.push({ p: end, d: along })
       return
     }
-    tips.push(mid.clone().lerp(end, 0.6)) // leaves along the limb too
-    const kids = 2
+    tips.push({ p: mid.clone().lerp(end, 0.6), d: along }) // leaves along the limb too
+    const kids = depth >= 2 ? 3 : 2
     for (let i = 0; i < kids; i++) {
-      const d = dir.clone().applyAxisAngle(up, (i === 0 ? 1 : -1) * (0.5 + rand() * 0.6))
-      d.lerp(up, k.lift * 0.4).normalize()
-      grow(end, d, len * 0.72, r * 0.6, depth - 1)
+      const turn = ((i / (kids - 1)) * 2 - 1) * (0.55 + rand() * 0.45)
+      const d = along.clone().applyAxisAngle(up, turn)
+      d.lerp(up, k.lift * 0.35).normalize()
+      grow(end, d, len * (0.68 + rand() * 0.1), r * 0.62, depth - 1, level + 1)
     }
   }
 
@@ -163,32 +235,54 @@ function buildTree(k: Kind, seed: number) {
     const out = new THREE.Vector3(Math.cos(a), 0, Math.sin(a))
     const dir = out.multiplyScalar(Math.sin(k.spread)).add(up.clone().multiplyScalar(Math.cos(k.spread) * (0.4 + k.lift))).normalize()
     // start a little below the top so the crown fills in
-    const start = trunk.getPointAt(0.78 + 0.22 * (i / k.branches))
-    grow(i === 0 ? top.clone() : start, dir, k.branchLen * (0.85 + rand() * 0.3), k.trunkR[1] * 0.85, k.depth - 1)
+    const start = trunk.getPointAt(0.8 + 0.2 * (i / k.branches))
+    grow(i === 0 ? top.clone() : start, dir, k.branchLen * (0.85 + rand() * 0.3), k.trunkR[1] * 0.9, k.depth - 1, 1)
   }
   const bark = mergeGeometries(parts)!
   parts.forEach((p) => p.dispose())
 
-  // Leaves (or blossoms) clustered around every tip.
+  // Crown centre and size, for leaf orientation and the fake ambient shading.
+  const box = new THREE.Box3()
+  tips.forEach((t) => box.expandByPoint(t.p))
+  const centre = box.getCenter(new THREE.Vector3())
+  centre.y -= (box.max.y - box.min.y) * 0.15
+  const size = box.getSize(new THREE.Vector3())
+  const reach = Math.max(size.x, size.z) / 2 + 0.05
+
   const leaves: { m: THREE.Matrix4; c: THREE.Color }[] = []
   const q = new THREE.Quaternion()
-  const e = new THREE.Euler()
+  const twist = new THREE.Quaternion()
+  const normal = new THREE.Vector3()
+  const zAxis = new THREE.Vector3(0, 0, 1)
   for (const t of tips) {
     for (let i = 0; i < k.perTip; i++) {
-      const p = new THREE.Vector3(
-        (rand() * 2 - 1) * k.cluster[0],
-        (rand() * 2 - 0.6) * k.cluster[1],
-        (rand() * 2 - 1) * k.cluster[2],
-      ).add(t)
-      e.set(rand() * Math.PI * 2, rand() * Math.PI * 2, rand() * Math.PI * 2)
-      q.setFromEuler(e)
-      const s = 0.7 + rand() * 0.6
-      leaves.push({ m: new THREE.Matrix4().compose(p, q, new THREE.Vector3(s, s, s)), c: new THREE.Color(k.colors[Math.floor(rand() * k.colors.length)]) })
+      const off = new THREE.Vector3((rand() * 2 - 1) * k.cluster[0], (rand() * 2 - 0.5) * k.cluster[1], (rand() * 2 - 1) * k.cluster[2])
+      if (off.lengthSq() > k.cluster[0] * k.cluster[0] * 1.1) off.multiplyScalar(0.7) // rounder clusters
+      if (k.foliage === 'blossom') off.y = Math.abs(off.y) // blossom clouds sit on top of the branches
+      const p = t.p.clone().add(off)
+      // squash into the kind's silhouette (umbrella, dome, oval)
+      p.x = centre.x + (p.x - centre.x) * k.crown[0]
+      p.z = centre.z + (p.z - centre.z) * k.crown[0]
+      p.y = centre.y + (p.y - centre.y) * k.crown[1]
+      // Leaves face outward and up to the light, with a natural random tilt and spin.
+      normal.copy(p).sub(centre).setY(0).normalize().add(new THREE.Vector3(0, 0.7, 0))
+      normal.add(new THREE.Vector3(rand() - 0.5, rand() - 0.5, rand() - 0.5).multiplyScalar(0.9)).normalize()
+      q.setFromUnitVectors(zAxis, normal)
+      twist.setFromAxisAngle(zAxis, rand() * Math.PI * 2)
+      q.multiply(twist)
+      const s = (0.75 + rand() * 0.5) * k.leafSize
+      // Inner and lower leaves sit in shade; outer, upper ones catch the light.
+      const radial = Math.min(1, p.clone().sub(centre).setY(0).length() / reach)
+      const height = THREE.MathUtils.clamp((p.y - box.min.y) / Math.max(0.05, size.y), 0, 1)
+      const light = 0.62 + 0.25 * radial + 0.18 * height
+      const c = new THREE.Color(k.colors[Math.floor(rand() * k.colors.length)]).multiplyScalar(Math.min(1.08, light))
+      leaves.push({ m: new THREE.Matrix4().compose(p, q, new THREE.Vector3(s, s, s)), c })
     }
   }
   // Fill from the inside out, so a young tree looks full in the middle rather than patchy.
-  const centre = new THREE.Vector3(0, top.y, 0)
-  leaves.sort((a, b) => new THREE.Vector3().setFromMatrixPosition(a.m).distanceTo(centre) - new THREE.Vector3().setFromMatrixPosition(b.m).distanceTo(centre))
+  const mid = new THREE.Vector3(centre.x, top.y, centre.z)
+  const v = new THREE.Vector3()
+  leaves.sort((a, b) => v.setFromMatrixPosition(a.m).distanceTo(mid) - new THREE.Vector3().setFromMatrixPosition(b.m).distanceTo(mid))
   return { bark, leaves, height: top.y }
 }
 

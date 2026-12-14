@@ -1,5 +1,5 @@
 import { useFrame } from '@react-three/fiber'
-import { useMemo, useRef } from 'react'
+import { useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { getCloudPuffTexture } from '../../sky/cloudTexture'
 import type { WeatherId } from '../../state/types'
@@ -249,40 +249,84 @@ function Lake({ look }: { look: Look }) {
   )
 }
 
-/** Round-crowned meadow trees (like the oaks in Meg's photo), kept away from the open front. */
+/**
+ * Meadow oaks like the ones in Meg's cabin photo: a short trunk and a broad, lumpy crown made of
+ * many leafy clumps, darker underneath and inside, brighter on top. All clumps of all trees are
+ * one instanced mesh, so 30+ trees cost a couple of draw calls.
+ */
 function Trees({ look, snow }: { look: Look; snow: boolean }) {
-  const trees = useMemo(() => {
+  const { trees, clumps } = useMemo(() => {
     const rand = rng(41)
-    const out: { p: V3; s: number; k: number }[] = []
-    while (out.length < 34) {
+    const trees: { p: V3; s: number; k: number }[] = []
+    while (trees.length < 34) {
       const a = rand() * Math.PI * 2
       const d = 22 + rand() * 110
       const x = Math.cos(a) * d
       const z = Math.sin(a) * d
       if (z > -18 && Math.abs(x) < 45) continue // keep the open front and the cabin's sides clear
-      out.push({ p: [x, 0, z], s: 0.8 + rand() * 0.9, k: rand() })
+      trees.push({ p: [x, 0, z], s: 0.8 + rand() * 0.9, k: rand() })
     }
-    return out
+    const clumps: { m: THREE.Matrix4; shade: number }[] = []
+    const q = new THREE.Quaternion()
+    const e = new THREE.Euler()
+    for (const t of trees) {
+      const n = 34
+      const cw = 2.9 + t.k * 0.8 // crown half-width
+      const ch = 2.1 + t.k * 0.5 // crown half-height
+      const cy = 4.6
+      for (let i = 0; i < n; i++) {
+        // points on and just inside an ellipsoid, flatter underneath like an oak
+        const u = rand() * Math.PI * 2
+        const v = Math.acos(1 - 2 * Math.pow(rand(), 0.8))
+        const r = 0.7 + rand() * 0.3
+        let y = Math.cos(v) * ch * r
+        if (y < 0) y *= 0.55
+        const x = Math.sin(v) * Math.cos(u) * cw * r
+        const z = Math.sin(v) * Math.sin(u) * cw * r
+        const size = 0.75 + rand() * 0.7
+        e.set(rand() * 3, rand() * 3, rand() * 3)
+        q.setFromEuler(e)
+        const p = new THREE.Vector3(x, cy + y, z).multiplyScalar(t.s).add(new THREE.Vector3(...t.p))
+        const shade = 0.6 + 0.4 * ((y / ch + 1) / 2) // lower clumps in shade
+        clumps.push({ m: new THREE.Matrix4().compose(p, q, new THREE.Vector3(size, size * 0.85, size).multiplyScalar(t.s)), shade })
+      }
+    }
+    return { trees, clumps }
   }, [])
-  // Real leaf green dimmed by the light of the hour; snow dusts the crowns instead of greying them.
   const leaf = new THREE.Color('#5d8a3a').multiplyScalar(0.45 + 0.55 * look.light)
   if (snow) leaf.lerp(new THREE.Color('#eef2f5').multiplyScalar(look.light), 0.3)
+  const ref = useRef<THREE.InstancedMesh>(null)
+  useLayoutEffect(() => {
+    const m = ref.current
+    if (!m) return
+    const c = new THREE.Color()
+    clumps.forEach((cl, i) => {
+      m.setMatrixAt(i, cl.m)
+      m.setColorAt(i, c.copy(leaf).multiplyScalar(cl.shade * (0.92 + ((i * 37) % 17) / 100)))
+    })
+    m.instanceMatrix.needsUpdate = true
+    if (m.instanceColor) m.instanceColor.needsUpdate = true
+  })
   return (
     <group>
       {trees.map((t, i) => (
         <group key={i} position={t.p} scale={t.s}>
           <mesh position={[0, 1.6, 0]}>
-            <cylinderGeometry args={[0.22, 0.35, 3.2, 8]} />
+            <cylinderGeometry args={[0.24, 0.42, 3.4, 9]} />
             <meshStandardMaterial color="#5a4332" roughness={1} />
           </mesh>
-          {[[0, 4.4, 0, 2.6], [1.4, 3.8, 0.4, 1.8], [-1.3, 3.9, -0.3, 1.9], [0.3, 5.4, -0.2, 1.8]].map(([x, y, z, r], j) => (
-            <mesh key={j} position={[x, y, z]}>
-              <icosahedronGeometry args={[r, 2]} />
-              <meshStandardMaterial color={leaf.clone().offsetHSL(0, 0, (t.k - 0.5) * 0.08 + j * 0.015)} roughness={0.9} />
+          {[-1, 1].map((sx) => (
+            <mesh key={sx} position={[sx * 0.7, 3.4, 0.1]} rotation={[0, 0, -sx * 0.8]}>
+              <cylinderGeometry args={[0.1, 0.18, 1.8, 7]} />
+              <meshStandardMaterial color="#5a4332" roughness={1} />
             </mesh>
           ))}
         </group>
       ))}
+      <instancedMesh ref={ref} args={[undefined, undefined, clumps.length]}>
+        <icosahedronGeometry args={[1, 2]} />
+        <meshStandardMaterial roughness={0.95} />
+      </instancedMesh>
     </group>
   )
 }
