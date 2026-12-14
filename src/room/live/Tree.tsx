@@ -279,6 +279,34 @@ function buildTree(k: Kind, seed: number) {
       leaves.push({ m: new THREE.Matrix4().compose(p, q, new THREE.Vector3(s, s, s)), c })
     }
   }
+  // Cap the crown: branch tips rarely reach the very top, so lay extra leaves over the upper half of
+  // the crown's outline. This closes the bald patch Meg saw on top of every tree.
+  const lb = new THREE.Box3()
+  const lp = new THREE.Vector3()
+  leaves.forEach((l) => lb.expandByPoint(lp.setFromMatrixPosition(l.m)))
+  const lc = lb.getCenter(new THREE.Vector3())
+  const lh = lb.getSize(new THREE.Vector3()).multiplyScalar(0.5)
+  const capCount = Math.round(leaves.length * 0.35)
+  const minCos = Math.cos(THREE.MathUtils.degToRad(75))
+  for (let i = 0; i < capCount; i++) {
+    const theta = rand() * Math.PI * 2
+    const phi = Math.acos(minCos + rand() * (1 - minCos)) // 0 = straight up
+    const r = 0.72 + rand() * 0.26
+    const p = new THREE.Vector3(
+      lc.x + lh.x * r * Math.sin(phi) * Math.cos(theta),
+      lc.y + lh.y * r * Math.cos(phi),
+      lc.z + lh.z * r * Math.sin(phi) * Math.sin(theta),
+    )
+    normal.copy(p).sub(lc).normalize().add(new THREE.Vector3(0, 0.6, 0))
+    normal.add(new THREE.Vector3(rand() - 0.5, rand() - 0.5, rand() - 0.5).multiplyScalar(0.8)).normalize()
+    q.setFromUnitVectors(zAxis, normal)
+    twist.setFromAxisAngle(zAxis, rand() * Math.PI * 2)
+    q.multiply(twist)
+    const sz = (0.75 + rand() * 0.5) * k.leafSize
+    const light = 0.85 + 0.2 * Math.cos(phi)
+    const c = new THREE.Color(k.colors[Math.floor(rand() * k.colors.length)]).multiplyScalar(Math.min(1.08, light))
+    leaves.push({ m: new THREE.Matrix4().compose(p, q, new THREE.Vector3(sz, sz, sz)), c })
+  }
   // Fill from the inside out, so a young tree looks full in the middle rather than patchy.
   const mid = new THREE.Vector3(centre.x, top.y, centre.z)
   const v = new THREE.Vector3()
