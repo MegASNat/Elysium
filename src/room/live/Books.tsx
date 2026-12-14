@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { BOOK_COLORS, feelingById } from '../../checkin/feelings'
 import type { Session } from '../../state/types'
-import { FONT, paintTexture } from './canvasText'
+import { FONT, HAND, paintTexture, useFontsReady } from './canvasText'
 import { layoutFor, useLayout } from './layout'
 
 // Every room's shelf has the same boards (the Cabin's is scaled up as a whole).
@@ -84,13 +84,15 @@ function Book({
   const ref = useRef<THREE.Group>(null)
   const grow = useRef(fresh ? 0 : 1)
   const [hover, setHover] = useState(false)
+  const fonts = useFontsReady()
   const mats = useMemo(() => {
     const side = new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.75 })
     const pages = new THREE.MeshStandardMaterial({ color: '#f3ead6', roughness: 0.9 })
     const spine = new THREE.MeshStandardMaterial({ map: spineTexture(p), roughness: 0.7 })
     // box faces: +x, -x, +y, -y, +z (spine, facing the room), -z
     return [side, side, pages, pages, spine, side]
-  }, [p])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [p, fonts])
   useFrame((_, dt) => {
     const g = ref.current
     if (!g) return
@@ -138,29 +140,79 @@ function Book({
   )
 }
 
+/** A little hand-lettered ribbon on top of the shelf: "14 brave starts", with doodled stars. */
 function CountPlaque({ count }: { count: number }) {
+  const fonts = useFontsReady()
   const tex = useMemo(
     () =>
-      paintTexture(512, 128, (ctx) => {
-        ctx.fillStyle = '#fbf4e4'
-        ctx.beginPath()
-        ctx.roundRect(4, 4, 504, 120, 28)
+      paintTexture(640, 200, (ctx) => {
+        const ink = '#4a3628'
+        // ribbon with notched tails
+        const ribbon = (x0: number, x1: number, y0: number, y1: number, notch: number) => {
+          ctx.beginPath()
+          ctx.moveTo(x0, y0)
+          ctx.lineTo(x1, y0)
+          ctx.lineTo(x1 - notch, (y0 + y1) / 2)
+          ctx.lineTo(x1, y1)
+          ctx.lineTo(x0, y1)
+          ctx.lineTo(x0 + notch, (y0 + y1) / 2)
+          ctx.closePath()
+        }
+        ctx.lineJoin = 'round'
+        ctx.lineWidth = 5
+        ctx.strokeStyle = ink
+        ctx.fillStyle = '#c0634a'
+        ribbon(14, 160, 70, 160, 28)
         ctx.fill()
-        ctx.strokeStyle = '#c9a76a'
-        ctx.lineWidth = 6
         ctx.stroke()
-        ctx.fillStyle = '#5a4630'
-        ctx.font = `700 58px ${FONT}`
+        ribbon(626, 480, 70, 160, -28)
+        ctx.fill()
+        ctx.stroke()
+        // main band, gently arched
+        ctx.beginPath()
+        ctx.moveTo(90, 40)
+        ctx.quadraticCurveTo(320, 14, 550, 40)
+        ctx.lineTo(550, 140)
+        ctx.quadraticCurveTo(320, 114, 90, 140)
+        ctx.closePath()
+        ctx.fillStyle = '#fbf4e6'
+        ctx.fill()
+        ctx.stroke()
+        // doodled stars
+        const star = (cx: number, cy: number, r: number, fill: string) => {
+          ctx.beginPath()
+          for (let i = 0; i < 10; i++) {
+            const a = (i / 10) * Math.PI * 2 - Math.PI / 2
+            const rr = i % 2 ? r * 0.45 : r
+            ctx.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr)
+          }
+          ctx.closePath()
+          ctx.fillStyle = fill
+          ctx.fill()
+          ctx.lineWidth = 3
+          ctx.stroke()
+        }
+        star(128, 86, 20, '#f2c14e')
+        star(512, 86, 20, '#f2c14e')
+        star(150, 120, 9, '#f6dfd3')
+        star(490, 120, 9, '#f6dfd3')
+        ctx.fillStyle = ink
+        const label = `${count} brave start${count === 1 ? '' : 's'}`
+        // Shrink the hand lettering until it sits clear of the two stars.
+        let size = 72
+        do ctx.font = `700 ${size--}px ${HAND}`
+        while (size > 40 && ctx.measureText(label).width > 320)
         ctx.textAlign = 'center'
         ctx.textBaseline = 'middle'
-        ctx.fillText(`${count} brave start${count === 1 ? '' : 's'}`, 256, 68)
+        ctx.fillText(label, 320, 82)
       }),
-    [count],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [count, fonts],
   )
   return (
-    <mesh position={[0, TOP_Y + 0.1, 0.05]} rotation={[-0.12, 0, 0]}>
-      <planeGeometry args={[0.62, 0.155]} />
-      <meshStandardMaterial map={tex} roughness={0.8} transparent />
+    <mesh position={[0, TOP_Y + 0.13, 0.06]} rotation={[-0.12, 0, 0]}>
+      <planeGeometry args={[0.72, 0.225]} />
+      <meshBasicMaterial map={tex} transparent toneMapped={false} />
     </mesh>
   )
 }
