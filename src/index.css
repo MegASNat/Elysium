@@ -645,8 +645,15 @@ p { margin: 0; }
 .sky--pink { background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 40%, var(--sky-low) 78%, var(--sky-horizon) 100%); }
 .sky__glow, .sky--pink .sky__glow { background: radial-gradient(circle, rgba(255, 238, 214, 0.7) 0%, rgba(255, 238, 214, 0) 65%); }
 h1, h2, h3, .timer__time { font-family: var(--font-title); font-weight: 700; }
-.btn { background: linear-gradient(180deg, #bd6a53, var(--accent)); box-shadow: 0 8px 22px rgba(168, 85, 63, 0.3); }
-.room-ui__btn--primary { background: var(--accent); color: #fff; }
+.btn { background: linear-gradient(180deg, #bd6a53, var(--accent)); color: #fff; box-shadow: 0 8px 22px rgba(168, 85, 63, 0.3); }
+.btn:hover:not(:disabled) { box-shadow: 0 12px 28px rgba(168, 85, 63, 0.35); }
+/* These come after .btn on purpose, so each keeps its own readable colours. */
+.btn--ghost { background: rgba(255, 255, 255, 0.72); color: var(--ink); box-shadow: inset 0 0 0 1px rgba(168, 85, 63, 0.35); }
+.btn--ghost:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--accent), 0 6px 16px rgba(120, 60, 70, 0.12); }
+.btn--brave { background: linear-gradient(180deg, #b8606f, #9a4658); color: #fff; box-shadow: 0 8px 22px rgba(154, 70, 88, 0.3); }
+/* Selected buttons in the room stay light and readable (no dark disc). */
+.room-ui__btn.is-selected { background: #fff; color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.room-ui__btn.room-ui__btn--primary { background: var(--accent); color: #fff; }
 /* the same sky, as a faint warm haze at the edges of the 3D room */
 .room::after {
   content: '';
