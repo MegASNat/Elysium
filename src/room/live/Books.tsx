@@ -146,65 +146,59 @@ function CountPlaque({ count }: { count: number }) {
   const tex = useMemo(
     () =>
       paintTexture(640, 200, (ctx) => {
-        const ink = '#4a3628'
-        // ribbon with notched tails
-        const ribbon = (x0: number, x1: number, y0: number, y1: number, notch: number) => {
+        const ink = '#4a3340'
+        const accent = '#a8553f'
+        // a soft warm-glass pill, like the cards in the interface
+        const pill = (x: number, y: number, w: number, h: number) => {
+          const r = h / 2
           ctx.beginPath()
-          ctx.moveTo(x0, y0)
-          ctx.lineTo(x1, y0)
-          ctx.lineTo(x1 - notch, (y0 + y1) / 2)
-          ctx.lineTo(x1, y1)
-          ctx.lineTo(x0, y1)
-          ctx.lineTo(x0 + notch, (y0 + y1) / 2)
+          ctx.moveTo(x + r, y)
+          ctx.arcTo(x + w, y, x + w, y + h, r)
+          ctx.arcTo(x + w, y + h, x, y + h, r)
+          ctx.arcTo(x, y + h, x, y, r)
+          ctx.arcTo(x, y, x + w, y, r)
           ctx.closePath()
         }
+        ctx.shadowColor = 'rgba(120, 60, 70, 0.25)'
+        ctx.shadowBlur = 18
+        ctx.shadowOffsetY = 6
+        pill(30, 30, 580, 132)
+        const g = ctx.createLinearGradient(0, 30, 0, 162)
+        g.addColorStop(0, 'rgba(255, 250, 246, 0.96)')
+        g.addColorStop(1, 'rgba(251, 231, 223, 0.96)')
+        ctx.fillStyle = g
+        ctx.fill()
+        ctx.shadowColor = 'transparent'
+        ctx.lineWidth = 3
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)'
+        ctx.stroke()
+        // a little open book
+        ctx.save()
+        ctx.translate(108, 96)
+        ctx.strokeStyle = accent
+        ctx.lineWidth = 6
         ctx.lineJoin = 'round'
-        ctx.lineWidth = 5
-        ctx.strokeStyle = ink
-        ctx.fillStyle = '#c0634a'
-        ribbon(14, 160, 70, 160, 28)
-        ctx.fill()
-        ctx.stroke()
-        ribbon(626, 480, 70, 160, -28)
-        ctx.fill()
-        ctx.stroke()
-        // main band, gently arched
+        ctx.lineCap = 'round'
         ctx.beginPath()
-        ctx.moveTo(90, 40)
-        ctx.quadraticCurveTo(320, 14, 550, 40)
-        ctx.lineTo(550, 140)
-        ctx.quadraticCurveTo(320, 114, 90, 140)
-        ctx.closePath()
-        ctx.fillStyle = '#fbf4e6'
-        ctx.fill()
+        ctx.moveTo(0, -24)
+        ctx.quadraticCurveTo(-18, -32, -36, -26)
+        ctx.lineTo(-36, 24)
+        ctx.quadraticCurveTo(-18, 18, 0, 26)
+        ctx.quadraticCurveTo(18, 18, 36, 24)
+        ctx.lineTo(36, -26)
+        ctx.quadraticCurveTo(18, -32, 0, -24)
+        ctx.lineTo(0, 26)
         ctx.stroke()
-        // doodled stars
-        const star = (cx: number, cy: number, r: number, fill: string) => {
-          ctx.beginPath()
-          for (let i = 0; i < 10; i++) {
-            const a = (i / 10) * Math.PI * 2 - Math.PI / 2
-            const rr = i % 2 ? r * 0.45 : r
-            ctx.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr)
-          }
-          ctx.closePath()
-          ctx.fillStyle = fill
-          ctx.fill()
-          ctx.lineWidth = 3
-          ctx.stroke()
-        }
-        star(128, 86, 20, '#f2c14e')
-        star(512, 86, 20, '#f2c14e')
-        star(150, 120, 9, '#f6dfd3')
-        star(490, 120, 9, '#f6dfd3')
+        ctx.restore()
         ctx.fillStyle = ink
         const label = `${count} brave start${count === 1 ? '' : 's'}`
-        // Shrink the hand lettering until it sits clear of the two stars.
-        let size = 72
+        // Shrink the lettering until it fits beside the book.
+        let size = 64
         do ctx.font = `700 ${size--}px ${HAND}`
-        while (size > 40 && ctx.measureText(label).width > 320)
+        while (size > 36 && ctx.measureText(label).width > 400)
         ctx.textAlign = 'center'
         ctx.textBaseline = 'middle'
-        ctx.fillText(label, 320, 82)
+        ctx.fillText(label, 362, 98)
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [count, fonts],
