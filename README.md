@@ -4,8 +4,6 @@ A calm, sky-blue space for the moment before you study. Take a three-minute chec
 feeling, answer one gentle prompt, notice the shift), then step into a personal 3D room that feels
 like yours.
 
-Built for the **Girls Who Code Hackathon**, women's health and wellness track, tied to academics.
-
 ![Welcome screen](docs/screenshots/01-welcome.png)
 
 | House | Ink & Watercolor | Cozy Cocoa |

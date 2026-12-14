@@ -7,8 +7,7 @@ _As of 2026-12-11 · Owner: Meg · Live, editable copy: https://claude.ai/artifa
 
 Elysium is a calm web space where a student spends three minutes checking in with how they feel
 before studying, then steps into a personal 3D room they make their own. Version 1 builds the
-check-in first and the room second. Built for the Girls Who Code Hackathon, women's health and
-wellness track, tied to academics.
+check-in first and the room second. It sits where wellbeing meets studying.
 
 ## Overview
 
@@ -280,7 +279,6 @@ Full reasoning: `docs/decisions/0001-tech-stack.md`.
 show crisis resources (e.g. 988 in the US). No diagnosis, no shaming.
 
 **Open questions**
-- Hackathon deadline and judging criteria.
 - One room style first, or two looks (day, evening)?
 
 **Next steps**

@@ -4,7 +4,7 @@
 - **Status:** Accepted
 
 ## Context
-Check-ins contain personal feelings. A hackathon demo should not need sign-up.
+Check-ins contain personal feelings. Trying Elysium should not need sign-up.
 
 ## Decision
 Store check-ins and room choices in `localStorage` only (key `elysium.checkins.v1`, last 100 kept).
