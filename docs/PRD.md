@@ -27,7 +27,7 @@ with a fixed space. The ritual is the core value; the room is the reason to come
 
 ## Goals and success measures
 
-The v1 goal is a demo where a judge completes the check-in in about 3 minutes and sees their
+The v1 goal is a first visit where a student completes the check-in in about 3 minutes and sees their
 readiness score go up.
 
 **Goals**
