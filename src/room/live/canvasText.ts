@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react'
 import * as THREE from 'three'
 
 /** Paint on a canvas and use it as a texture. Used for book spines, the clock face and labels. */
@@ -15,4 +16,28 @@ export function paintTexture(w: number, h: number, paint: (ctx: CanvasRenderingC
   return tex
 }
 
-export const FONT = "'Nunito', system-ui, sans-serif"
+export const FONT = "'Fraunces', Georgia, serif"
+/** Hand-lettered notes (the brave-starts sign). */
+export const HAND = "'Caveat', 'Comic Sans MS', cursive"
+
+let fontsReady = false
+const waiting = new Set<() => void>()
+if (typeof document !== 'undefined' && document.fonts) {
+  Promise.all([document.fonts.load(`700 40px ${FONT}`), document.fonts.load(`700 40px ${HAND}`)])
+    .catch(() => undefined)
+    .then(() => {
+      fontsReady = true
+      waiting.forEach((f) => f())
+    })
+} else fontsReady = true
+
+/** True once the canvas fonts have loaded, so textures painted with them can repaint. */
+export function useFontsReady() {
+  return useSyncExternalStore(
+    (cb) => {
+      waiting.add(cb)
+      return () => void waiting.delete(cb)
+    },
+    () => fontsReady,
+  )
+}
