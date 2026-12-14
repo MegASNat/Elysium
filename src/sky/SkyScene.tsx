@@ -57,7 +57,7 @@ function GentleParallax({ still }: { still: boolean }) {
 
 export type SkyVariant = 'blue' | 'pink'
 
-const CLOUD_TINT: Record<SkyVariant, string> = { blue: '#ffffff', pink: '#fff4f7' }
+const CLOUD_TINT: Record<SkyVariant, string> = { blue: '#fff7f0', pink: '#fff7f0' }
 
 export function SkyScene({ variant = 'blue' }: { variant?: SkyVariant }) {
   const reducedMotion = usePrefersReducedMotion()

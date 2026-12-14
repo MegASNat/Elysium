@@ -16,9 +16,9 @@ export function paintTexture(w: number, h: number, paint: (ctx: CanvasRenderingC
   return tex
 }
 
-export const FONT = "'Fraunces', Georgia, serif"
-/** Hand-lettered notes (the brave-starts sign). */
-export const HAND = "'Caveat', 'Comic Sans MS', cursive"
+export const FONT = "'Quicksand', 'Nunito', sans-serif"
+/** Labels in the room (the brave-starts sign): the same rounded type as the interface. */
+export const HAND = FONT
 
 let fontsReady = false
 const waiting = new Set<() => void>()
