@@ -36,6 +36,19 @@ const sheet = {
   transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] as const },
 }
 
+/** Settings, always one tap away in the top-right corner. */
+function GearButton({ open, onClick }: { open: boolean; onClick: () => void }) {
+  return (
+    <button className={`room-ui__btn room-ui__gear ${open ? 'is-selected' : ''}`} onClick={onClick} aria-label="Settings" aria-pressed={open} title="Settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3.2" />
+        <path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7" />
+        <circle cx="12" cy="12" r="6.4" />
+      </svg>
+    </button>
+  )
+}
+
 export function RoomScreen({ sessionId, initialPanel = null, onCheckIn }: Props) {
   const { profile, sessions } = useElysium()
   const reduced = usePrefersReducedMotion()
@@ -106,9 +119,7 @@ export function RoomScreen({ sessionId, initialPanel = null, onCheckIn }: Props)
             <button className={`room-ui__btn ${panel === 'journal' ? 'is-selected' : ''}`} onClick={() => setPanel(panel === 'journal' ? null : 'journal')}>
               Journal
             </button>
-            <button className={`room-ui__btn ${panel === 'settings' ? 'is-selected' : ''}`} onClick={() => setPanel(panel === 'settings' ? null : 'settings')}>
-              Settings
-            </button>
+            <GearButton open={panel === 'settings'} onClick={() => setPanel(panel === 'settings' ? null : 'settings')} />
           </div>
         </div>
       )}
@@ -117,9 +128,12 @@ export function RoomScreen({ sessionId, initialPanel = null, onCheckIn }: Props)
       {inSession && (
         <div className="room-ui room-ui--end">
           <div className="session-side">
-            <button className="room-ui__btn" onClick={shelf ? closeShelf : () => setRecenter((n) => n + 1)}>
-              Back to my desk
-            </button>
+            <div className="session-side__top">
+              <GearButton open={panel === 'settings'} onClick={() => setPanel(panel === 'settings' ? null : 'settings')} />
+              <button className="room-ui__btn" onClick={shelf ? closeShelf : () => setRecenter((n) => n + 1)}>
+                Back to my desk
+              </button>
+            </div>
             <TimerCard
               key={timer.blocks}
               timer={timer}
@@ -187,8 +201,8 @@ export function RoomScreen({ sessionId, initialPanel = null, onCheckIn }: Props)
             />
           </motion.div>
         )}
-        {stage === 'free' && panel && (
-          <motion.div key={panel} className="sheet-wrap sheet-wrap--side" {...sheet}>
+        {panel && (stage === 'free' || (inSession && panel === 'settings')) && (
+          <motion.div key={panel} className={`sheet-wrap ${inSession ? 'sheet-wrap--left' : 'sheet-wrap--side'}`} {...sheet}>
             {panel === 'journal' ? <Journal onClose={() => setPanel(null)} /> : <Settings onClose={() => setPanel(null)} />}
           </motion.div>
         )}
