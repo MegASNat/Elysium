@@ -365,7 +365,8 @@ export function Room({
   const style = profile.style
   const theme = THEMES[style]
   const poses = cameraFor(style)
-  const cabin = style === 'cabin'
+  // The Cabin and the Parisian apartment stand in a real 3D world (meadow or Paris street).
+  const cabin = style === 'cabin' || style === 'parisian'
   const shelf = useMemo(() => (shelfView ? shelfPose(layoutFor(style)) : null), [shelfView, style])
   const reduced = usePrefersReducedMotion()
   const [tod, setTod] = useState<TimeOfDay>(timeOfDay)
@@ -397,7 +398,7 @@ export function Room({
           <Tree kind={profile.tree} stage={stage} />
           <DeskClock state={clock} onClick={onClock} clickable={mode === 'focus'} />
           {cabin ? (
-            <Outdoors weather={profile.weather} tod={tod} still={reduced} />
+            <Outdoors weather={profile.weather} tod={tod} still={reduced} setting={style === 'parisian' ? 'city' : 'meadow'} />
           ) : (
             <WindowView weather={profile.weather} tod={tod} still={reduced} />
           )}

@@ -39,7 +39,8 @@ const CABIN: Layout = {
   window: { center: [0, 2.0, -4.5], size: [2.1, 2.1], glassZ: -4.18 },
 }
 
-export const layoutFor = (style: RoomStyleId): Layout => (style === 'cabin' ? CABIN : BASE)
+/** The Parisian apartment is built on the Cabin's floor plan (same furniture spots). */
+export const layoutFor = (style: RoomStyleId): Layout => (style === 'cabin' || style === 'parisian' ? CABIN : BASE)
 
 /** The layout of the room she is in. */
 export function useLayout(): Layout {
@@ -70,7 +71,16 @@ const CABIN_CAMERA: CameraPoses = {
   limits: { maxDistance: 16, azimuth: 1.15, minPolar: Math.PI / 5, maxPolar: 1.47 },
 }
 
-export const cameraFor = (style: RoomStyleId): CameraPoses => (style === 'cabin' ? CABIN_CAMERA : BASE_CAMERA)
+const PARISIAN_CAMERA: CameraPoses = {
+  // Arrives from across the courtyard and settles on the open apartment, its roof and the floors below.
+  start: [3, 5, 24],
+  free: { pos: [0, 2.6, 12.5], target: [0, 1.2, -1.2] },
+  focus: BASE_CAMERA.focus,
+  limits: { maxDistance: 16, azimuth: 1.15, minPolar: Math.PI / 5, maxPolar: 1.62 },
+}
+
+export const cameraFor = (style: RoomStyleId): CameraPoses =>
+  style === 'cabin' ? CABIN_CAMERA : style === 'parisian' ? PARISIAN_CAMERA : BASE_CAMERA
 
 /** The camera pose that puts the bookshelf in the middle of the screen, facing her. */
 export function shelfPose(l: Layout): { pos: V3; target: V3 } {

@@ -3,7 +3,7 @@
  * of the student; more unlock later (see docs/PRD.md, "The house").
  * The house drawing gets one window per room, so it widens as this grows.
  */
-export type RoomStyleId = 'sketch' | 'cocoa' | 'cabin'
+export type RoomStyleId = 'sketch' | 'cocoa' | 'cabin' | 'parisian'
 
 export type HouseRoom = {
   id: string

@@ -46,4 +46,12 @@ export const THEMES: Record<RoomStyleId, RoomTheme> = {
     glow: 0.45,
     extras: { paperGrain: false, dust: false, steam: false },
   },
+  parisian: {
+    id: 'parisian',
+    name: 'Parisian apartment',
+    backdrop: 'linear-gradient(180deg, #9cc3e6 0%, #dbe8f2 60%, #e9e2d6 100%)',
+    outline: null,
+    glow: 0.45,
+    extras: { paperGrain: false, dust: false, steam: false },
+  },
 }

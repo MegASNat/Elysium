@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { getCloudPuffTexture } from '../../sky/cloudTexture'
 import type { WeatherId } from '../../state/types'
 import type { TimeOfDay } from './WindowView'
+import { City, STREET_Y } from './City'
 
 /**
  * The world around the Cabin (v3): sky, sun or moon, stars, soft layered clouds, a meadow
@@ -11,7 +12,7 @@ import type { TimeOfDay } from './WindowView'
  * so through the window and around the walls there is always real scenery, never "backstage".
  * Everything follows her local time of day and chosen weather.
  */
-type Look = { top: string; horizon: string; ground: string; sun: string; cloudTop: string; cloudBase: string; light: number }
+export type Look = { top: string; horizon: string; ground: string; sun: string; cloudTop: string; cloudBase: string; light: number }
 
 const LOOKS: Record<TimeOfDay, Look> = {
   morning: { top: '#7fb4e6', horizon: '#fde2c6', ground: '#9cbf6a', sun: '#fff1d6', cloudTop: '#fffaf2', cloudBase: '#e9d6cf', light: 0.95 },
@@ -347,9 +348,11 @@ function ContactShadow() {
 /** Grass level, just under the cabin's stone foundation (floor is y 0). */
 export const GROUND_Y = -0.35
 
-const CABIN = { x: 4.3, z0: -5.0, z1: 2.6, y: 5.6 } // keep rain and snow out of the cabin
+type Shelter = { x: number; z0: number; z1: number; y: number }
+const CABIN: Shelter = { x: 4.3, z0: -5.0, z1: 2.6, y: 5.6 } // keep rain and snow out of the cabin
 
-function Precipitation({ kind }: { kind: 'rain' | 'snow' }) {
+/** Rain or snow in the group's local space, falling from `top` to 0, never inside `shelter`. */
+function Precipitation({ kind, top = 16, shelter = CABIN }: { kind: 'rain' | 'snow'; top?: number; shelter?: Shelter }) {
   const N = kind === 'rain' ? 2200 : 1400
   const ref = useRef<THREE.Points>(null)
   const { geo, vel } = useMemo(() => {
@@ -358,20 +361,20 @@ function Precipitation({ kind }: { kind: 'rain' | 'snow' }) {
     const v = new Float32Array(N)
     for (let i = 0; i < N; i++) {
       pos[i * 3] = (rand() - 0.5) * 60
-      pos[i * 3 + 1] = rand() * 16
+      pos[i * 3 + 1] = rand() * top
       pos[i * 3 + 2] = -45 + rand() * 60
       v[i] = kind === 'rain' ? 14 + rand() * 6 : 0.8 + rand() * 0.6
     }
     return { geo: new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(pos, 3)), vel: v }
-  }, [N, kind])
+  }, [N, kind, top])
   useFrame(({ clock }, dt) => {
     const p = geo.attributes.position as THREE.BufferAttribute
     const a = p.array as Float32Array
     for (let i = 0; i < N; i++) {
       a[i * 3 + 1] -= vel[i] * dt
       if (kind === 'snow') a[i * 3] += Math.sin(clock.elapsedTime * 0.6 + i) * 0.004
-      const inside = Math.abs(a[i * 3]) < CABIN.x && a[i * 3 + 2] > CABIN.z0 && a[i * 3 + 2] < CABIN.z1 && a[i * 3 + 1] < CABIN.y
-      if (a[i * 3 + 1] < 0 || inside) a[i * 3 + 1] = 16
+      const inside = Math.abs(a[i * 3]) < shelter.x && a[i * 3 + 2] > shelter.z0 && a[i * 3 + 2] < shelter.z1 && a[i * 3 + 1] < shelter.y
+      if (a[i * 3 + 1] < 0 || inside) a[i * 3 + 1] = top
     }
     p.needsUpdate = true
   })
@@ -388,7 +391,13 @@ function Precipitation({ kind }: { kind: 'rain' | 'snow' }) {
   )
 }
 
-export function Outdoors({ weather, tod, still }: { weather: WeatherId; tod: TimeOfDay; still: boolean }) {
+/** Where the house stands: the Cabin's meadow, or a Paris street for the apartment. */
+export type Setting = 'meadow' | 'city'
+
+// Her building's row (street-local): rain and snow stay out of it.
+const BUILDING_ROW: Shelter = { x: 80, z0: -4.6, z1: 2.4, y: 30 }
+
+export function Outdoors({ weather, tod, still, setting = 'meadow' }: { weather: WeatherId; tod: TimeOfDay; still: boolean; setting?: Setting }) {
   const look = weatherLook(LOOKS[tod], weather)
   const sunDir = useMemo(() => new THREE.Vector3(...SUN_DIR[tod]).normalize(), [tod])
   const night = tod === 'night'
@@ -401,16 +410,26 @@ export function Outdoors({ weather, tod, still }: { weather: WeatherId; tod: Tim
       {night && !overcast && <Stars />}
       {!overcast && <SunMoon night={night} sunDir={sunDir} color={look.sun} />}
       <Clouds look={look} count={cloudCount} still={still} dark={overcast} />
-      {/* The cabin stands on a stone foundation; the grass meets it just below the floor. */}
-      <group position={[0, GROUND_Y, 0]}>
-        <Hills look={look} />
-        <Meadow look={look} snow={weather === 'snow'} />
-        <Lake look={look} />
-        <Trees look={look} snow={weather === 'snow'} />
-        <ContactShadow />
-        {!still && weather === 'rain' && <Precipitation kind="rain" />}
-        {!still && weather === 'snow' && <Precipitation kind="snow" />}
-      </group>
+      {setting === 'city' ? (
+        <>
+          <City look={look} night={night} snow={weather === 'snow'} />
+          <group position={[0, STREET_Y, 0]}>
+            {!still && weather === 'rain' && <Precipitation kind="rain" top={30} shelter={BUILDING_ROW} />}
+            {!still && weather === 'snow' && <Precipitation kind="snow" top={30} shelter={BUILDING_ROW} />}
+          </group>
+        </>
+      ) : (
+        /* The cabin stands on a stone foundation; the grass meets it just below the floor. */
+        <group position={[0, GROUND_Y, 0]}>
+          <Hills look={look} />
+          <Meadow look={look} snow={weather === 'snow'} />
+          <Lake look={look} />
+          <Trees look={look} snow={weather === 'snow'} />
+          <ContactShadow />
+          {!still && weather === 'rain' && <Precipitation kind="rain" />}
+          {!still && weather === 'snow' && <Precipitation kind="snow" />}
+        </group>
+      )}
     </group>
   )
 }
