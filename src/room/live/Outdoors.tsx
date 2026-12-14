@@ -16,7 +16,7 @@ export type Look = { top: string; horizon: string; ground: string; sun: string; 
 
 const LOOKS: Record<TimeOfDay, Look> = {
   morning: { top: '#7fb4e6', horizon: '#fde2c6', ground: '#9cbf6a', sun: '#fff1d6', cloudTop: '#fffaf2', cloudBase: '#e9d6cf', light: 0.95 },
-  day: { top: '#4f9ce0', horizon: '#d6ecfa', ground: '#8fbf5a', sun: '#fffbe8', cloudTop: '#ffffff', cloudBase: '#d9e2ee', light: 1 },
+  day: { top: '#86aee6', horizon: '#fbdcd2', ground: '#8fbf5a', sun: '#fff4e2', cloudTop: '#fffaf6', cloudBase: '#ead6da', light: 1 }, // Golden Hour Haze: soft blue melting into a blush horizon
   sunset: { top: '#5f6fae', horizon: '#f7ae86', ground: '#8a9a55', sun: '#ffd08a', cloudTop: '#ffd9c2', cloudBase: '#9a7f9e', light: 0.8 },
   night: { top: '#0b1330', horizon: '#26345e', ground: '#2c3d2e', sun: '#e8eeff', cloudTop: '#7d89ad', cloudBase: '#2a3352', light: 0.35 },
 }
