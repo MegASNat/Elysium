@@ -1,7 +1,7 @@
 """Colours, lights and extras for each room style.
 
 Edit a value here, re-run build_rooms.py, and the .blend and .glb are rebuilt.
-Keys match the style ids in src/house/rooms.ts ('cabin', 'sketch', 'cocoa').
+Keys match the style ids in src/house/rooms.ts ('cabin', 'parisian', 'sketch', 'cocoa').
 """
 
 PALETTES = {
@@ -37,6 +37,41 @@ PALETTES = {
         "sun": ("#fff0d6", 4.0),
         "world": ("#dfe9f2", 0.9),
         "fill": ("#fff1dc", 90),
+        "lamp": ("#ffcf8a", 45),
+        "exposure": 0.0,
+    },
+    "parisian": {
+        # The Parisian apartment (Meg's photo): honey-oak boiserie, herringbone parquet, pale
+        # ceiling with a cornice, sage toile curtains; cream limestone and blue-grey zinc outside.
+        "name": "Parisian apartment",
+        "wall": "#b98a52",
+        "lining": "#b98a52",
+        "lining_kind": "oak",
+        "floor": "#a9763f",
+        "floor_kind": "herringbone",
+        "ceiling": "#f2ede3",
+        "stone": "#e4d9c2",
+        "roof": "#7d8a94",
+        "trim": "#efe7d8",
+        "wall_finish": "plaster",
+        "rug": "#e8dcc6",
+        "rug_edge": "#8c6a4e",
+        "wood": "#9a6a40",
+        "wood_dark": "#5a3b25",
+        "window_paint": "#f6f2e9",
+        "curtain": ("toile", "#a7b69a", "#f0ebdf"),
+        "books": ["#c9b27c", "#8c5a3c", "#a7b79a", "#d8c9a3", "#6f8f8a", "#b98b73"],
+        "mug": ["#f2ece0", "#a7c4c2"],
+        "drink": "#7a4b2a",
+        "plant_pot": "#c58f6a",
+        "leaf": "#7fa26b",
+        "lamp_shade": "#f3e6c8",
+        "armchair": "#d9cdb8",
+        "canvas": ["#f4ead2", "#a9c7c0", "#d9b48f", "#8fae86"],
+        "view": "meadow",
+        "sun": ("#fff0d6", 4.0),
+        "world": ("#dfe8f1", 0.9),
+        "fill": ("#fff1dc", 70),
         "lamp": ("#ffcf8a", 45),
         "exposure": 0.0,
     },

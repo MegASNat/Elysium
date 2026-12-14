@@ -6,11 +6,12 @@ so they can be rebuilt any time and every change is visible in git.
 ```
 blender/
   scripts/
-    build_rooms.py   builds each room style: models, materials, lights, bake, export
-    palettes.py      colours, light strengths and extras per style  ← start here to restyle
+    build_rooms.py      builds each house: models, materials, lights, bake, export
+    palettes.py         colours, light strengths and extras per style  ← start here to restyle
+    check_overlaps.py   finds flickering (z-fighting) faces in a built .blend
   rooms/
-    sketch.blend     the editable Ink & Watercolor scene (open it in Blender)
-    cocoa.blend      the editable Cozy Cocoa scene
+    cabin.blend         the editable Cabin scene (open it in Blender)
+    parisian.blend      the editable Parisian apartment scene
   renders/           preview stills from the app's camera (made with --preview)
 ```
 
@@ -24,30 +25,55 @@ Run from the repo root (Blender 5.2 or newer; the path below is the macOS defaul
 /Applications/Blender.app/Contents/MacOS/Blender -b -P blender/scripts/build_rooms.py
 ```
 
-Options go after `--`, for example `-- cocoa --preview --no-bake`:
+Options go after `--`, for example `-- parisian --preview --no-bake`:
 
 | Option | What it does |
 | --- | --- |
-| `sketch` / `cocoa` | build only that style (default: all) |
-| `--preview` | also render `renders/<style>-preview.jpg` from the app's camera |
+| `cabin` / `parisian` | build only that house (default: all styles in palettes.py) |
+| `--preview` | also render `renders/<style>-preview.jpg` (inside) and `renders/<style>-outside.jpg` |
 | `--no-bake` | stop after saving the `.blend` (about a minute; good for layout work) |
 | `--samples 256` | Cycles samples for the light bake (more = less grain, slower) |
 | `--size 2048` | bake atlas size in pixels |
 
-A full build with baking takes about 10 to 20 minutes per style.
+A full build with baking takes about 20 to 40 minutes per house at `--size 3072`.
+
+## Check for flicker after every change
+
+Faces of two pieces that sit in the same plane and face the same way flicker in the browser.
+Every shell piece is a closed solid that butts its neighbours, and this check proves it:
+
+```bash
+/Applications/Blender.app/Contents/MacOS/Blender -b blender/rooms/cabin.blend -P blender/scripts/check_overlaps.py
+```
+
+It lists every overlapping pair (same plane within 2 mm, same facing, more than 1 cm²) and must
+end with `0 overlapping pairs`.
+
+## The houses
+
+Both houses share one footprint, so `src/room/live/layout.ts` works for both: inside x ±3.6,
+back wall at three z = -4.2, open dollhouse front at z = +2.0 with a painted trim over every cut
+end, back window centred and 2.1 wide, nothing built outside the window.
+
+- **Cabin:** gable roof (eaves 2.7, ridge 4.6) with exposed rafters, board-and-batten inside,
+  honey siding, fieldstone foundation and chimney, standing-seam roof.
+- **Parisian apartment:** top floor of a Haussmann building. Ceiling 3.4 with a plaster cornice
+  and rose, oak boiserie, herringbone parquet, French window with a wrought-iron rail and red
+  geraniums; outside, limestone down to the street at y = -7.0 and a zinc mansard with dormers.
 
 ## What the script uses from Blender
 
-- **Modelling:** bmesh primitives, bevel modifiers with hardened normals, solidify, curves turned
-  into tubes (rails, mug handles, fairy-light wire), a curved wall with a real window opening,
-  curtains with folds gathered at a tie-back.
-- **Materials (procedural PBR):** wood grain, brick-texture floor planks, plaster with bump, radial
-  wall stripes and wainscot grooves, gingham, rug rings with fabric sheen, watercolour paintings,
-  chocolate-chip cookies, an emissive painted window view (meadow or snowy dusk).
-- **Light:** Cycles global illumination with a sun through the window (a hidden ceiling keeps the
-  rest in shade), a soft area fill, a warm floor lamp and emissive fairy lights. AgX tone mapping.
+- **Modelling:** closed extruded solids, mitred profile sweeps (skirting, dado rail, cornices,
+  string courses), bmesh primitives, bevel modifiers with hardened normals, curves turned into
+  tubes (wrought iron), straight pleated curtains.
+- **Materials (procedural PBR):** wood grain, floor planks, herringbone parquet (per-plank tone),
+  board-and-batten, lap siding, fieldstone, ashlar limestone, standing-seam metal and zinc, sage
+  toile, rug rings with fabric sheen.
+- **Light:** Cycles global illumination with a sun through the window, a soft area fill, a warm
+  floor lamp, and a bake-only ground (meadow or street) for bounce light. AgX tone mapping.
 - **Bake and export:** meshes are joined into Shell, Props and Lamp, unwrapped with Smart UV
-  Project into shared atlases, and Cycles bakes light, soft shadows, bounce light and contact
+  Project into shared atlases (outside pieces get a third of the texels so the inside stays
+  crisp), and Cycles bakes light, soft shadows, bounce light and contact
   shadows into textures twice (lamp on and lamp off). The GLB is Draco-compressed.
 
 ## Change something
