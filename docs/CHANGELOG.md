@@ -3,6 +3,16 @@
 All notable changes, newest first. Every session (human or AI) adds an entry here.
 Format: date, a short title, then bullets. Link decision records when relevant.
 
+## 2026-12-14: Version 5, warm vintage look, Cancel, settings gear
+- New look across every screen: cream paper cards with grain, hand-inked borders, terracotta and
+  sage buttons with a little offset shadow, doodled title underlines. Type is Fraunces (titles),
+  Lora (body) and Caveat (handwritten labels). Decision 0010.
+- The brave-starts plaque on the bookshelf is now a hand-lettered ribbon with doodled stars.
+- Timer: Cancel while focusing goes back to "Set your time" in the same room, nothing logged.
+- Settings is a gear in the top-right corner, and opens during focus too (as a sheet on the left).
+- Trees are fuller: more leaves per branch, wider clusters, and a young tree already shows ~80% of
+  its leaves (growth fills in the rest), so the crowns no longer look patchy.
+
 ## 2026-12-14: Version 4, your own timer, the bookshelf, real trees, Paris
 - The timer waits for her: set any time (presets, − / +, or type it, 1–180 min), then press Start.
   Anxious starts suggest 10 minutes. Breaks can be skipped. Decision 0009.

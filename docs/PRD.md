@@ -252,6 +252,15 @@ Decision record: `docs/decisions/0009-timer-shelf-trees-paris.md`.
   a tall French window over a Paris street, built on the Cabin's floor plan, with the street, its
   buildings and trees drawn live so there's no backstage.
 
+## Version 5 (Meg's notes, 2026-12-14, evening)
+- **Tree choice** stays where it was: the second step of the first setup, changeable in Settings.
+- **Settings button** is a gear in the top-right corner (free and focus mode).
+- **Cancel** on a running timer returns to "Set your time" inside the same room.
+- **Look and feel:** warm vintage and hand-doodled, cute but comfortable. Cream paper, ink outlines,
+  terracotta and sage, Fraunces / Lora / Caveat type. Decision 0010.
+- **Brave-starts banner:** a hand-lettered ribbon with doodled stars over the bookshelf.
+- **Trees:** fuller, complete crowns from the first week.
+
 ## Tech stack
 
 React + TypeScript, built with Vite; three.js via react-three-fiber (+ drei) for 3D; Motion for UI
