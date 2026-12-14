@@ -12,7 +12,7 @@ import { treeStage } from '../state/stats'
 import type { PaletteId } from '../state/types'
 import { Books } from './live/Books'
 import { DeskClock, type ClockState } from './live/DeskClock'
-import { cameraFor, type CameraPoses } from './live/layout'
+import { cameraFor, layoutFor, shelfPose, type CameraPoses } from './live/layout'
 import { Outdoors } from './live/Outdoors'
 import { Tree } from './live/Tree'
 import { timeOfDay, WindowView, type TimeOfDay } from './live/WindowView'
@@ -272,12 +272,15 @@ function CameraRig({
   still,
   recenter,
   intro,
+  shelf,
 }: {
   poses: CameraPoses
   mode: 'focus' | 'free'
   still: boolean
   recenter: number
   intro: boolean
+  /** Bookshelf in the middle of the screen (camera held still there). */
+  shelf: { pos: [number, number, number]; target: [number, number, number] } | null
 }) {
   const camera = useThree((s) => s.camera)
   const controls = useThree((s) => s.controls) as unknown as OrbitControlsImpl | null
@@ -285,7 +288,7 @@ function CameraRig({
   const settled = useRef(false)
   // 'house' = holding on the whole-house view before walking in to the desk.
   const [phase, setPhase] = useState<'house' | 'goal'>(intro && mode === 'focus' && !still ? 'house' : 'goal')
-  const pose = phase === 'house' || mode === 'free' ? poses.free : poses.focus
+  const pose = shelf ?? (phase === 'house' || mode === 'free' ? poses.free : poses.focus)
   const goalPos = useMemo(() => new THREE.Vector3(...pose.pos), [pose])
   const goalTarget = useMemo(() => new THREE.Vector3(...pose.target), [pose])
 
@@ -296,8 +299,8 @@ function CameraRig({
 
   // A "Back to my desk" press during the house pause skips straight to the desk.
   useEffect(() => {
-    if (recenter) setPhase('goal')
-  }, [recenter])
+    if (recenter || shelf) setPhase('goal')
+  }, [recenter, shelf])
 
   useFrame((_, dt) => {
     if (settled.current) return
@@ -307,6 +310,7 @@ function CameraRig({
     camera.lookAt(look.current)
     if (camera.position.distanceTo(goalPos) < 0.01 && look.current.distanceTo(goalTarget) < 0.01) {
       settled.current = true
+      if (shelf) return // held still in front of the shelf
       if (phase === 'house') {
         setTimeout(() => setPhase('goal'), 1600)
         return
@@ -335,18 +339,38 @@ export type RoomProps = {
   recenter?: number
   lampOn: boolean
   onLamp: () => void
+  /** The bookshelf is brought to the middle of the screen. */
+  shelfView?: boolean
+  onShelf?: () => void
+  selectedBookId?: string | null
+  onBook?: (id: string | null) => void
 }
 
-export function Room({ mode, clock, onClock, breakTime, hideSessionId, freshId, recenter = 0, lampOn, onLamp }: RoomProps) {
+export function Room({
+  mode,
+  clock,
+  onClock,
+  breakTime,
+  hideSessionId,
+  freshId,
+  recenter = 0,
+  lampOn,
+  onLamp,
+  shelfView = false,
+  onShelf,
+  selectedBookId,
+  onBook,
+}: RoomProps) {
   const { profile, sessions } = useElysium()
   const style = profile.style
   const theme = THEMES[style]
   const poses = cameraFor(style)
   const cabin = style === 'cabin'
+  const shelf = useMemo(() => (shelfView ? shelfPose(layoutFor(style)) : null), [shelfView, style])
   const reduced = usePrefersReducedMotion()
   const [tod, setTod] = useState<TimeOfDay>(timeOfDay)
   const shared = useMemo<Shared>(() => ({ tint: { value: new THREE.Color(...TOD_TINT[timeOfDay()]) }, lampOff: { value: 0 } }), [])
-  const shelf = useMemo(() => sessions.filter((s) => s.id !== hideSessionId), [sessions, hideSessionId])
+  const onShelfBooks = useMemo(() => sessions.filter((s) => s.id !== hideSessionId), [sessions, hideSessionId])
   const stage = useMemo(() => treeStage(sessions), [sessions])
 
   // The window follows her real clock.
@@ -369,7 +393,7 @@ export function Room({ mode, clock, onClock, breakTime, hideSessionId, freshId, 
         <directionalLight position={[2, 4, 3]} intensity={1.6} color="#fff1d8" />
         <Suspense fallback={null}>
           <BakedRoom key={style} style={style} theme={theme} palette={profile.palette} shared={shared} lampOn={lampOn} onLamp={onLamp} />
-          <Books sessions={shelf} freshId={freshId} />
+          <Books sessions={onShelfBooks} freshId={freshId} shelfView={shelfView} selectedId={selectedBookId} onShelf={onShelf} onBook={onBook} />
           <Tree kind={profile.tree} stage={stage} />
           <DeskClock state={clock} onClick={onClock} clickable={mode === 'focus'} />
           {cabin ? (
@@ -382,7 +406,7 @@ export function Room({ mode, clock, onClock, breakTime, hideSessionId, freshId, 
           <Sparkles count={70} scale={[2.2, 2.2, 2.6]} position={[0, 1.6, -2.6]} size={2.4} speed={0.12} color="#fff2c9" opacity={0.8} />
         )}
         <TintDriver shared={shared} tod={tod} warm={breakTime} still={reduced} />
-        <CameraRig key={style} poses={poses} mode={mode} still={reduced} recenter={recenter} intro={cabin} />
+        <CameraRig key={style} poses={poses} mode={mode} still={reduced} recenter={recenter} intro={cabin} shelf={shelf} />
         <OrbitControls
           makeDefault
           enabled={false}

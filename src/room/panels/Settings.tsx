@@ -54,7 +54,8 @@ export function Settings({ onClose }: { onClose: () => void }) {
         ))}
       </div>
 
-      <h3>Focus block</h3>
+      <h3>Usual focus time</h3>
+      <p className="small muted">The timer starts on this, and you can set any time before you press Start.</p>
       <div className="chips">
         {TIMER_OPTIONS.map((m) => (
           <button key={m} className={chip(profile.timerMinutes === m)} aria-pressed={profile.timerMinutes === m} onClick={() => updateProfile({ timerMinutes: m })}>
@@ -108,7 +109,7 @@ export function Settings({ onClose }: { onClose: () => void }) {
       </form>
 
       <h3>Your data</h3>
-      <p className="small muted">Private by default: everything is saved only in this browser. There is no account and nothing is sent anywhere.</p>
+      <p className="small muted">Private by default: everything is saved only in this browser. Your account lives on this device only, and nothing is sent anywhere.</p>
       <div className="row row--quiet">
         <button className="link-quiet" onClick={() => replaceSessions(demoSessions())}>
           Load sample data (demo)

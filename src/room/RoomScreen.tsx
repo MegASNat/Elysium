@@ -4,16 +4,19 @@ import { feelingById } from '../checkin/feelings'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 import { useSessionTimer } from '../session/useSessionTimer'
 import { ANXIOUS_FIRST_BLOCK } from '../state/catalog'
-import { useElysium } from '../state/store'
+import { updateProfile, useElysium } from '../state/store'
 import { braveCount } from '../state/stats'
 import { AfterPanel } from './panels/AfterPanel'
 import { Journal } from './panels/Journal'
+import { BookCard } from './panels/BookCard'
 import { Settings } from './panels/Settings'
+import { TimerCard } from './panels/TimerCard'
 import Room from './Room'
 
 /**
  * The room has three moments:
- *  - focus: camera locked on desk + window; only the clock can be tapped (pause, finish).
+ *  - focus: desk view; she sets her time and presses Start, then pause / finish. Free look anytime.
+ *  Any time, tapping the bookshelf brings it to the middle of the screen to pick a book.
  *  - after: re-rate, name the book, note to future you.
  *  - free: look around; open the journal or settings; start a new check-in.
  */
@@ -33,12 +36,6 @@ const sheet = {
   transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] as const },
 }
 
-/** mm:ss from milliseconds (rounded up, so 0:00 shows only when time is up). */
-const fmt = (ms: number) => {
-  const t = Math.ceil(ms / 1000)
-  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`
-}
-
 export function RoomScreen({ sessionId, initialPanel = null, onCheckIn }: Props) {
   const { profile, sessions } = useElysium()
   const reduced = usePrefersReducedMotion()
@@ -51,10 +48,23 @@ export function RoomScreen({ sessionId, initialPanel = null, onCheckIn }: Props)
   const [recenter, setRecenter] = useState(0)
   const [lampOn, setLampOn] = useState(true)
   const toggleLamp = () => setLampOn((v) => !v)
+  const [shelf, setShelf] = useState(false)
+  const [bookId, setBookId] = useState<string | null>(null)
+  const closeShelf = () => {
+    setShelf(false)
+    setBookId(null)
+    setRecenter((n) => n + 1)
+  }
 
   const feeling = session ? feelingById(session.feeling) : null
   const firstBlock = feeling?.shortBlock ? Math.min(ANXIOUS_FIRST_BLOCK, profile.timerMinutes) : profile.timerMinutes
-  const timer = useSessionTimer(stage === 'focus', firstBlock, profile.timerMinutes)
+  const timer = useSessionTimer(stage === 'focus')
+  const suggested = timer.blocks === 0 ? firstBlock : profile.timerMinutes
+  function startBlock(minutes: number) {
+    if (minutes !== suggested || !feeling?.shortBlock || timer.blocks > 0) updateProfile({ timerMinutes: minutes })
+    timer.start(minutes)
+  }
+  const book = bookId ? sessions.find((s) => s.id === bookId) : undefined
 
 
   function finish() {
@@ -70,17 +80,24 @@ export function RoomScreen({ sessionId, initialPanel = null, onCheckIn }: Props)
       <Room
         mode={inSession ? 'focus' : 'free'}
         clock={timer.clock}
-        onClock={timer.togglePause}
+        onClock={timer.phase === 'ready' ? () => startBlock(suggested) : timer.togglePause}
         breakTime={breakTime}
         hideSessionId={stage !== 'free' ? sessionId : undefined}
         freshId={fresh}
         recenter={recenter}
         lampOn={lampOn}
         onLamp={toggleLamp}
+        shelfView={shelf}
+        onShelf={() => {
+          setShelf(true)
+          setPanel(null)
+        }}
+        selectedBookId={bookId}
+        onBook={setBookId}
       />
 
       {/* Free look: the only place for choices. */}
-      {stage === 'free' && (
+      {stage === 'free' && !shelf && (
         <div className="room-ui">
           <button className="room-ui__btn room-ui__btn--primary" onClick={onCheckIn}>
             Check in
@@ -100,36 +117,45 @@ export function RoomScreen({ sessionId, initialPanel = null, onCheckIn }: Props)
       {inSession && (
         <div className="room-ui room-ui--end">
           <div className="session-side">
-            <button className="room-ui__btn" onClick={() => setRecenter((n) => n + 1)}>
+            <button className="room-ui__btn" onClick={shelf ? closeShelf : () => setRecenter((n) => n + 1)}>
               Back to my desk
             </button>
-            <section className={`card timer ${timer.paused ? 'is-paused' : ''} ${timer.phase !== 'focus' ? 'is-break' : ''}`} aria-label="Session timer">
-              <p className="timer__label">{timer.paused ? 'Paused' : timer.phase === 'focus' ? 'Focus' : timer.phase === 'break' ? 'Break' : 'Break over'}</p>
-              <p className="timer__time" role="timer" aria-live="off">
-                {fmt(timer.msLeft)}
-              </p>
-              <div className="timer__actions">
-                <button className="btn btn--ghost btn--small" onClick={timer.togglePause} disabled={timer.phase === 'between'}>
-                  {timer.paused ? 'Resume' : 'Pause'}
-                </button>
-                <button className="btn btn--small" onClick={finish}>
-                  Finish
-                </button>
-              </div>
-            </section>
+            <TimerCard
+              key={timer.blocks}
+              timer={timer}
+              suggested={suggested}
+              hint={timer.blocks === 0 && feeling?.shortBlock ? 'Starting small helps. You can always keep going.' : undefined}
+              onStart={startBlock}
+              onFinish={finish}
+            />
           </div>
         </div>
       )}
-      {inSession && timer.phase === 'focus' && (
-        <p className="room-hint room-hint--fade">Drag to look around · scroll to zoom</p>
+      {inSession && !shelf && (timer.phase === 'focus' || timer.phase === 'ready') && (
+        <p className="room-hint room-hint--fade">Drag to look around · scroll to zoom · tap the bookshelf</p>
       )}
+      {shelf && stage === 'free' && (
+        <div className="room-ui room-ui--end">
+          <button className="room-ui__btn" onClick={closeShelf}>
+            Back to my room
+          </button>
+        </div>
+      )}
+      {shelf && !book && <p className="room-hint shelf-hint">Tap a book to open it</p>}
+      <AnimatePresence>
+        {shelf && book && (
+          <motion.div key={book.id} {...sheet} className="book-card-wrap">
+            <BookCard session={book} onClose={() => setBookId(null)} />
+          </motion.div>
+        )}
+      </AnimatePresence>
       <AnimatePresence>
         {inSession && timer.phase === 'between' && (
           <motion.div key="between" className="card clock-menu" role="dialog" aria-label="Break is over" {...sheet}>
             <p>Break’s over. How about another round?</p>
             <div className="row">
               <button className="btn" onClick={timer.keepGoing}>
-                Keep going ({profile.timerMinutes} min)
+                Keep going
               </button>
               <button className="btn btn--ghost" onClick={finish}>
                 Finish for now
@@ -168,9 +194,9 @@ export function RoomScreen({ sessionId, initialPanel = null, onCheckIn }: Props)
         )}
       </AnimatePresence>
 
-      {stage === 'free' && !panel && (
+      {stage === 'free' && !panel && !shelf && (
         <p className={`room-hint ${toast ? 'room-hint--toast' : ''}`} role="status" onAnimationEnd={() => setToast(null)}>
-          {toast ?? 'Drag to look around · scroll to zoom · tap the lamp'}
+          {toast ?? 'Drag to look around · scroll to zoom · tap the lamp or the bookshelf'}
         </p>
       )}
     </div>

@@ -596,3 +596,23 @@ p { margin: 0; }
   animation: lampHint 2.4s ease-in-out infinite;
 }
 @keyframes lampHint { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+/* v4: set-your-time timer */
+.timer--set { gap: 8px; }
+.timer__set { display: flex; align-items: center; gap: 8px; }
+.timer__step { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line, rgba(0,0,0,0.12)); background: rgba(255,255,255,0.7); font-size: 1.2rem; font-weight: 700; color: var(--ink); cursor: pointer; }
+.timer__step:disabled { opacity: 0.4; cursor: default; }
+.timer__input { display: flex; align-items: baseline; gap: 4px; }
+.timer__input input.timer__time { width: 2.6em; text-align: center; border: none; border-bottom: 2px solid var(--accent-soft); background: transparent; padding: 0; font-family: inherit; }
+.timer__input input.timer__time:focus { outline: none; border-bottom-color: var(--accent); }
+.timer__unit { font-weight: 700; color: var(--ink-soft); }
+.timer__presets { display: flex; gap: 6px; }
+.chip--small { padding: 4px 10px; font-size: 0.85rem; }
+.timer__hint { font-size: 0.8rem; color: var(--ink-soft); max-width: 200px; text-align: center; }
+
+/* v4: bookshelf view and book card */
+.book-card { position: absolute; left: 24px; bottom: 24px; max-width: 320px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; z-index: 5; }
+.book-card h3 { margin: 0; font-size: 1.15rem; }
+.book-card p { margin: 0; }
+.book-card__swatch { width: 28px; height: 6px; border-radius: 3px; }
+.shelf-hint { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); }

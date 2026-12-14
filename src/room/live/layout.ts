@@ -71,3 +71,12 @@ const CABIN_CAMERA: CameraPoses = {
 }
 
 export const cameraFor = (style: RoomStyleId): CameraPoses => (style === 'cabin' ? CABIN_CAMERA : BASE_CAMERA)
+
+/** The camera pose that puts the bookshelf in the middle of the screen, facing her. */
+export function shelfPose(l: Layout): { pos: V3; target: V3 } {
+  const { pos, rotY, scale, topY } = l.shelf
+  const h = topY * scale
+  const centre: V3 = [pos[0], h / 2 + 0.05, pos[2]]
+  const dist = (h / 2 + 0.25) / Math.tan((22.5 * Math.PI) / 180) + 0.3
+  return { pos: [pos[0] + Math.sin(rotY) * dist, centre[1] + 0.1, pos[2] + Math.cos(rotY) * dist], target: centre }
+}
