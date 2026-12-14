@@ -12,7 +12,7 @@ Built for the **Girls Who Code Hackathon**, women's health and wellness track, t
 | --- | --- | --- |
 | ![House](docs/screenshots/04-house.png) | ![Ink & Watercolor room](docs/screenshots/05-room-ink-watercolor.png) | ![Cozy Cocoa room](docs/screenshots/06-room-cozy-cocoa.png) |
 
-Live site: https://elysium-silk-ten.vercel.app (deploys automatically from `main` on Vercel).
+Live site: https://elysium-space.vercel.app (deploys automatically from `main` on Vercel).
 
 ## Status
 
