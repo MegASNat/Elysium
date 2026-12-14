@@ -3,6 +3,16 @@
 All notable changes, newest first. Every session (human or AI) adds an entry here.
 Format: date, a short title, then bullets. Link decision records when relevant.
 
+## 2026-12-14: Fixes after Meg tried v6
+- Web address without "silk-ten": https://elysium-space.vercel.app (plain elysium.vercel.app is
+  owned by another Vercel team). The old address still works.
+- Button text was unreadable: the v6 `.btn` rule came after `.btn--ghost` / `.btn--brave` and
+  painted them terracotta, so ghost buttons had terracotta text on terracotta. Each variant now
+  sets its own colours after `.btn`; brave buttons are a deep rose with white text.
+- The open settings gear no longer turns into a dark purple disc: selected room buttons stay
+  white with a terracotta ring and icon.
+- Tree tops are covered: extra leaves are laid over the upper half of each crown's outline.
+
 ## 2026-12-14: Version 6, Golden Hour Haze
 - Meg didn't like the vintage look (palettes didn't match, screens felt separate). She picked
   "Golden Hour Haze" from three mockups: https://claude.ai/artifact/SgeRaRDeeiLwS4jEgqniuh
