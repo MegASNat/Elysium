@@ -4,7 +4,7 @@ import { FEELINGS, type Feeling } from './feelings'
 import { ReadinessScale } from './ReadinessScale'
 import { useElysium } from '../state/store'
 import { daysUntil, pastNotes } from '../state/stats'
-import { ANXIOUS_FIRST_BLOCK } from '../state/catalog'
+import { ANXIOUS_FIRST_BLOCK, TREE_PAUSE_MESSAGE } from '../state/catalog'
 
 /**
  * The check-in ritual (1 to 3 minutes):
@@ -73,6 +73,7 @@ export function CheckIn({ onStart }: Props) {
                 this week a little easier.
               </p>
             )}
+            {sessions.length === 0 && <p className="notice">{TREE_PAUSE_MESSAGE}</p>}
             <button className="btn" onClick={() => setStep('feeling')}>
               Begin check-in
             </button>

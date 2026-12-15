@@ -9,6 +9,7 @@ import { braveCount } from '../state/stats'
 import { AfterPanel } from './panels/AfterPanel'
 import { Journal } from './panels/Journal'
 import { BookCard } from './panels/BookCard'
+import { TreeCard } from './panels/TreeCard'
 import { Settings } from './panels/Settings'
 import { TimerCard } from './panels/TimerCard'
 import Room from './Room'
@@ -63,6 +64,7 @@ export function RoomScreen({ sessionId, initialPanel = null, onCheckIn }: Props)
   const toggleLamp = () => setLampOn((v) => !v)
   const [shelf, setShelf] = useState(false)
   const [bookId, setBookId] = useState<string | null>(null)
+  const [treeOpen, setTreeOpen] = useState(false)
   const closeShelf = () => {
     setShelf(false)
     setBookId(null)
@@ -104,7 +106,9 @@ export function RoomScreen({ sessionId, initialPanel = null, onCheckIn }: Props)
         onShelf={() => {
           setShelf(true)
           setPanel(null)
+          setTreeOpen(false)
         }}
+        onTree={() => setTreeOpen(true)}
         selectedBookId={bookId}
         onBook={setBookId}
       />
@@ -156,6 +160,13 @@ export function RoomScreen({ sessionId, initialPanel = null, onCheckIn }: Props)
         </div>
       )}
       {shelf && !book && <p className="room-hint shelf-hint">Tap a book to open it</p>}
+      <AnimatePresence>
+        {treeOpen && !shelf && (
+          <motion.div key="tree" {...sheet} className="book-card-wrap">
+            <TreeCard onClose={() => setTreeOpen(false)} />
+          </motion.div>
+        )}
+      </AnimatePresence>
       <AnimatePresence>
         {shelf && book && (
           <motion.div key={book.id} {...sheet} className="book-card-wrap">

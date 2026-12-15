@@ -18,7 +18,10 @@ export const TREES: { id: TreeId; name: string; blurb: string; leaf: string; acc
   { id: 'blossom', name: 'Blossom bonsai', blurb: 'Pink blossoms over soft moss', leaf: '#f48fb1', accent: '#8fc3c4' },
 ]
 
-export const TREE_MESSAGE = 'Your tree grows each week you show up for yourself. If you take a break, it simply waits for you.'
+export const TREE_MESSAGE = 'Your tree starts as a seed in its pot and grows each week you show up for yourself. If you take a break, it simply waits for you.'
+/** No streaks: missing days pauses the tree, it never wilts or resets. Shown at the first check-in, in Settings and on the tree. */
+export const TREE_PAUSE_MESSAGE =
+  'There’s no streak to lose here. If you miss a day or a week, your tree just pauses and waits for you. It never wilts, and every brave start still counts.'
 
 export const COMPANIONS: { id: CompanionId; name: string; blurb: string; fur: string; belly: string }[] = [
   { id: 'cat', name: 'Cat', blurb: 'Curls up and purrs while you work', fur: '#e0a46b', belly: '#f6e6d2' },

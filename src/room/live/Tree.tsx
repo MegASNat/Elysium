@@ -405,12 +405,17 @@ function Pot({ kind, colors }: { kind: Kind['pot']; colors: string[] }) {
   )
 }
 
-export function Tree({ kind, stage }: { kind: TreeId; stage: number }) {
+/**
+ * Stage 0 is just the pot with soil: the seed is planted. From stage 1 the tree appears and
+ * fills out week by week. Tapping it (or its pot) calls `onClick`.
+ */
+export function Tree({ kind, stage, onClick }: { kind: TreeId; stage: number; onClick?: () => void }) {
   const LAYOUT = useLayout()
   const k = KINDS[kind] ?? KINDS.olive
   const crown = useRef<THREE.Group>(null)
   const leavesRef = useRef<THREE.InstancedMesh>(null)
-  const grown = Math.min(1, stage / TREE_STAGES) // 0..1
+  const planted = stage === 0 // only the pot for now
+  const grown = Math.min(1, Math.max(0, stage - 1) / (TREE_STAGES - 1)) // 0..1 from stage 1 to 6
   const tree = useMemo(() => buildTree(k, kind === 'olive' ? 3 : kind === 'lemon' ? 9 : 17), [k, kind])
   const leafGeo = useMemo(() => leafGeometry(k.foliage), [k])
   const visible = Math.max(1, Math.round(tree.leaves.length * (0.78 + 0.22 * grown)))
@@ -441,9 +446,27 @@ export function Tree({ kind, stage }: { kind: TreeId; stage: number }) {
 
   const scale = 0.6 + 0.4 * grown
   return (
-    <group position={LAYOUT.tree.pos}>
+    <group
+      position={LAYOUT.tree.pos}
+      onClick={
+        onClick &&
+        ((e) => {
+          e.stopPropagation()
+          onClick()
+        })
+      }
+      onPointerOver={onClick && (() => (document.body.style.cursor = 'pointer'))}
+      onPointerOut={onClick && (() => (document.body.style.cursor = ''))}
+    >
       <Pot kind={k.pot} colors={k.colors} />
-      <group ref={crown} position={[0, k.soilY, 0]} scale={scale}>
+      {/* an invisible tap target the size of the grown tree, so the pot alone is easy to tap too */}
+      {onClick && (
+        <mesh position={[0, planted ? 0.4 : 0.9, 0]}>
+          <cylinderGeometry args={[0.42, 0.42, planted ? 0.8 : 1.8, 12]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      )}
+      <group ref={crown} position={[0, k.soilY, 0]} scale={scale} visible={!planted}>
         <mesh geometry={tree.bark}>
           <meshStandardMaterial color={k.bark} roughness={0.95} />
         </mesh>

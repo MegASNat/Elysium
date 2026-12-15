@@ -3,6 +3,13 @@
 All notable changes, newest first. Every session (human or AI) adds an entry here.
 Format: date, a short title, then bullets. Link decision records when relevant.
 
+## 2026-12-15: The tree pauses, it never wilts
+- Every house starts with the tree's empty pot (soil only). The tree appears at the first grown week
+  and fills out up to stage 6.
+- No streaks: a gentle note says missed days only pause the tree. It's shown on the very first
+  check-in, under Tree in Settings, and on a new tree card (tap the tree or its pot, in free or focus mode).
+- Same Golden Hour card styles; no break reminders.
+
 ## 2026-12-15: Warmer, cozier rooms (Blender)
 - Cabin and Parisian apartment rebaked with golden-hour light: warmer sun, peach sky fill, stronger amber lamp.
 - New warm extras in both houses: fairy lights in soft swags along the side walls (and under the Cabin's

@@ -181,7 +181,9 @@ Design rules: choose before or after a session, never during. Never punish. The 
 - A start after anxious, overwhelmed or unsure is a **brave start** and adds a book to the shelf,
   with its name (or date and feeling) on the spine. Calm starts add none.
 - "N brave starts" plaque on the shelf. The count never resets.
-- The tree grows one stage (of 6) for each week with 3 or more brave starts. It never wilts.
+- The tree starts as a seed: stage 0 is only its pot with soil. It grows one stage (of 6) for each week
+  with 3 or more brave starts. No streaks: a missed day or week only pauses it. It never wilts or resets.
+  This is said at the first check-in, in Settings, and on a card when she taps the tree (2026-12-15).
 - Journal: brave starts, this week, tree stage, payoff ("you felt better afterward X out of Y
   times"), notes from past you, and the book list.
 - The window shows the real time of day (morning, day, sunset, night) and the chosen weather.

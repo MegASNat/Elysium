@@ -345,6 +345,8 @@ export type RoomProps = {
   onShelf?: () => void
   selectedBookId?: string | null
   onBook?: (id: string | null) => void
+  /** Tapping the tree opens its card. */
+  onTree?: () => void
 }
 
 export function Room({
@@ -361,6 +363,7 @@ export function Room({
   onShelf,
   selectedBookId,
   onBook,
+  onTree,
 }: RoomProps) {
   const { profile, sessions } = useElysium()
   const style = profile.style
@@ -396,7 +399,7 @@ export function Room({
         <Suspense fallback={null}>
           <BakedRoom key={style} style={style} theme={theme} palette={profile.palette} shared={shared} lampOn={lampOn} onLamp={onLamp} />
           <Books sessions={onShelfBooks} freshId={freshId} shelfView={shelfView} selectedId={selectedBookId} onShelf={onShelf} onBook={onBook} />
-          <Tree kind={profile.tree} stage={stage} />
+          <Tree kind={profile.tree} stage={stage} onClick={shelfView ? undefined : onTree} />
           <DeskClock state={clock} onClick={onClock} clickable={mode === 'focus'} />
           {cabin ? (
             <Outdoors weather={profile.weather} tod={tod} still={reduced} setting={style === 'parisian' ? 'city' : 'meadow'} />

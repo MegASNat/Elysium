@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { PALETTES, TIMER_OPTIONS, TREES, WEATHERS } from '../../state/catalog'
+import { PALETTES, TIMER_OPTIONS, TREE_PAUSE_MESSAGE, TREES, WEATHERS } from '../../state/catalog'
 import { demoSessions } from '../../state/demo'
 import { clearAllData, newId, replaceSessions, updateProfile, useElysium } from '../../state/store'
 
@@ -37,6 +37,7 @@ export function Settings({ onClose }: { onClose: () => void }) {
       </div>
 
       <h3>Tree</h3>
+      <p className="small muted">{TREE_PAUSE_MESSAGE}</p>
       <div className="chips">
         {TREES.map((t) => (
           <button key={t.id} className={chip(profile.tree === t.id)} aria-pressed={profile.tree === t.id} onClick={() => updateProfile({ tree: t.id })}>
