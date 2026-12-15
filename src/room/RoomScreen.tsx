@@ -3,10 +3,11 @@ import { useState } from 'react'
 import { feelingById } from '../checkin/feelings'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 import { useSessionTimer } from '../session/useSessionTimer'
-import { ANXIOUS_FIRST_BLOCK } from '../state/catalog'
+import { ANXIOUS_FIRST_BLOCK, REWARDS } from '../state/catalog'
 import { updateProfile, useElysium } from '../state/store'
-import { braveCount } from '../state/stats'
+import { braveCount, treeStage } from '../state/stats'
 import { AfterPanel } from './panels/AfterPanel'
+import { Decorate } from './panels/Decorate'
 import { Journal } from './panels/Journal'
 import { BookCard } from './panels/BookCard'
 import { TreeCard } from './panels/TreeCard'
@@ -22,12 +23,14 @@ import Room from './Room'
  *  - free: look around; open the journal or settings; start a new check-in.
  */
 type Stage = 'focus' | 'after' | 'free'
-type Panel = 'journal' | 'settings' | null
+type Panel = 'journal' | 'settings' | 'decorate' | null
 
 type Props = {
   sessionId?: string
   initialPanel?: Panel
   onCheckIn: () => void
+  /** Back to the house list, to pick another house (v8). */
+  onChangeHouse: () => void
 }
 
 const sheet = {
@@ -50,7 +53,7 @@ function GearButton({ open, onClick }: { open: boolean; onClick: () => void }) {
   )
 }
 
-export function RoomScreen({ sessionId, initialPanel = null, onCheckIn }: Props) {
+export function RoomScreen({ sessionId, initialPanel = null, onCheckIn, onChangeHouse }: Props) {
   const { profile, sessions } = useElysium()
   const reduced = usePrefersReducedMotion()
   const session = sessions.find((s) => s.id === sessionId)
@@ -80,6 +83,13 @@ export function RoomScreen({ sessionId, initialPanel = null, onCheckIn }: Props)
     timer.start(minutes)
   }
   const book = bookId ? sessions.find((s) => s.id === bookId) : undefined
+  // Gifts for coming back: a small dot on Decorate when her tree opened something new.
+  const treeNow = treeStage(sessions)
+  const newGift = REWARDS.some((r) => r.stage <= treeNow && r.stage > (profile.seenGiftStage ?? 0))
+  function togglePanel(p: Exclude<Panel, null>) {
+    if (p === 'decorate' && newGift) updateProfile({ seenGiftStage: treeNow })
+    setPanel(panel === p ? null : p)
+  }
 
 
   function finish() {
@@ -108,7 +118,10 @@ export function RoomScreen({ sessionId, initialPanel = null, onCheckIn }: Props)
           setPanel(null)
           setTreeOpen(false)
         }}
-        onTree={() => setTreeOpen(true)}
+        onTree={() => {
+          setTreeOpen(true)
+          setPanel(null)
+        }}
         selectedBookId={bookId}
         onBook={setBookId}
       />
@@ -122,6 +135,13 @@ export function RoomScreen({ sessionId, initialPanel = null, onCheckIn }: Props)
           <div className="room-ui__styles">
             <button className={`room-ui__btn ${panel === 'journal' ? 'is-selected' : ''}`} onClick={() => setPanel(panel === 'journal' ? null : 'journal')}>
               Journal
+            </button>
+            <button className={`room-ui__btn ${panel === 'decorate' ? 'is-selected' : ''}`} onClick={() => togglePanel('decorate')}>
+              Decorate
+              {newGift && <span className="new-dot" aria-label="new gift" />}
+            </button>
+            <button className="room-ui__btn" onClick={onChangeHouse}>
+              Change house
             </button>
             <GearButton open={panel === 'settings'} onClick={() => setPanel(panel === 'settings' ? null : 'settings')} />
           </div>
@@ -137,6 +157,12 @@ export function RoomScreen({ sessionId, initialPanel = null, onCheckIn }: Props)
               <button className="room-ui__btn" onClick={shelf ? closeShelf : () => setRecenter((n) => n + 1)}>
                 Back to my desk
               </button>
+              {/* Only before the timer starts, so a running block is never lost. */}
+              {timer.phase === 'ready' && !shelf && (
+                <button className="room-ui__btn" onClick={onChangeHouse}>
+                  Change house
+                </button>
+              )}
             </div>
             <TimerCard
               key={timer.blocks}
@@ -214,7 +240,13 @@ export function RoomScreen({ sessionId, initialPanel = null, onCheckIn }: Props)
         )}
         {panel && (stage === 'free' || (inSession && panel === 'settings')) && (
           <motion.div key={panel} className={`sheet-wrap ${inSession ? 'sheet-wrap--left' : 'sheet-wrap--side'}`} {...sheet}>
-            {panel === 'journal' ? <Journal onClose={() => setPanel(null)} /> : <Settings onClose={() => setPanel(null)} />}
+            {panel === 'journal' ? (
+              <Journal onClose={() => setPanel(null)} />
+            ) : panel === 'decorate' ? (
+              <Decorate onClose={() => setPanel(null)} />
+            ) : (
+              <Settings onClose={() => setPanel(null)} />
+            )}
           </motion.div>
         )}
       </AnimatePresence>

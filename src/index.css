@@ -663,3 +663,21 @@ h1, h2, h3, .timer__time { font-family: var(--font-title); font-weight: 700; }
   background: radial-gradient(ellipse 85% 80% at 50% 50%, transparent 60%, rgba(244, 185, 189, 0.32) 100%);
 }
 .room-screen .sheet, .room-screen .book-card { background: rgba(255, 250, 246, 0.86); }
+
+/* v8: gifts for coming back (Decorate panel) and the new-gift dot. Same glass and chips as v6. */
+.gift-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+.gift {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px;
+  padding: 10px 12px; border-radius: 16px;
+  background: rgba(255, 255, 255, 0.55); border: 1px solid rgba(255, 255, 255, 0.85);
+}
+.gift__text { display: grid; gap: 2px; min-width: 0; flex: 1 1 160px; }
+.gift .chips { gap: 6px; }
+.gift .chip { padding: 5px 11px; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px; }
+.gift__dot { width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 6px currentColor; }
+.gift.is-locked { opacity: 0.62; }
+.gift__lock { padding: 4px 10px; border-radius: 999px; border: 1px dashed rgba(120, 90, 110, 0.35); }
+.new-dot {
+  display: inline-block; width: 8px; height: 8px; margin-left: 6px; vertical-align: 2px;
+  border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9);
+}

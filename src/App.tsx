@@ -35,6 +35,8 @@ export default function App() {
   const first: View = !profile.username || !isUnlocked() ? 'account' : profile.setupDone ? 'checkin' : 'setup'
   const [view, setView] = useState<View>(first)
   const [sessionId, setSessionId] = useState<string | undefined>()
+  // Coming back from a room to pick another house: the house is already open.
+  const [returning, setReturning] = useState(false)
   // If her data is erased while signed out, go back to sign-up.
   const shown: View = !profile.username ? 'account' : view
 
@@ -50,6 +52,7 @@ export default function App() {
       brave: r.feeling.brave,
     })
     setSessionId(id)
+    setReturning(false)
     setView('house')
   }
 
@@ -76,6 +79,7 @@ export default function App() {
         {shown === 'house' && (
           <motion.main key="house" className="stage" {...fade}>
             <HouseScreen
+              startOpen={returning}
               onEnter={(style) => {
                 updateProfile({ style })
                 setView('room')
@@ -86,7 +90,14 @@ export default function App() {
         {shown === 'room' && (
           <motion.div key={`room-${sessionId ?? 'free'}`} {...fade}>
             <Suspense fallback={<p className="stage">Opening the door…</p>}>
-              <RoomScreen sessionId={sessionId} onCheckIn={() => setView('checkin')} />
+              <RoomScreen
+                sessionId={sessionId}
+                onCheckIn={() => setView('checkin')}
+                onChangeHouse={() => {
+                  setReturning(true)
+                  setView('house')
+                }}
+              />
             </Suspense>
           </motion.div>
         )}

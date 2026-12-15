@@ -9,8 +9,8 @@ import { HOUSES, HOUSE_ROOMS, type RoomStyleId } from './rooms'
  */
 const ease = [0.22, 1, 0.36, 1] as const
 
-export function HouseScreen({ onEnter }: { onEnter: (style: RoomStyleId) => void }) {
-  const [open, setOpen] = useState(false)
+export function HouseScreen({ onEnter, startOpen = false }: { onEnter: (style: RoomStyleId) => void; startOpen?: boolean }) {
+  const [open, setOpen] = useState(startOpen)
 
   return (
     <div className="house">
