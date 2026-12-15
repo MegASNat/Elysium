@@ -21,6 +21,12 @@ export type Profile = {
   timerMinutes: number
   muteEncouragement: boolean
   exams: { id: string; name: string; date: string }[] // date: YYYY-MM-DD
+  /** Gifts she has placed in her room (ids from REWARDS). */
+  decor?: string[]
+  /** Colour of the drifting fireflies once that gift is open (FIREFLY_COLORS id). */
+  fireflyColor?: string
+  /** Highest tree stage whose gifts she has already seen, for the "new gift" dot. */
+  seenGiftStage?: number
 }
 
 /** One study session. Created when she presses "I'll start anyway". */

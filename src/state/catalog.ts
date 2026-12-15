@@ -39,3 +39,26 @@ export const WEATHERS: { id: WeatherId; name: string }[] = [
 export const TIMER_OPTIONS = [15, 25, 45]
 export const BREAK_MINUTES = 5
 export const ANXIOUS_FIRST_BLOCK = 10
+
+/**
+ * Gifts for coming back (v8). Each opens when the tree reaches a stage, and the tree only
+ * grows (one stage per week with 3 brave starts), so nothing is ever taken away.
+ * Roughly: stage 1 ≈ your first good week, stage 4 ≈ a month of showing up.
+ */
+export type Reward = { id: string; name: string; blurb: string; stage: number; kind: 'decor' | 'fireflies' }
+export const REWARDS: Reward[] = [
+  { id: 'notebooks', name: 'Stack of notebooks', blurb: 'Three notebooks on your desk', stage: 1, kind: 'decor' },
+  { id: 'pencils', name: 'Pencil cup', blurb: 'Pencils and a pen in a little cup', stage: 1, kind: 'decor' },
+  { id: 'fireflies', name: 'Firefly colours', blurb: 'Gold, rose, mint or lilac light', stage: 2, kind: 'fireflies' },
+  { id: 'globe', name: 'Desk globe', blurb: 'A small globe for faraway thoughts', stage: 3, kind: 'decor' },
+  { id: 'cushion', name: 'Floor cushion', blurb: 'A soft cushion by the armchair', stage: 4, kind: 'decor' },
+  { id: 'mug', name: 'Warm mug', blurb: 'Something cozy to sip while you study', stage: 5, kind: 'decor' },
+  { id: 'star', name: 'Star lantern', blurb: 'A glowing star on top of your bookshelf', stage: 6, kind: 'decor' },
+]
+
+export const FIREFLY_COLORS: { id: string; name: string; color: string }[] = [
+  { id: 'gold', name: 'Gold', color: '#ffd27a' },
+  { id: 'rose', name: 'Rose', color: '#ffb0c4' },
+  { id: 'mint', name: 'Mint', color: '#b4f2cf' },
+  { id: 'lilac', name: 'Lilac', color: '#d6c6ff' },
+]
