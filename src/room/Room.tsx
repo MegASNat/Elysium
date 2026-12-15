@@ -6,11 +6,12 @@ import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { HOUSES, type RoomStyleId } from '../house/rooms'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
-import { PALETTES } from '../state/catalog'
+import { FIREFLY_COLORS, PALETTES, REWARDS } from '../state/catalog'
 import { useElysium } from '../state/store'
 import { treeStage } from '../state/stats'
 import type { PaletteId } from '../state/types'
 import { Books } from './live/Books'
+import { Decor } from './live/Decor'
 import { DeskClock, type ClockState } from './live/DeskClock'
 import { cameraFor, layoutFor, shelfPose, type CameraPoses } from './live/layout'
 import { Fireflies } from './live/Fireflies'
@@ -377,6 +378,10 @@ export function Room({
   const shared = useMemo<Shared>(() => ({ tint: { value: new THREE.Color(...TOD_TINT[timeOfDay()]) }, lampOff: { value: 0 } }), [])
   const onShelfBooks = useMemo(() => sessions.filter((s) => s.id !== hideSessionId), [sessions, hideSessionId])
   const stage = useMemo(() => treeStage(sessions), [sessions])
+  // Gifts she placed (only ones her tree has opened) and her firefly colour.
+  const decor = useMemo(() => (profile.decor ?? []).filter((id) => (REWARDS.find((r) => r.id === id)?.stage ?? 99) <= stage), [profile.decor, stage])
+  const fireflyGift = REWARDS.find((r) => r.kind === 'fireflies')
+  const fireflyColor = fireflyGift && stage >= fireflyGift.stage ? FIREFLY_COLORS.find((c) => c.id === profile.fireflyColor)?.color : undefined
 
   // The window follows her real clock.
   useEffect(() => {
@@ -400,6 +405,7 @@ export function Room({
           <BakedRoom key={style} style={style} theme={theme} palette={profile.palette} shared={shared} lampOn={lampOn} onLamp={onLamp} />
           <Books sessions={onShelfBooks} freshId={freshId} shelfView={shelfView} selectedId={selectedBookId} onShelf={onShelf} onBook={onBook} />
           <Tree kind={profile.tree} stage={stage} onClick={shelfView ? undefined : onTree} />
+          {cabin && <Decor items={decor} />}
           <DeskClock state={clock} onClick={onClock} clickable={mode === 'focus'} />
           {cabin ? (
             <Outdoors weather={profile.weather} tod={tod} still={reduced} setting={style === 'parisian' ? 'city' : 'meadow'} />
@@ -413,9 +419,9 @@ export function Room({
         {/* A little warm magic: golden motes drifting through both houses. */}
         {cabin && (
           <>
-            <Fireflies still={reduced} night={tod === 'night' || tod === 'sunset'} count={30} />
+            <Fireflies still={reduced} night={tod === 'night' || tod === 'sunset'} count={30} color={fireflyColor} />
             {/* a few more around the desk and window, where her eyes rest while she studies */}
-            <Fireflies still={reduced} night={tod === 'night' || tod === 'sunset'} count={18} min={[-1.7, 0.95, -4.05]} max={[1.9, 2.7, -2.7]} scatter={29} />
+            <Fireflies still={reduced} night={tod === 'night' || tod === 'sunset'} count={18} color={fireflyColor} min={[-1.7, 0.95, -4.05]} max={[1.9, 2.7, -2.7]} scatter={29} />
           </>
         )}
         <TintDriver shared={shared} tod={tod} warm={breakTime} still={reduced} />

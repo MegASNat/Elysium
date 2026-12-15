@@ -14,6 +14,7 @@ export function Fireflies({
   still = false,
   night = false,
   scatter = 7,
+  color = '#ffd27a',
 }: {
   count?: number
   min?: [number, number, number]
@@ -22,6 +23,7 @@ export function Fireflies({
   night?: boolean
   /** Different seeds scatter different swarms. */
   scatter?: number
+  color?: string
 }) {
   const mat = useRef<THREE.ShaderMaterial>(null)
   const geo = useMemo(() => {
@@ -57,6 +59,7 @@ export function Fireflies({
     if (!u) return
     if (!still) u.time.value += dt
     u.strength.value = night ? 1.25 : 0.8
+    u.color.value.set(color)
     u.scale.value = state.size.height * state.viewport.dpr
   })
 
