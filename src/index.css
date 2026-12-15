@@ -714,3 +714,7 @@ h1, h2, h3, .timer__time { font-family: var(--font-title); font-weight: 700; }
 @media (prefers-reduced-motion: reduce) {
   .room-ui__btn.decorate-btn::after, .decorate-btn.has-gift, .decorate-btn.has-gift .decorate-btn__icon { animation: none; }
 }
+
+/* v8.2: sheets sit above the 3D room's floating labels ("Try me"), and the after-session nudge. */
+.sheet-wrap { z-index: 6; }
+.after-nudge { margin: 0; color: #a8553f; font-weight: 700; }

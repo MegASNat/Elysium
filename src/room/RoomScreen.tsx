@@ -103,7 +103,8 @@ export function RoomScreen({ sessionId, initialPanel = null, onCheckIn, onChange
   return (
     <div className={`room-screen ${inSession ? 'is-focus' : ''}`}>
       <Room
-        mode={inSession ? 'focus' : 'free'}
+        // The camera stays at the desk while she rates the session; it steps back only once it's saved.
+        mode={stage === 'free' ? 'free' : 'focus'}
         clock={timer.clock}
         onClock={timer.phase === 'ready' ? () => startBlock(suggested) : timer.togglePause}
         breakTime={breakTime}

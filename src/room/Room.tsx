@@ -306,15 +306,18 @@ function CameraRig({
 
   useFrame((_, dt) => {
     if (settled.current) return
-    const k = still ? 1 : 1 - Math.exp(-1.8 * dt)
+    // The walk-in from the whole house to the desk runs quicker than other camera moves.
+    const k = still ? 1 : 1 - Math.exp((intro && mode === 'focus' ? -3.2 : -1.8) * dt)
     camera.position.lerp(goalPos, k)
     look.current.lerp(goalTarget, k)
     camera.lookAt(look.current)
-    if (camera.position.distanceTo(goalPos) < 0.01 && look.current.distanceTo(goalTarget) < 0.01) {
+    // The house pause only needs a rough arrival, so the walk-in doesn't crawl through its last centimetres.
+    const near = phase === 'house' ? 0.25 : 0.01
+    if (camera.position.distanceTo(goalPos) < near && look.current.distanceTo(goalTarget) < near) {
       settled.current = true
       if (shelf) return // held still in front of the shelf
       if (phase === 'house') {
-        setTimeout(() => setPhase('goal'), 1600)
+        setTimeout(() => setPhase('goal'), 350)
         return
       }
       if (controls) {

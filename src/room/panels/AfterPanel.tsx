@@ -12,11 +12,15 @@ export function AfterPanel({ session, focusedMinutes, onSaved }: { session: Sess
   const [after, setAfter] = useState<number | null>(null)
   const [title, setTitle] = useState('')
   const [note, setNote] = useState('')
+  const [nudge, setNudge] = useState(false)
   const feeling = feelingById(session.feeling)
   const date = new Date(session.startedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
 
   function save() {
-    if (after == null) return
+    if (after == null) {
+      setNudge(true)
+      return
+    }
     updateSession(session.id, {
       after,
       focusedMinutes,
@@ -62,7 +66,12 @@ export function AfterPanel({ session, focusedMinutes, onSaved }: { session: Sess
         />
         <span className="small muted">You’ll see it on a hard day.</span>
       </label>
-      <button className={`btn ${session.brave ? 'btn--brave' : ''}`} disabled={after == null} onClick={save}>
+      {nudge && after == null && (
+        <p className="small after-nudge" role="alert">
+          Pick how ready you feel now (1 to 5) first.
+        </p>
+      )}
+      <button className={`btn ${session.brave ? 'btn--brave' : ''}`} aria-disabled={after == null} onClick={save}>
         {session.brave ? 'Put my book on the shelf' : 'Done'}
       </button>
     </section>

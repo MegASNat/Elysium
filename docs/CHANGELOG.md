@@ -3,6 +3,14 @@
 All notable changes, newest first. Every session (human or AI) adds an entry here.
 Format: date, a short title, then bullets. Link decision records when relevant.
 
+## 2026-12-15: Finish fix and a quicker walk-in
+- After Finish the camera now stays at the desk while she rates the session (it used to zoom out to
+  the whole house, which felt like nothing was happening). It steps back only after saving.
+- The save button no longer looks greyed out; pressing it without a rating says "Pick how ready you
+  feel now (1 to 5) first."
+- Sheets sit above the 3D "Try me" label, which used to draw over the after-session card.
+- The walk-in from the whole house to the desk is about twice as fast (shorter pause, quicker glide).
+
 ## 2026-12-15: A Decorate button worth coming back for
 - Decorate is now a gold-to-rose glowing pill with a sparkle icon and a slow shimmer. When a gift is
   waiting it pulses gently and shows a "New gift" badge. Motion turns off with reduced motion.
