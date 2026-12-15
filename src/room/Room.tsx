@@ -13,6 +13,7 @@ import type { PaletteId } from '../state/types'
 import { Books } from './live/Books'
 import { DeskClock, type ClockState } from './live/DeskClock'
 import { cameraFor, layoutFor, shelfPose, type CameraPoses } from './live/layout'
+import { Fireflies } from './live/Fireflies'
 import { Outdoors } from './live/Outdoors'
 import { Tree } from './live/Tree'
 import { timeOfDay, WindowView, type TimeOfDay } from './live/WindowView'
@@ -405,6 +406,14 @@ export function Room({
         </Suspense>
         {theme.extras.dust && !reduced && (
           <Sparkles count={70} scale={[2.2, 2.2, 2.6]} position={[0, 1.6, -2.6]} size={2.4} speed={0.12} color="#fff2c9" opacity={0.8} />
+        )}
+        {/* A little warm magic: golden motes drifting through both houses. */}
+        {cabin && (
+          <>
+            <Fireflies still={reduced} night={tod === 'night' || tod === 'sunset'} count={30} />
+            {/* a few more around the desk and window, where her eyes rest while she studies */}
+            <Fireflies still={reduced} night={tod === 'night' || tod === 'sunset'} count={18} min={[-1.7, 0.95, -4.05]} max={[1.9, 2.7, -2.7]} scatter={29} />
+          </>
         )}
         <TintDriver shared={shared} tod={tod} warm={breakTime} still={reduced} />
         <CameraRig key={style} poses={poses} mode={mode} still={reduced} recenter={recenter} intro={cabin} shelf={shelf} />
