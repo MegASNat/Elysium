@@ -286,15 +286,17 @@ function buildTree(k: Kind, seed: number) {
   leaves.forEach((l) => lb.expandByPoint(lp.setFromMatrixPosition(l.m)))
   const lc = lb.getCenter(new THREE.Vector3())
   const lh = lb.getSize(new THREE.Vector3()).multiplyScalar(0.5)
-  const capCount = Math.round(leaves.length * 0.35)
-  const minCos = Math.cos(THREE.MathUtils.degToRad(75))
+  // A rounded dome, not a flat lid: its height is at least 3/4 of the crown's half width.
+  const domeH = Math.max(lh.y, Math.max(lh.x, lh.z) * 0.75)
+  const capCount = Math.round(leaves.length * 0.6)
+  const minCos = Math.cos(THREE.MathUtils.degToRad(80))
   for (let i = 0; i < capCount; i++) {
     const theta = rand() * Math.PI * 2
     const phi = Math.acos(minCos + rand() * (1 - minCos)) // 0 = straight up
-    const r = 0.72 + rand() * 0.26
+    const r = 0.8 + rand() * 0.22
     const p = new THREE.Vector3(
       lc.x + lh.x * r * Math.sin(phi) * Math.cos(theta),
-      lc.y + lh.y * r * Math.cos(phi),
+      lc.y + domeH * r * Math.cos(phi),
       lc.z + lh.z * r * Math.sin(phi) * Math.sin(theta),
     )
     normal.copy(p).sub(lc).normalize().add(new THREE.Vector3(0, 0.6, 0))
@@ -418,7 +420,8 @@ export function Tree({ kind, stage, onClick }: { kind: TreeId; stage: number; on
   const grown = Math.min(1, Math.max(0, stage - 1) / (TREE_STAGES - 1)) // 0..1 from stage 1 to 6
   const tree = useMemo(() => buildTree(k, kind === 'olive' ? 3 : kind === 'lemon' ? 9 : 17), [k, kind])
   const leafGeo = useMemo(() => leafGeometry(k.foliage), [k])
-  const visible = Math.max(1, Math.round(tree.leaves.length * (0.78 + 0.22 * grown)))
+  // Always the whole crown, top included: the tree grows by size, never by losing its outer leaves.
+  const visible = tree.leaves.length
 
   useLayoutEffect(() => {
     const m = leavesRef.current
