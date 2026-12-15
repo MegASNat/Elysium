@@ -3,6 +3,10 @@
 All notable changes, newest first. Every session (human or AI) adds an entry here.
 Format: date, a short title, then bullets. Link decision records when relevant.
 
+## 2026-12-15: A Decorate button worth coming back for
+- Decorate is now a gold-to-rose glowing pill with a sparkle icon and a slow shimmer. When a gift is
+  waiting it pulses gently and shows a "New gift" badge. Motion turns off with reduced motion.
+
 ## 2026-12-15: Change house + gifts for coming back (v8)
 - **Change house** button to the right of "Back to my desk" (shown before the timer starts, so a running
   block is never lost) and in the free-look bar. It goes back to the house list, already open, so she

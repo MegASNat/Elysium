@@ -136,9 +136,17 @@ export function RoomScreen({ sessionId, initialPanel = null, onCheckIn, onChange
             <button className={`room-ui__btn ${panel === 'journal' ? 'is-selected' : ''}`} onClick={() => setPanel(panel === 'journal' ? null : 'journal')}>
               Journal
             </button>
-            <button className={`room-ui__btn ${panel === 'decorate' ? 'is-selected' : ''}`} onClick={() => togglePanel('decorate')}>
+            <button
+              className={`room-ui__btn decorate-btn ${newGift ? 'has-gift' : ''} ${panel === 'decorate' ? 'is-selected' : ''}`}
+              onClick={() => togglePanel('decorate')}
+            >
+              <svg className="decorate-btn__icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 2.5l2.2 6.3 6.3 2.2-6.3 2.2L12 19.5l-2.2-6.3L3.5 11l6.3-2.2z" />
+                <circle cx="19" cy="4.5" r="1.4" />
+                <circle cx="5" cy="19" r="1.1" />
+              </svg>
               Decorate
-              {newGift && <span className="new-dot" aria-label="new gift" />}
+              {newGift && <span className="decorate-btn__new">New gift</span>}
             </button>
             <button className="room-ui__btn" onClick={onChangeHouse}>
               Change house

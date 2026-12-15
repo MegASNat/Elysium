@@ -681,3 +681,36 @@ h1, h2, h3, .timer__time { font-family: var(--font-title); font-weight: 700; }
   display: inline-block; width: 8px; height: 8px; margin-left: 6px; vertical-align: 2px;
   border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9);
 }
+
+/* v8.1: Decorate is the reward to come back for, so it glows a little (gold to rose, soft shimmer). */
+.room-ui__btn.decorate-btn {
+  position: relative; overflow: hidden;
+  display: inline-flex; align-items: center; gap: 7px;
+  color: #6b3a1f;
+  background: linear-gradient(135deg, #ffe6a8 0%, #ffd1b8 50%, #f9c2d2 100%);
+  border-color: rgba(255, 240, 210, 0.95);
+  box-shadow: 0 0 0 1px rgba(255, 214, 150, 0.6), 0 6px 18px rgba(255, 170, 120, 0.45), 0 0 22px rgba(255, 215, 140, 0.55);
+}
+.room-ui__btn.decorate-btn::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.75) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: decorate-shine 4.5s ease-in-out infinite;
+}
+.decorate-btn__icon { width: 16px; height: 16px; fill: #c9821f; filter: drop-shadow(0 0 3px rgba(255, 220, 140, 0.9)); }
+.decorate-btn.has-gift { animation: decorate-glow 2.4s ease-in-out infinite; }
+.decorate-btn.has-gift .decorate-btn__icon { animation: decorate-twinkle 2.4s ease-in-out infinite; }
+.decorate-btn__new {
+  font-size: 0.72rem; font-weight: 800; letter-spacing: 0.02em;
+  padding: 2px 8px; border-radius: 999px; color: #fff; background: #b4435f;
+}
+.room-ui__btn.decorate-btn.is-selected { box-shadow: 0 0 0 2px var(--accent), 0 0 22px rgba(255, 215, 140, 0.55); }
+@keyframes decorate-shine { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+@keyframes decorate-glow {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(255, 214, 150, 0.6), 0 6px 18px rgba(255, 170, 120, 0.45), 0 0 18px rgba(255, 215, 140, 0.5); }
+  50% { box-shadow: 0 0 0 1px rgba(255, 214, 150, 0.9), 0 6px 22px rgba(255, 170, 120, 0.6), 0 0 34px rgba(255, 215, 140, 0.9); }
+}
+@keyframes decorate-twinkle { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.25) rotate(18deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .room-ui__btn.decorate-btn::after, .decorate-btn.has-gift, .decorate-btn.has-gift .decorate-btn__icon { animation: none; }
+}
