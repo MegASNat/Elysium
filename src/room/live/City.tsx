@@ -245,26 +245,56 @@ function StreetTrees({ look }: { look: Look }) {
   )
 }
 
-/** Cobbled street and stone pavements. */
+/**
+ * The ground of the Paris street: green grass like the Cabin's meadow, a cobbled street in front of
+ * her window and pale stone pavements along the facades. Patterns fade into their average colour
+ * with distance (screen-space derivatives), so the far ground never shimmers or flickers.
+ */
 function Streets({ look, snow }: { look: Look; snow: boolean }) {
   const mat = useMemo(
     () =>
       new THREE.ShaderMaterial({
-        uniforms: { light: { value: 1 }, snow: { value: 0 } },
+        uniforms: { light: { value: 1 }, snow: { value: 0 }, grass: { value: new THREE.Color() } },
         vertexShader: /* glsl */ `varying vec2 vXZ; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vXZ = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }`,
         fragmentShader: /* glsl */ `
-          uniform float light; uniform float snow; varying vec2 vXZ;
+          uniform float light; uniform float snow; uniform vec3 grass; varying vec2 vXZ;
           float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+          float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+            return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+          // 1 near the camera, 0 once a pattern cell is smaller than about a pixel
+          float detail(vec2 g){ vec2 w = fwidth(g); return 1.0 - smoothstep(0.25, 0.6, max(w.x, w.y)); }
           void main(){
-            vec2 g = vXZ * vec2(4.0, 6.0);
-            vec2 cell = floor(g + vec2(floor(g.y) * 0.5, 0.0));
-            vec2 f = fract(g + vec2(floor(g.y) * 0.5, 0.0));
-            float edge = smoothstep(0.0, 0.08, f.x) * smoothstep(0.0, 0.08, 1.0 - f.x) * smoothstep(0.0, 0.1, f.y) * smoothstep(0.0, 0.1, 1.0 - f.y);
-            vec3 cob = vec3(0.47, 0.46, 0.45) * (0.85 + 0.3 * hash(cell));
-            vec3 c = mix(vec3(0.25), cob, edge);
-            // pale stone pavements along the facades
-            float pav = step(abs(vXZ.y + 5.8), 1.4) + step(abs(vXZ.y + 28.6), 1.4) + step(2.2, vXZ.y);
-            c = mix(c, vec3(0.74, 0.71, 0.66) * (0.92 + 0.08 * hash(floor(vXZ * 1.5))), clamp(pav, 0.0, 1.0));
+            float z = vXZ.y;
+            // grass: soft mottled green, like the Cabin's meadow
+            float n = vnoise(vXZ * 0.35) * 0.6 + vnoise(vXZ * 2.3) * 0.4;
+            vec3 c = grass * (0.86 + 0.24 * n);
+
+            // the cobbled street between her building and the facades opposite
+            float street = step(-27.2, z) * step(z, -7.2);
+            vec2 g = vXZ * vec2(3.2, 4.6);
+            vec2 o = vec2(floor(g.y) * 0.5, 0.0);
+            vec2 cell = floor(g + o), f = fract(g + o);
+            vec2 e = smoothstep(0.0, 0.12, f) * smoothstep(0.0, 0.12, 1.0 - f);
+            float stone = e.x * e.y;
+            float h = hash(cell);
+            vec3 cobble = mix(vec3(0.5, 0.47, 0.44), vec3(0.62, 0.58, 0.53), h) * (0.9 + 0.12 * vnoise(vXZ * 9.0));
+            vec3 joint = vec3(0.3, 0.29, 0.27);
+            float d = detail(g);
+            vec3 cob = mix(mix(joint, cobble, 0.82), mix(joint, cobble, stone), d);
+            c = mix(c, cob, street);
+
+            // pale stone pavements on both sides of the street, in large square flags
+            float pav = step(abs(z + 5.85), 1.35) + step(abs(z + 28.55), 1.35);
+            vec2 q = vXZ * 1.1;
+            vec2 fq = fract(q);
+            float flag = smoothstep(0.0, 0.04, fq.x) * smoothstep(0.0, 0.04, 1.0 - fq.x) * smoothstep(0.0, 0.04, fq.y) * smoothstep(0.0, 0.04, 1.0 - fq.y);
+            vec3 slab = vec3(0.78, 0.75, 0.7) * (0.93 + 0.07 * hash(floor(q)));
+            vec3 pv = mix(mix(slab * 0.85, slab, 0.95), mix(slab * 0.82, slab, flag), detail(q));
+            // a darker granite kerb where pavement meets the cobbles
+            float kerb = step(abs(z + 7.3), 0.12) + step(abs(z + 27.1), 0.12);
+            pv = mix(pv, vec3(0.56, 0.55, 0.53), clamp(kerb, 0.0, 1.0));
+            c = mix(c, pv, clamp(pav, 0.0, 1.0));
+
             c = mix(c, vec3(0.93, 0.95, 0.97), snow * 0.85);
             gl_FragColor = vec4(c * light, 1.0);
           }`,
@@ -274,6 +304,7 @@ function Streets({ look, snow }: { look: Look; snow: boolean }) {
   useLayoutEffect(() => {
     mat.uniforms.light.value = 0.5 + 0.5 * look.light
     mat.uniforms.snow.value = snow ? 1 : 0
+    mat.uniforms.grass.value.set(look.ground)
   })
   return (
     <mesh material={mat} rotation={[-Math.PI / 2, 0, 0]} position={[0, STREET_Y, 0]}>

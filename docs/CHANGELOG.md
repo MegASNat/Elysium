@@ -3,6 +3,12 @@
 All notable changes, newest first. Every session (human or AI) adds an entry here.
 Format: date, a short title, then bullets. Link decision records when relevant.
 
+## 2026-12-15: Green ground around the Parisian apartment
+- The ground of the Paris street is now grass, like the Cabin's meadow, with a cobbled street in front of
+  her window, pale stone pavements in square flags and granite kerbs.
+- The cobble and flag patterns fade into their average colour with distance, so the far ground no longer
+  shimmers when she looks around. (`src/room/live/City.tsx`, `Streets`.)
+
 ## 2026-12-15: The camera stays at the desk after a session
 - In both houses, saving a finished session no longer zooms out to the whole house: the camera stays
   at the desk, free look starts from there, and Decorate is right at hand.
