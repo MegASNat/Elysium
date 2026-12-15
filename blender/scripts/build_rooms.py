@@ -56,6 +56,8 @@ SAMPLES = opt("--samples", 384)
 SIZE = opt("--size", 2048)
 
 WIN_W, WIN_B, WIN_T = 2.1, 0.95, 3.05  # window width, bottom, top
+GLOW = {"fairy": 30.0, "flame": 40.0, "wax": 0.6}  # emission strengths of the warm extras, lamp on
+GLOW_LIGHTS = []  # small warm point lights for the extras, off with the lamp
 
 
 # ---------------------------------------------------------------- helpers
@@ -702,6 +704,12 @@ class Mats:
         self.shade = mat_plain("Lamp shade", p["lamp_shade"], 0.8, 0.3, emit=p["lamp_shade"], strength=2.5)
         self.bulb = mat_plain("Bulb", "#fff6e0", 0.2, emit="#ffe2b0", strength=25.0)
         self.brass = mat_plain("Brass", "#b8925a", 0.35)
+        # warm glowing extras (string lights, lantern candles): bright enough for the app's bloom
+        self.fairy = mat_plain("Fairy bulb", "#fff3d6", 0.3, emit="#ffc977", strength=GLOW["fairy"])
+        self.flame = mat_plain("Candle flame", "#fff2cc", 0.3, emit="#ffb35c", strength=GLOW["flame"])
+        self.wax = mat_plain("Candle wax", "#f4e7cf", 0.6, sheen=0.2, emit="#ffcf8f", strength=GLOW["wax"])
+        self.wire = mat_plain("Fairy wire", "#3b3a2c", 0.5)
+        self.iron = mat_plain("Lantern iron", "#3a2f27", 0.45)
         self.ceiling = mat_plain("Ceiling", p["trim"], 0.9)
         self.canvas = mat_canvas("Painting", p["canvas"])
         self.paper = mat_plain("Paper", "#f7f1e3", 0.9)
@@ -712,8 +720,6 @@ class Mats:
         self.tin = mat_plain("Tin", p["books"][0], 0.35)
         self.armchair = mat_plain("Armchair fabric", p.get("armchair", p["rug"]), 0.9, 0.7, grain=0.5)
         self.throw = mat_gingham("Throw", p["curtain"][1], "#f6ead6", 14.0)
-        self.wire = mat_plain("Wire", "#2f3a2a", 0.5)
-        self.fairy = [mat_plain(f"Fairy {i}", c, 0.3, emit=c, strength=14.0) for i, c in enumerate(["#ffd08a", "#ffb3a0", "#fff1c9"])]
 
 
 # ---------------------------------------------------------------- shared shell geometry
@@ -1350,6 +1356,64 @@ def armchair(m):
 SHELF_SCALE = 1.35
 
 
+def string_lights(m, name, anchors, sag, lights=3, step=0.2):
+    """Warm fairy lights: a thin wire hanging in scallops between wall anchors, with a small
+    glowing bulb every `step` metres and a few soft point lights so the glow lands on the walls.
+    anchors: Blender (x, y, z) points; the room side (for the lights) is towards the centre."""
+    pts = []
+    for a, b in zip(anchors, anchors[1:]):
+        a, b = Vector(a), Vector(b)
+        n = max(6, int((b - a).length / 0.05))
+        for k in range(n + (b == Vector(anchors[-1]))):
+            t = k / n
+            pts.append(a.lerp(b, t) - Vector((0, 0, sag * 4 * t * (1 - t))))
+    o = [tube(name + " wire", pts, 0.004, m.wire)]
+    dist, last = 0.0, pts[0]
+    for q in pts[1:]:
+        dist += (q - last).length
+        last = q
+        if dist >= step:
+            dist = 0.0
+            o.append(sphere(name + " bulb", 0.02, q - Vector((0, 0, 0.026)), m.fairy, scale=(1, 1, 1.35), seg=10))
+    for k in range(lights):
+        q = pts[int((k + 0.5) / lights * (len(pts) - 1))]
+        inward = Vector((-q.x, 1.0 - q.y, 0)).normalized() * 0.15
+        GLOW_LIGHTS.append(light(name + " glow", "POINT", "#ffc46b", 5.0, q + inward - Vector((0, 0, 0.05))))
+    return o
+
+
+def lantern(m):
+    """A small iron lantern on the floor with a glowing candle inside (local coords, base at 0)."""
+    o = [cyl("Lantern base", 0.1, 0.1, 0.03, (0, 0, 0.015), m.iron, 4, rot=[("Z", math.pi / 4)])]
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            o.append(cyl("Lantern post", 0.007, 0.007, 0.24, (sx * 0.058, sy * 0.058, 0.15), m.iron, 8))
+    o.append(cyl("Lantern roof", 0.105, 0.015, 0.08, (0, 0, 0.31), m.iron, 4, rot=[("Z", math.pi / 4)]))
+    o.append(cyl("Lantern knob", 0.015, 0.015, 0.03, (0, 0, 0.365), m.iron, 10))
+    o.append(cyl("Candle", 0.032, 0.032, 0.1, (0, 0, 0.08), m.wax, 20))
+    o.append(sphere("Flame", 0.014, (0, 0, 0.153), m.flame, scale=(1, 1, 2.0), seg=10))
+    return o
+
+
+def warm_extras(m, style):
+    """The warm, magical touches: fairy lights along the walls and two candle lanterns."""
+    x = HX - 0.07
+    if style == "parisian":
+        zl, zr, sag_l, sag_r = 2.95, 2.95, 0.16, 0.16  # under the cornice
+    else:
+        zl, zr, sag_l, sag_r = 2.58, 2.64, 0.14, 0.1  # under the eaves
+    ys = [-1.7, -0.3, 1.1, 2.5, 3.9]
+    string_lights(m, "Fairy L", [(-x, y, zl) for y in ys], sag_l)
+    string_lights(m, "Fairy R", [(x, y, zr) for y in ys], sag_r)
+    if style == "cabin":
+        # a swag up under the gable, following the roof line above the curtain rod
+        xs = [-3.0, -2.0, -1.0, 0.0, 1.0, 2.0, 3.0]
+        string_lights(m, "Fairy gable", [(xx, YB - 0.06, roof_z(xx) - 0.24) for xx in xs], 0.1, lights=4)
+    for at in (T(-3.2, 0, 0.35), T(3.15, 0, -0.85)):
+        place(lantern(m), at)
+        GLOW_LIGHTS.append(light("Lantern glow", "POINT", "#ffb45c", 6.0, Vector(at) + Vector((0, 0, 0.16))))
+
+
 def build_props(m, p):
     """The basic room every style shares: rug, desk, chair, empty bookshelf, one-person sofa
     in the corner and a floor lamp. Nothing on the desk or walls: the app adds the live things
@@ -1364,6 +1428,7 @@ def build_props(m, p):
     lamp = place(floor_lamp(m), T(-3.0, 0, -2.6))
     for o in lamp:
         o["grp"] = "lamp"
+    warm_extras(m, p["style"])
 
 
 # ---------------------------------------------------------------- lights, render, bake
@@ -1580,7 +1645,8 @@ def baked_material(name, path):
 
 def build(style):
     global COLL
-    p = PALETTES[style]
+    p = dict(PALETTES[style], style=style)
+    GLOW_LIGHTS.clear()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     COLL = bpy.context.scene.collection
     m = Mats(p)
@@ -1609,6 +1675,10 @@ def build(style):
         lamp_light.hide_render = not on
         m.shade.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 2.5 if on else 0.0
         m.bulb.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 25.0 if on else 0.0
+        for mt, k in ((m.fairy, "fairy"), (m.flame, "flame"), (m.wax, "wax")):
+            mt.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = GLOW[k] if on else 0.0
+        for g in GLOW_LIGHTS:
+            g.hide_render = not on
         for part, objs in (("shell", [shell, walls]), ("props", [props, lamp, sofa])):
             img = bpy.data.images.new(f"{style}-{part}-{state}", SIZE, SIZE, alpha=False, float_buffer=True)
             bake(objs, img)

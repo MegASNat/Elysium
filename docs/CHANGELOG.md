@@ -3,6 +3,13 @@
 All notable changes, newest first. Every session (human or AI) adds an entry here.
 Format: date, a short title, then bullets. Link decision records when relevant.
 
+## 2026-12-15: Warmer, cozier rooms (Blender)
+- Cabin and Parisian apartment rebaked with golden-hour light: warmer sun, peach sky fill, stronger amber lamp.
+- New warm extras in both houses: fairy lights in soft swags along the side walls (and under the Cabin's
+  gable), plus two iron candle lanterns on the floor. They glow brightly enough for the app's bloom and go
+  dark with the lamp. Nothing added on the desk.
+- Removed two unused leftover materials from the build script. Overlap check: 0 pairs in both houses.
+
 ## 2026-12-14: Fixes after Meg tried v6
 - Web address without "silk-ten": https://elysium-space.vercel.app (plain elysium.vercel.app is
   owned by another Vercel team). The old address still works.
