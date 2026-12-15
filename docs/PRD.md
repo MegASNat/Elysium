@@ -274,6 +274,20 @@ Decision record: `docs/decisions/0009-timer-shelf-trees-paris.md`.
   the floor. Turning the lamp off dims them too.
 - Drifting golden fireflies float through the room and around the desk (still with reduced motion).
 
+## Version 8: change house + gifts for coming back (Meg's notes, 2026-12-15)
+- **Change house.** A button to the right of "Back to my desk" (and in the free-look bar) returns to the
+  house list so she can switch, e.g. from the Cabin to the Parisian apartment. Hidden while a timer runs.
+- **Upgrade your space, first version.** Coming back is rewarded, never streak-punished. The tree is the
+  proof of coming back: every stage (a week with 3 brave starts, so about every 1 to 2 weeks of showing
+  up; stage 4 is roughly a month) opens a gift from the library, chosen in a **Decorate** panel.
+  - Stage 1: stack of notebooks, pencil cup (school supplies first)
+  - Stage 2: firefly colours (gold, rose, mint, lilac)
+  - Stage 3: desk globe · Stage 4: floor cushion · Stage 5: warm mug · Stage 6: star lantern
+  - She chooses what to place; gifts never lock again. A dot marks a new gift; the tree card names the next one.
+- **Planned next gifts:** curtain colours and fairy-light colours (need recolour groups in the Blender
+  bake), more school supplies (planner, washi tape, desk lamp shade), and gifts at 2 weeks / 1 month of
+  return milestones if Meg wants rewards that aren't tied to the tree.
+
 ## Tech stack
 
 React + TypeScript, built with Vite; three.js via react-three-fiber (+ drei) for 3D; Motion for UI

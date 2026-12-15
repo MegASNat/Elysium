@@ -3,6 +3,17 @@
 All notable changes, newest first. Every session (human or AI) adds an entry here.
 Format: date, a short title, then bullets. Link decision records when relevant.
 
+## 2026-12-15: Change house + gifts for coming back (v8)
+- **Change house** button to the right of "Back to my desk" (shown before the timer starts, so a running
+  block is never lost) and in the free-look bar. It goes back to the house list, already open, so she
+  can pick the Parisian apartment instead of the Cabin. Her check-in carries over.
+- **Gifts for coming back** (first version of "upgrade your space"): each tree stage opens a gift from the
+  library in a new **Decorate** panel. Stage 1: stack of notebooks and a pencil cup. Stage 2: firefly
+  colours (gold, rose, mint, lilac). Stage 3: desk globe. Stage 4: floor cushion. Stage 5: warm mug.
+  Stage 6: star lantern on the bookshelf. She can add or put away anything open; nothing is taken away.
+- A small dot on Decorate when a new gift opens; the tree card names the next gift.
+- Nothing else changed. Decision: `docs/decisions/0012-change-house-and-gifts.md`.
+
 ## 2026-12-15: The tree pauses, it never wilts
 - Every house starts with the tree's empty pot (soil only). The tree appears at the first grown week
   and fills out up to stage 6.
