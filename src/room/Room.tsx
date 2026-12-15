@@ -290,7 +290,10 @@ function CameraRig({
   const settled = useRef(false)
   // 'house' = holding on the whole-house view before walking in to the desk.
   const [phase, setPhase] = useState<'house' | 'goal'>(intro && mode === 'focus' && !still ? 'house' : 'goal')
-  const pose = shelf ?? (phase === 'house' || mode === 'free' ? poses.free : poses.focus)
+  // After a study session the camera stays at the desk (Meg, 2026-12-15): free look starts from
+  // there instead of stepping back to the whole house. Only a visit without a session starts outside.
+  const [deskHome] = useState(mode === 'focus')
+  const pose = shelf ?? (phase === 'house' || (mode === 'free' && !deskHome) ? poses.free : poses.focus)
   const goalPos = useMemo(() => new THREE.Vector3(...pose.pos), [pose])
   const goalTarget = useMemo(() => new THREE.Vector3(...pose.target), [pose])
 

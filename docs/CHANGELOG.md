@@ -3,6 +3,10 @@
 All notable changes, newest first. Every session (human or AI) adds an entry here.
 Format: date, a short title, then bullets. Link decision records when relevant.
 
+## 2026-12-15: The camera stays at the desk after a session
+- In both houses, saving a finished session no longer zooms out to the whole house: the camera stays
+  at the desk, free look starts from there, and Decorate is right at hand.
+
 ## 2026-12-15: Finish fix and a quicker walk-in
 - After Finish the camera now stays at the desk while she rates the session (it used to zoom out to
   the whole house, which felt like nothing was happening). It steps back only after saving.
