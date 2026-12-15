@@ -266,6 +266,12 @@ Decision record: `docs/decisions/0009-timer-shelf-trees-paris.md`.
   a blush horizon so it feels like the same world. Mockups: https://claude.ai/artifact/SgeRaRDeeiLwS4jEgqniuh
 - Kept: settings gear, timer Cancel, fuller trees. Decision 0011.
 
+## Version 7: warm and a little magical (Meg's notes, 2026-12-14, evening)
+- Both houses feel warmer and cozier: golden baked light, a brighter amber floor lamp, warm fairy
+  lights looping along the walls (and under the Cabin's roof peak), and two candle lanterns on
+  the floor. Turning the lamp off dims them too.
+- Drifting golden fireflies float through the room and around the desk (still with reduced motion).
+
 ## Tech stack
 
 React + TypeScript, built with Vite; three.js via react-three-fiber (+ drei) for 3D; Motion for UI

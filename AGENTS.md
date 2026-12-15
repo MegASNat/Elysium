@@ -42,6 +42,8 @@ Read this first, whether you are a person or an AI model picking the project up.
 - Art must be original or CC0 and credited in README. Never copy film/game assets or likenesses.
 
 ## 4. How to work
+- Commit as the GitHub identity (`git config user.email 108156986+MegASNat@users.noreply.github.com`):
+  Vercel blocks production deploys of commits whose author email isn't linked to the account.
 - Small steps. One logical change per commit (see CONTRIBUTING.md for message format).
 - Before committing: `npm run build` and `npm run lint` must pass.
 - After a meaningful change: add a CHANGELOG entry. After a real choice between options: add a
