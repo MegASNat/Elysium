@@ -1,6 +1,6 @@
 # Elysium PRD v0.1
 
-_As of 2026-12-16 (v9) · Owner: Meg · Live, editable copy: https://claude.ai/artifact/L8pv3MWs6FDYZfdiQT6rfL_
+_As of 2026-12-16 (v9) · Owner: Meg_
 
 > This file is the repo's copy of the PRD. If the live doc and this file disagree, update this file
 > and note the change in `docs/CHANGELOG.md`.
@@ -159,7 +159,7 @@ original: no shapes, outlines or style copied from any film. Three depths; far c
 
 ## Version 2: the brave-start loop (built 2026-12-11)
 
-Source of truth for features: the "Elysium feature list" doc (https://claude.ai/artifact/K4RvQiyXN484HkGZz78mYP).
+Source of truth for features: the "Elysium feature list" doc.
 Design rules: choose before or after a session, never during. Never punish. The room is proof, not decoration.
 
 **The loop**
@@ -265,7 +265,7 @@ Decision record: `docs/decisions/0009-timer-shelf-trees-paris.md`.
 ## Version 6: Golden Hour Haze (Meg's pick, 2026-12-14)
 - Replaces the vintage look of version 5. One blurred peach, rose and lilac sky behind every
   screen, frosted warm-glass cards, Quicksand and Nunito. The 3D room gets a faint blush haze and
-  a blush horizon so it feels like the same world. Mockups: https://claude.ai/artifact/SgeRaRDeeiLwS4jEgqniuh
+  a blush horizon so it feels like the same world.
 - Kept: settings gear, timer Cancel, fuller trees. Decision 0011.
 
 ## Version 7: warm and a little magical (Meg's notes, 2026-12-14, evening)

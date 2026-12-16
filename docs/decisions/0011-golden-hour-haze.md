@@ -8,7 +8,7 @@
 Meg found the v5 vintage look disjointed: the blue start, the pink house screen and the warm
 wooden room didn't match. She liked the earlier soft, blurry glass look for its calm. Three
 directions were mocked up (Clear Morning Sky, Golden Hour Haze, Lavender Dusk):
-https://claude.ai/artifact/SgeRaRDeeiLwS4jEgqniuh
+(mockups shared with Meg on 2026-12-14)
 
 ## Decision
 - One sky for every 2D screen: peach #f3c4a6 → rose #f4b9bd → lilac #dccaea → #fff3ea.

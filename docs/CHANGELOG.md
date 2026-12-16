@@ -4,7 +4,7 @@ All notable changes, newest first. Every session (human or AI) adds an entry her
 Format: date, a short title, then bullets. Link decision records when relevant.
 
 ## 2026-12-16: README and screenshots match the live site
-- README rewritten: tagline "where brave starts bloom", problem with sources, solution, key features,
+- README rewritten: tagline "where brave blooms", problem with sources, solution, key features,
   target users, technologies, how it's built, and the research behind each design choice.
 - New screenshots of v9 (fairy lights, fireflies, Decorate, bookshelf, tree card); old sky-blue v2
   screenshots removed. Logo in 3:2 at `docs/brand/`.
@@ -77,7 +77,7 @@ Format: date, a short title, then bullets. Link decision records when relevant.
 
 ## 2026-12-14: Version 6, Golden Hour Haze
 - Meg didn't like the vintage look (palettes didn't match, screens felt separate). She picked
-  "Golden Hour Haze" from three mockups: https://claude.ai/artifact/SgeRaRDeeiLwS4jEgqniuh
+  "Golden Hour Haze" from three mockups.
 - One blurred peach, rose and lilac sky behind login, check-in AND the house screen (no more pink
   vs blue). Frosted warm-glass cards come back. Quicksand titles, Nunito text. Decision 0011.
 - In the room: a faint blush haze at the edges, and the daytime sky outside melts into a blush
