@@ -2,7 +2,7 @@
 
 _As of 2026-12-16 (v9) · Owner: Meg_
 
-> This file is the repo's copy of the PRD. If the live doc and this file disagree, update this file
+> This file is the PRD. When the plan changes, update this file
 > and note the change in `docs/CHANGELOG.md`.
 
 Elysium is a calm web space where a student spends three minutes checking in with how they feel
