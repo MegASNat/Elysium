@@ -1,4 +1,4 @@
-# Elysium ☁️ where brave starts bloom
+# Elysium ☁️ where brave blooms
 
 **A three-minute check-in before you study, then a cozy 3D room that grows every time you start
 anyway.**

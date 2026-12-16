@@ -48,7 +48,7 @@ Read this first, whether you are a person or an AI model picking the project up.
 - Before committing: `npm run build` and `npm run lint` must pass.
 - After a meaningful change: add a CHANGELOG entry. After a real choice between options: add a
   decision record from `docs/decisions/0000-template.md`.
-- If you change the plan, update `docs/PRD.md` (and the live PRD doc linked at its top).
+- If you change the plan, update `docs/PRD.md`.
 
 ## 5. Next tasks (in order)
 1. After any change to `blender/scripts/`, rebuild on a machine with Blender:
