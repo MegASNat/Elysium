@@ -3,6 +3,13 @@
 All notable changes, newest first. Every session (human or AI) adds an entry here.
 Format: date, a short title, then bullets. Link decision records when relevant.
 
+## 2026-12-16: README and screenshots match the live site
+- README rewritten: tagline "where brave starts bloom", problem with sources, solution, key features,
+  target users, technologies, how it's built, and the research behind each design choice.
+- New screenshots of v9 (fairy lights, fireflies, Decorate, bookshelf, tree card); old sky-blue v2
+  screenshots removed. Logo in 3:2 at `docs/brand/`.
+- `blender/README.md` notes the current bake and which `.blend` files are earlier styles.
+
 ## 2026-12-15: Green ground around the Parisian apartment
 - The ground of the Paris street is now grass, like the Cabin's meadow, with a cobbled street in front of
   her window, pale stone pavements in square flags and granite kerbs.

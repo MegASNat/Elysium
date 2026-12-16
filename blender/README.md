@@ -12,6 +12,8 @@ blender/
   rooms/
     cabin.blend         the editable Cabin scene (open it in Blender)
     parisian.blend      the editable Parisian apartment scene
+    sketch.blend,       the first two room styles (Ink & Watercolor, Cozy Cocoa), kept for
+    cocoa.blend         history; the live site shows only the Cabin and the Parisian apartment
   renders/           preview stills from the app's camera (made with --preview)
 ```
 
@@ -57,6 +59,8 @@ end, back window centred and 2.1 wide, nothing built outside the window.
 
 - **Cabin:** gable roof (eaves 2.7, ridge 4.6) with exposed rafters, board-and-batten inside,
   honey siding, fieldstone foundation and chimney, standing-seam roof.
+- **Both houses (v7, current bake):** golden-hour sun, peach sky fill, an amber floor lamp, fairy
+  lights along the walls and two candle lanterns, baked lamp on and lamp off.
 - **Parisian apartment:** top floor of a Haussmann building. Ceiling 3.4 with a plaster cornice
   and rose, oak boiserie, herringbone parquet, French window with a wrought-iron rail and red
   geraniums; outside, limestone down to the street at y = -7.0 and a zinc mansard with dormers.

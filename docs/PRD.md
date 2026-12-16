@@ -1,6 +1,6 @@
 # Elysium PRD v0.1
 
-_As of 2026-12-11 · Owner: Meg · Live, editable copy: https://claude.ai/artifact/L8pv3MWs6FDYZfdiQT6rfL_
+_As of 2026-12-16 (v9) · Owner: Meg · Live, editable copy: https://claude.ai/artifact/L8pv3MWs6FDYZfdiQT6rfL_
 
 > This file is the repo's copy of the PRD. If the live doc and this file disagree, update this file
 > and note the change in `docs/CHANGELOG.md`.
