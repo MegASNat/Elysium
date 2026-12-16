@@ -288,6 +288,13 @@ Decision record: `docs/decisions/0009-timer-shelf-trees-paris.md`.
   bake), more school supplies (planner, washi tape, desk lamp shade), and gifts at 2 weeks / 1 month of
   return milestones if Meg wants rewards that aren't tied to the tree.
 
+## Version 9: gifts by coming back (Meg's notes, 2026-12-16)
+- Gifts no longer follow tree stages. A counter tracks the days she comes back each week; every week
+  with 3 or more days opens the next gift, and the library keeps growing as she keeps returning.
+- Locked gifts read "Unlocks when you come back 3 days this week" / "Unlocks as you keep coming back".
+- Firefly colour lives in Room settings (always open), not in Decorate.
+- Kept as a list for now; picture squares of each gift are a possible later step.
+
 ## Tech stack
 
 React + TypeScript, built with Vite; three.js via react-three-fiber (+ drei) for 3D; Motion for UI

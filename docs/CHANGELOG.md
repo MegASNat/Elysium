@@ -9,6 +9,14 @@ Format: date, a short title, then bullets. Link decision records when relevant.
 - The cobble and flag patterns fade into their average colour with distance, so the far ground no longer
   shimmers when she looks around. (`src/room/live/City.tsx`, `Streets`.)
 
+## 2026-12-16: Gifts open by coming back, firefly colour in Settings (v9)
+- No more tree stages for gifts. Every week she comes back on 3 or more days (any check-in counts),
+  the next gift in the library opens, and the library keeps growing the more she returns.
+- Decorate shows a "This week: 2 of 3 days" counter with golden dots. Locked gifts say
+  "Unlocks when you come back 3 days this week" (or "next week") and "Unlocks as you keep coming back".
+- Firefly colour (gold, rose, mint, lilac) moved to Room settings and is open from the start.
+- The tree card no longer mentions gifts. Decision: `docs/decisions/0013-gifts-by-return-days.md`.
+
 ## 2026-12-15: The camera stays at the desk after a session
 - In both houses, saving a finished session no longer zooms out to the whole house: the camera stays
   at the desk, free look starts from there, and Decorate is right at hand.
