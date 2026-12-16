@@ -42,11 +42,12 @@ warm room of your own that remembers every time you were brave.
 ## Solution
 
 1. **Check in (about 3 minutes).** Name how you're arriving (anxious, overwhelmed, tired, unsure,
-   okay or ready), rate readiness 1 to 5, answer one gentle prompt matched to that feeling, breathe
-   with a slow orb, and rate again.
+   okay or ready), rate readiness 1 to 5, and answer one gentle prompt matched to that feeling. On
+   hard days a note from your past self reminds you that you've done this before.
 2. **Step inside.** Tap the house and pick a home: a honey-pine **Cabin** by a lake or a
    **Parisian apartment** above a cobbled street. The camera walks you to your desk.
-3. **Focus.** Set any length, press Start, and the room goes quiet around a desk clock.
+3. **Focus.** Set any length, press Start, and the room goes quiet around a desk clock. When you
+   finish, rate your readiness again and see the shift.
 4. **See the proof.** Starting after a hard feeling is a **brave start**: it adds a book you name to
    your shelf. Your tree grows with the weeks you show up, and gifts open when you come back.
 
@@ -54,7 +55,8 @@ Nothing is ever taken away. There are no streaks to break: a missed day only pau
 
 ## Key features
 
-- **Matched check-in:** 6 feelings, 12 rotating prompts, a breathing reset, before and after readiness.
+- **Matched check-in:** 6 feelings, 12 rotating prompts, notes from past you, exam-date reminders,
+  and readiness rated before and after each session.
 - **Two hand-built 3D homes:** the Cabin and the Parisian apartment, modelled and light-baked in
   Blender, with a 3D world outside every window (meadow and lake, or a Paris street).
 - **Focus timer:** any length, pause, finish or cancel, in the same room.
@@ -131,7 +133,6 @@ More: [PRD](docs/PRD.md) · [decisions](docs/decisions/) · [changelog](docs/CHA
 | Design choice | Evidence |
 | --- | --- |
 | Write the worry down before starting | Ten minutes of writing about test worries before an exam raised anxious students' scores (B- to B+ in a classroom study) ([Ramirez & Beilock 2011, *Science*][rb]) |
-| Breathing reset with a longer exhale | Five minutes a day of exhale-focused breathing improved mood and lowered anxiety in a month-long trial ([Balban et al. 2023, *Cell Reports Medicine*][balban]) |
 | Never punish a missed day | Students who forgave themselves for procrastinating procrastinated less before the next exam ([Wohl, Pychyl & Bennett 2010][wohl]); missing one day did not derail habit formation ([Lally et al. 2010, UCL][lally]) |
 | Procrastination is about feelings | Avoidance is a way to escape negative emotions, not laziness ([Sirois, in *Scientific American*][sa]) |
 | The room matters | Classroom design (light, air, colour, a sense of ownership) explained up to 16% of a year's learning progress across 153 classrooms ([Barrett et al. 2015][barrett]) |
@@ -147,7 +148,6 @@ Elysium is a wellness tool, not medical care or a crisis service.
 [yrbs]: https://www.cdc.gov/yrbs/results/2023-yrbs-results.html
 [hms]: https://healthpolicy.ucla.edu/our-work/publications/healthy-minds-study-2024-2025-data-report
 [rb]: https://pubmed.ncbi.nlm.nih.gov/21233387/
-[balban]: https://pmc.ncbi.nlm.nih.gov/articles/PMC9873947/
 [wohl]: https://doi.org/10.1016/j.paid.2010.01.029
 [lally]: https://www.ucl.ac.uk/news/2009/aug/how-long-does-it-take-form-habit
 [sa]: https://www.scientificamerican.com/article/sloth-to-stop-procrastinating-focus-on-emotions/
