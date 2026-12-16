@@ -35,6 +35,30 @@ export function braveStartsThisWeek(sessions: Session[], now = new Date()): numb
   return sessions.filter((s) => s.brave && weekKey(s.startedAt) === wk).length
 }
 
+/** Coming back: days in a week she checked in, and how many weeks reached the goal. */
+export const RETURN_DAYS_PER_WEEK = 3
+
+function daysPerWeek(sessions: Session[]): Map<string, Set<string>> {
+  const weeks = new Map<string, Set<string>>()
+  for (const s of sessions) {
+    const d = new Date(s.startedAt)
+    const day = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
+    const wk = weekKey(s.startedAt)
+    if (!weeks.has(wk)) weeks.set(wk, new Set())
+    weeks.get(wk)!.add(day)
+  }
+  return weeks
+}
+
+export function returnDaysThisWeek(sessions: Session[], now = new Date()): number {
+  return daysPerWeek(sessions).get(weekKey(now.toISOString()))?.size ?? 0
+}
+
+/** Weeks with 3+ days of coming back. Each one opens the next gift; it never goes down. */
+export function returnWeeks(sessions: Session[]): number {
+  return [...daysPerWeek(sessions).values()].filter((d) => d.size >= RETURN_DAYS_PER_WEEK).length
+}
+
 /** "On days you started anxious, you felt better afterward X out of Y times." */
 export function payoff(sessions: Session[]) {
   const rated = sessions.filter((s) => s.brave && s.after != null)

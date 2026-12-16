@@ -718,3 +718,13 @@ h1, h2, h3, .timer__time { font-family: var(--font-title); font-weight: 700; }
 /* v8.2: sheets sit above the 3D room's floating labels ("Try me"), and the after-session nudge. */
 .sheet-wrap { z-index: 6; }
 .after-nudge { margin: 0; color: #a8553f; font-weight: 700; }
+
+/* v9: the "come back 3 days a week" counter in Decorate. */
+.return-count {
+  display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 14px;
+  background: linear-gradient(135deg, rgba(255, 230, 168, 0.55), rgba(249, 194, 210, 0.45));
+}
+.return-count__dots { display: inline-flex; gap: 6px; flex: 1; }
+.return-count__dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #e2a54a; background: rgba(255, 255, 255, 0.7); }
+.return-count__dot.is-on { background: #f0b545; box-shadow: 0 0 8px rgba(255, 200, 100, 0.9); }
+.gift__dot { display: inline-block; vertical-align: -1px; margin-right: 4px; }

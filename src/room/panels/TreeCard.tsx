@@ -1,4 +1,4 @@
-import { REWARDS, TREE_PAUSE_MESSAGE, TREES } from '../../state/catalog'
+import { TREE_PAUSE_MESSAGE, TREES } from '../../state/catalog'
 import { useElysium } from '../../state/store'
 import { braveStartsThisWeek, BRAVE_STARTS_PER_STAGE, treeStage, TREE_STAGES } from '../../state/stats'
 
@@ -12,7 +12,6 @@ export function TreeCard({ onClose }: { onClose: () => void }) {
   const stage = treeStage(sessions)
   const week = braveStartsThisWeek(sessions)
   const toGo = Math.max(0, BRAVE_STARTS_PER_STAGE - week)
-  const nextGift = REWARDS.find((r) => r.stage > stage)
 
   return (
     <section className="card book-card" aria-labelledby="tree-title" role="dialog">
@@ -26,11 +25,6 @@ export function TreeCard({ onClose }: { onClose: () => void }) {
           {toGo === 0
             ? 'It grows a little this week. Thank you for showing up for yourself.'
             : `${toGo} more brave start${toGo === 1 ? '' : 's'} this week and it grows a stage.`}
-        </p>
-      )}
-      {nextGift && (
-        <p className="small">
-          Next gift for your room at stage {nextGift.stage}: {nextGift.name.toLowerCase()}.
         </p>
       )}
       <p className="small">{TREE_PAUSE_MESSAGE}</p>

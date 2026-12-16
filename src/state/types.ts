@@ -25,7 +25,7 @@ export type Profile = {
   decor?: string[]
   /** Colour of the drifting fireflies once that gift is open (FIREFLY_COLORS id). */
   fireflyColor?: string
-  /** Highest tree stage whose gifts she has already seen, for the "new gift" dot. */
+  /** How many gifts she has already seen open, for the "New gift" badge. */
   seenGiftStage?: number
 }
 

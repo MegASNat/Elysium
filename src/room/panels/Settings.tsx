@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { PALETTES, TIMER_OPTIONS, TREE_PAUSE_MESSAGE, TREES, WEATHERS } from '../../state/catalog'
+import { FIREFLY_COLORS, PALETTES, TIMER_OPTIONS, TREE_PAUSE_MESSAGE, TREES, WEATHERS } from '../../state/catalog'
 import { demoSessions } from '../../state/demo'
 import { clearAllData, newId, replaceSessions, updateProfile, useElysium } from '../../state/store'
 
@@ -44,6 +44,18 @@ export function Settings({ onClose }: { onClose: () => void }) {
             {t.name}
           </button>
         ))}
+      </div>
+
+      <h3>Firefly colour</h3>
+      <div className="chips">
+        {FIREFLY_COLORS.map((c) => {
+          const on = (profile.fireflyColor ?? 'gold') === c.id
+          return (
+            <button key={c.id} className={chip(on)} aria-pressed={on} onClick={() => updateProfile({ fireflyColor: c.id })}>
+              <span className="gift__dot" style={{ background: c.color }} aria-hidden="true" /> {c.name}
+            </button>
+          )
+        })}
       </div>
 
       <h3>Weather outside</h3>

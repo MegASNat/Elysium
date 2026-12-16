@@ -5,7 +5,7 @@ import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 import { useSessionTimer } from '../session/useSessionTimer'
 import { ANXIOUS_FIRST_BLOCK, REWARDS } from '../state/catalog'
 import { updateProfile, useElysium } from '../state/store'
-import { braveCount, treeStage } from '../state/stats'
+import { braveCount, returnWeeks } from '../state/stats'
 import { AfterPanel } from './panels/AfterPanel'
 import { Decorate } from './panels/Decorate'
 import { Journal } from './panels/Journal'
@@ -84,10 +84,10 @@ export function RoomScreen({ sessionId, initialPanel = null, onCheckIn, onChange
   }
   const book = bookId ? sessions.find((s) => s.id === bookId) : undefined
   // Gifts for coming back: a small dot on Decorate when her tree opened something new.
-  const treeNow = treeStage(sessions)
-  const newGift = REWARDS.some((r) => r.stage <= treeNow && r.stage > (profile.seenGiftStage ?? 0))
+  const giftsOpen = Math.min(REWARDS.length, returnWeeks(sessions))
+  const newGift = giftsOpen > (profile.seenGiftStage ?? 0)
   function togglePanel(p: Exclude<Panel, null>) {
-    if (p === 'decorate' && newGift) updateProfile({ seenGiftStage: treeNow })
+    if (p === 'decorate' && newGift) updateProfile({ seenGiftStage: giftsOpen })
     setPanel(panel === p ? null : p)
   }
 

@@ -8,7 +8,7 @@ import { HOUSES, type RoomStyleId } from '../house/rooms'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 import { FIREFLY_COLORS, PALETTES, REWARDS } from '../state/catalog'
 import { useElysium } from '../state/store'
-import { treeStage } from '../state/stats'
+import { returnWeeks, treeStage } from '../state/stats'
 import type { PaletteId } from '../state/types'
 import { Books } from './live/Books'
 import { Decor } from './live/Decor'
@@ -385,9 +385,9 @@ export function Room({
   const onShelfBooks = useMemo(() => sessions.filter((s) => s.id !== hideSessionId), [sessions, hideSessionId])
   const stage = useMemo(() => treeStage(sessions), [sessions])
   // Gifts she placed (only ones her tree has opened) and her firefly colour.
-  const decor = useMemo(() => (profile.decor ?? []).filter((id) => (REWARDS.find((r) => r.id === id)?.stage ?? 99) <= stage), [profile.decor, stage])
-  const fireflyGift = REWARDS.find((r) => r.kind === 'fireflies')
-  const fireflyColor = fireflyGift && stage >= fireflyGift.stage ? FIREFLY_COLORS.find((c) => c.id === profile.fireflyColor)?.color : undefined
+  const opened = useMemo(() => returnWeeks(sessions), [sessions])
+  const decor = useMemo(() => (profile.decor ?? []).filter((id) => REWARDS.findIndex((r) => r.id === id) < opened), [profile.decor, opened])
+  const fireflyColor = FIREFLY_COLORS.find((c) => c.id === profile.fireflyColor)?.color
 
   // The window follows her real clock.
   useEffect(() => {

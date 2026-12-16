@@ -45,17 +45,19 @@ export const ANXIOUS_FIRST_BLOCK = 10
  * grows (one stage per week with 3 brave starts), so nothing is ever taken away.
  * Roughly: stage 1 ≈ your first good week, stage 4 ≈ a month of showing up.
  */
-export type Reward = { id: string; name: string; blurb: string; stage: number; kind: 'decor' | 'fireflies' }
+/**
+ * The gift library (v9). One gift opens for every week she comes back on 3 or more days,
+ * in this order, and the library keeps growing: nothing is tied to tree stages.
+ */
+export type Reward = { id: string; name: string; blurb: string }
 export const REWARDS: Reward[] = [
-  { id: 'notebooks', name: 'Stack of notebooks', blurb: 'Three notebooks on your desk', stage: 1, kind: 'decor' },
-  { id: 'pencils', name: 'Pencil cup', blurb: 'Pencils and a pen in a little cup', stage: 1, kind: 'decor' },
-  { id: 'fireflies', name: 'Firefly colours', blurb: 'Gold, rose, mint or lilac light', stage: 2, kind: 'fireflies' },
-  { id: 'globe', name: 'Desk globe', blurb: 'A small globe for faraway thoughts', stage: 3, kind: 'decor' },
-  { id: 'cushion', name: 'Floor cushion', blurb: 'A soft cushion by the armchair', stage: 4, kind: 'decor' },
-  { id: 'mug', name: 'Warm mug', blurb: 'Something cozy to sip while you study', stage: 5, kind: 'decor' },
-  { id: 'star', name: 'Star lantern', blurb: 'A glowing star on top of your bookshelf', stage: 6, kind: 'decor' },
+  { id: 'notebooks', name: 'Stack of notebooks', blurb: 'Three notebooks on your desk' },
+  { id: 'pencils', name: 'Pencil cup', blurb: 'Pencils and a pen in a little cup' },
+  { id: 'globe', name: 'Desk globe', blurb: 'A small globe for faraway thoughts' },
+  { id: 'cushion', name: 'Floor cushion', blurb: 'A soft cushion by the armchair' },
+  { id: 'mug', name: 'Warm mug', blurb: 'Something cozy to sip while you study' },
+  { id: 'star', name: 'Star lantern', blurb: 'A glowing star on top of your bookshelf' },
 ]
-
 export const FIREFLY_COLORS: { id: string; name: string; color: string }[] = [
   { id: 'gold', name: 'Gold', color: '#ffd27a' },
   { id: 'rose', name: 'Rose', color: '#ffb0c4' },
